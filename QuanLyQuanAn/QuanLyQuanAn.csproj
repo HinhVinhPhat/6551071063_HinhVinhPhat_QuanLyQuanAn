@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>QuanLyQuanAn</RootNamespace>
+    <AssemblyName>QuanLyQuanAn</AssemblyName>
+    <Version>1.0.0</Version>
+    <Authors>Hình Vĩnh Phát</Authors>
+    <Product>Quản Lý Quán Ăn</Product>
+    <Description>Ứng dụng desktop quản lý quán ăn - WinForms .NET 8</Description>
+    <RollForward>Major</RollForward>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+</Project>
