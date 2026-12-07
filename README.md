@@ -1,6 +1,6 @@
 # 🍜 Quản Lý Quán Ăn
 
-Ứng dụng desktop quản lý quán ăn xây dựng bằng **C# WinForms (.NET 10)** cho bài tập cá nhân môn **Lập trình trực quan**, lưu trữ trên **SQL Server** và truy cập dữ liệu bằng **EF Core (Database First)**.
+Ứng dụng desktop quản lý quán ăn xây dựng bằng **C# WinForms (.NET 8)** cho bài tập cá nhân môn **Lập trình trực quan**, lưu trữ trên **SQL Server** và truy cập dữ liệu bằng **EF Core (Database First)**.
 
 > **Đề tài ĐT02 – Quản lý quán ăn**
 > Sơ đồ bàn · Gọi món theo bàn · Chuyển/Gộp bàn · In hóa đơn · Quản lý thực đơn · Thống kê doanh thu
@@ -18,7 +18,7 @@
 | Mã học phần | IT1.114.3 |
 | Giảng viên | Trần Quốc Khánh |
 | Đề tài | ĐT02 – Quản lý quán ăn |
-| Nền tảng | WinForms – .NET 10 (C#) |
+| Nền tảng | WinForms – .NET 8 (C#) |
 | Cơ sở dữ liệu | SQL Server (EF Core Database First) |
 | Repo | https://github.com/HinhVinhPhat/QuanLyQuanAn |
 
@@ -49,9 +49,9 @@ Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`,
 
 ## 3. Công nghệ sử dụng
 
-- **C# / .NET 10** – Windows Forms (`net10.0-windows`)
+- **C# / .NET 8** – Windows Forms (`net8.0-windows`)
 - **SQL Server** (SQL Server Express `.\SQLEXPRESS`)
-- **Entity Framework Core 10.0.11** – Database First
+- **Entity Framework Core 8.0.34** – Database First
 - **EF Core Power Tools** – reverse engineering entity từ database có sẵn
 - **GDI+ / System.Drawing** – vẽ thẻ bàn, biểu đồ cột, giao diện tùy biến
 
@@ -186,7 +186,7 @@ Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](da
 ### Yêu cầu
 
 - Windows 10/11
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (hoặc Visual Studio 2022+ hỗ trợ .NET 10)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (hoặc Visual Studio 2022)
 - SQL Server (SQL Server Express hoặc LocalDB)
 
 ### 1. Tạo database

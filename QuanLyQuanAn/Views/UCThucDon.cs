@@ -139,7 +139,7 @@ public partial class UCThucDon : UserControl
 
     private void dgvMon_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
-        if (dgvMon.Columns[e.ColumnIndex].Name != "colTrangThai" || e.Value == null) return;
+        if (dgvMon.Columns[e.ColumnIndex].Name != "colTrangThai" || e.Value == null || e.CellStyle == null) return;
 
         var dangBan = e.Value.ToString() == "Đang bán";
         e.CellStyle.ForeColor = dangBan ? Color.FromArgb(4, 120, 87) : Theme.Red;

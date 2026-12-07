@@ -34,14 +34,14 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.KhuVuc)
                 .IsRequired()
                 .HasMaxLength(50);
-            entity.Property(e => e.SoCho).HasDefaultValue(4, "DF_BanAn_SoCho");
+            entity.Property(e => e.SoCho).HasDefaultValue(4);
             entity.Property(e => e.Ten)
                 .IsRequired()
                 .HasMaxLength(50);
             entity.Property(e => e.TrangThai)
                 .IsRequired()
                 .HasMaxLength(20)
-                .HasDefaultValue("Trong", "DF_BanAn_TrangThai");
+                .HasDefaultValue("Trong");
         });
 
         modelBuilder.Entity<ChiTietHoaDon>(entity =>
@@ -56,7 +56,7 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.GhiChu)
                 .IsRequired()
                 .HasMaxLength(255)
-                .HasDefaultValue("", "DF_ChiTietHoaDon_GhiChu");
+                .HasDefaultValue("");
             entity.Property(e => e.TenMon)
                 .IsRequired()
                 .HasMaxLength(100);
@@ -77,14 +77,14 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.GhiChu)
                 .IsRequired()
                 .HasMaxLength(255)
-                .HasDefaultValue("", "DF_HoaDon_GhiChu");
+                .HasDefaultValue("");
             entity.Property(e => e.GiamGiaPhanTram).HasColumnType("decimal(5, 2)");
             entity.Property(e => e.TenBan)
                 .IsRequired()
                 .HasMaxLength(50);
             entity.Property(e => e.ThoiGianMo)
                 .HasPrecision(0)
-                .HasDefaultValueSql("(sysdatetime())", "DF_HoaDon_ThoiGianMo");
+                .HasDefaultValueSql("(sysdatetime())");
             entity.Property(e => e.ThoiGianThanhToan).HasPrecision(0);
             entity.Property(e => e.VatphanTram)
                 .HasColumnType("decimal(5, 2)")
@@ -100,7 +100,7 @@ public partial class QuanLyQuanAnContext : DbContext
         {
             entity.ToTable("MonAn");
 
-            entity.Property(e => e.DangBan).HasDefaultValue(true, "DF_MonAn_DangBan");
+            entity.Property(e => e.DangBan).HasDefaultValue(true);
             entity.Property(e => e.DonGia).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.DonVi)
                 .IsRequired()
@@ -129,7 +129,7 @@ public partial class QuanLyQuanAnContext : DbContext
                 .IsFixedLength();
             entity.Property(e => e.NgayTao)
                 .HasPrecision(0)
-                .HasDefaultValueSql("(sysdatetime())", "DF_TaiKhoan_NgayTao");
+                .HasDefaultValueSql("(sysdatetime())");
             entity.Property(e => e.TenDangNhap)
                 .IsRequired()
                 .HasMaxLength(50);

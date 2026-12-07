@@ -33,7 +33,7 @@ partial class UCSoDoBan
         // 
         // tlpStats
         // 
-        tlpStats.BackColor = Theme.Background;
+        tlpStats.BackColor = Color.FromArgb(241, 245, 249);
         tlpStats.ColumnCount = 4;
         tlpStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
         tlpStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
@@ -81,7 +81,7 @@ partial class UCSoDoBan
         txtTim.BorderStyle = BorderStyle.FixedSingle;
         txtTim.Dock = DockStyle.Fill;
         txtTim.Font = new Font("Segoe UI", 10F);
-        txtTim.Location = new Point(0, 0);
+        txtTim.Location = new Point(0, 6);
         txtTim.Margin = new Padding(0, 6, 10, 6);
         txtTim.Name = "txtTim";
         txtTim.PlaceholderText = "Tìm bàn...";
@@ -95,7 +95,7 @@ partial class UCSoDoBan
         cboKhuVuc.DropDownStyle = ComboBoxStyle.DropDownList;
         cboKhuVuc.FlatStyle = FlatStyle.Flat;
         cboKhuVuc.Font = new Font("Segoe UI", 10F);
-        cboKhuVuc.Location = new Point(471, 0);
+        cboKhuVuc.Location = new Point(471, 5);
         cboKhuVuc.Margin = new Padding(0, 5, 10, 5);
         cboKhuVuc.Name = "cboKhuVuc";
         cboKhuVuc.Size = new Size(225, 31);
@@ -107,10 +107,10 @@ partial class UCSoDoBan
         btnLamMoi.BackColor = Color.White;
         btnLamMoi.Cursor = Cursors.Hand;
         btnLamMoi.Dock = DockStyle.Fill;
-        btnLamMoi.FlatAppearance.BorderColor = Theme.Line;
+        btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
         btnLamMoi.FlatStyle = FlatStyle.Flat;
         btnLamMoi.Font = new Font("Segoe UI", 9.5F);
-        btnLamMoi.ForeColor = Theme.Navy2;
+        btnLamMoi.ForeColor = Color.FromArgb(30, 41, 59);
         btnLamMoi.Location = new Point(706, 0);
         btnLamMoi.Margin = new Padding(0, 0, 10, 0);
         btnLamMoi.Name = "btnLamMoi";
@@ -122,11 +122,11 @@ partial class UCSoDoBan
         // 
         // btnThemBan
         // 
-        btnThemBan.BackColor = Theme.Orange;
+        btnThemBan.BackColor = Color.FromArgb(249, 115, 22);
         btnThemBan.Cursor = Cursors.Hand;
         btnThemBan.Dock = DockStyle.Fill;
         btnThemBan.FlatAppearance.BorderSize = 0;
-        btnThemBan.FlatAppearance.MouseDownBackColor = Theme.OrangeDark;
+        btnThemBan.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
         btnThemBan.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
         btnThemBan.FlatStyle = FlatStyle.Flat;
         btnThemBan.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
@@ -143,7 +143,7 @@ partial class UCSoDoBan
         // flpBan
         // 
         flpBan.AutoScroll = true;
-        flpBan.BackColor = Theme.Background;
+        flpBan.BackColor = Color.FromArgb(241, 245, 249);
         flpBan.Dock = DockStyle.Fill;
         flpBan.Location = new Point(24, 168);
         flpBan.Name = "flpBan";
@@ -155,7 +155,7 @@ partial class UCSoDoBan
         // 
         AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Theme.Background;
+        BackColor = Color.FromArgb(241, 245, 249);
         Controls.Add(flpBan);
         Controls.Add(pnlToolbar);
         Controls.Add(tlpStats);
@@ -165,6 +165,7 @@ partial class UCSoDoBan
         Size = new Size(1120, 720);
         pnlToolbar.ResumeLayout(false);
         tlpToolbar.ResumeLayout(false);
+        tlpToolbar.PerformLayout();
         ResumeLayout(false);
     }
 
