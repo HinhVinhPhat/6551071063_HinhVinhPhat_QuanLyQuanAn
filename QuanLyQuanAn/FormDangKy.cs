@@ -1,3 +1,4 @@
+using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 
 namespace QuanLyQuanAn.Forms;
@@ -42,9 +43,17 @@ public partial class FormDangKy : Form
             return;
         }
 
-        // TODO (backend): AuthService.DangKy(...) lưu vào bảng TaiKhoan với vai trò Nhân viên.
-        MessageBox.Show("Phần lưu tài khoản sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var ketQua = AuthService.DangKy(txtHoTen.Text, txtTen.Text, txtMatKhau.Text);
+
+        if (!ketQua.ThanhCong)
+        {
+            MessageBox.Show(ketQua.ThongDiep, "Đăng ký thất bại",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        MessageBox.Show(ketQua.ThongDiep, "Đăng ký thành công",
+            MessageBoxButtons.OK, MessageBoxIcon.Information);
         DialogResult = DialogResult.OK;
         Close();
     }

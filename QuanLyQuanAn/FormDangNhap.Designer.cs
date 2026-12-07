@@ -232,7 +232,7 @@ partial class FormDangNhap
         lblNote.Name = "lblNote";
         lblNote.Size = new Size(356, 44);
         lblNote.TabIndex = 0;
-        lblNote.Text = "Tài khoản mẫu: admin / 123456";
+        lblNote.Text = "Tài khoản mẫu: admin hoặc nhanvien · mật khẩu 123456";
         lblNote.TextAlign = ContentAlignment.MiddleCenter;
         // 
         // lnkDangKy

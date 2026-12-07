@@ -20,6 +20,7 @@ partial class UCThongKe
 
     private void InitializeComponent()
     {
+        DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
         pnlFilter = new Panel();
         tlpFilter = new TableLayoutPanel();
         lblTu = new Label();
@@ -100,7 +101,7 @@ partial class UCThongKe
         // 
         lblTu.Dock = DockStyle.Fill;
         lblTu.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblTu.Location = new Point(0, 0);
+        lblTu.Location = new Point(3, 0);
         lblTu.Name = "lblTu";
         lblTu.Size = new Size(82, 44);
         lblTu.TabIndex = 0;
@@ -113,7 +114,7 @@ partial class UCThongKe
         dtpTu.Dock = DockStyle.Fill;
         dtpTu.Font = new Font("Segoe UI", 9.5F);
         dtpTu.Format = DateTimePickerFormat.Custom;
-        dtpTu.Location = new Point(82, 0);
+        dtpTu.Location = new Point(88, 7);
         dtpTu.Margin = new Padding(0, 7, 10, 7);
         dtpTu.Name = "dtpTu";
         dtpTu.Size = new Size(188, 29);
@@ -123,7 +124,7 @@ partial class UCThongKe
         // 
         lblDen.Dock = DockStyle.Fill;
         lblDen.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblDen.Location = new Point(280, 0);
+        lblDen.Location = new Point(289, 0);
         lblDen.Name = "lblDen";
         lblDen.Size = new Size(93, 44);
         lblDen.TabIndex = 2;
@@ -136,7 +137,7 @@ partial class UCThongKe
         dtpDen.Dock = DockStyle.Fill;
         dtpDen.Font = new Font("Segoe UI", 9.5F);
         dtpDen.Format = DateTimePickerFormat.Custom;
-        dtpDen.Location = new Point(373, 0);
+        dtpDen.Location = new Point(385, 7);
         dtpDen.Margin = new Padding(0, 7, 10, 7);
         dtpDen.Name = "dtpDen";
         dtpDen.Size = new Size(188, 29);
@@ -144,16 +145,16 @@ partial class UCThongKe
         // 
         // btnHomNay
         // 
-        btnHomNay.BackColor = Theme.Orange;
+        btnHomNay.BackColor = Color.FromArgb(249, 115, 22);
         btnHomNay.Cursor = Cursors.Hand;
         btnHomNay.Dock = DockStyle.Fill;
         btnHomNay.FlatAppearance.BorderSize = 0;
-        btnHomNay.FlatAppearance.MouseDownBackColor = Theme.OrangeDark;
+        btnHomNay.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
         btnHomNay.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
         btnHomNay.FlatStyle = FlatStyle.Flat;
         btnHomNay.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         btnHomNay.ForeColor = Color.White;
-        btnHomNay.Location = new Point(571, 0);
+        btnHomNay.Location = new Point(583, 0);
         btnHomNay.Margin = new Padding(0, 0, 8, 0);
         btnHomNay.Name = "btnHomNay";
         btnHomNay.Size = new Size(163, 44);
@@ -167,11 +168,11 @@ partial class UCThongKe
         btn7Ngay.BackColor = Color.White;
         btn7Ngay.Cursor = Cursors.Hand;
         btn7Ngay.Dock = DockStyle.Fill;
-        btn7Ngay.FlatAppearance.BorderColor = Theme.Line;
+        btn7Ngay.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
         btn7Ngay.FlatStyle = FlatStyle.Flat;
         btn7Ngay.Font = new Font("Segoe UI", 9F);
-        btn7Ngay.ForeColor = Theme.Navy2;
-        btn7Ngay.Location = new Point(742, 0);
+        btn7Ngay.ForeColor = Color.FromArgb(30, 41, 59);
+        btn7Ngay.Location = new Point(754, 0);
         btn7Ngay.Margin = new Padding(0, 0, 8, 0);
         btn7Ngay.Name = "btn7Ngay";
         btn7Ngay.Size = new Size(163, 44);
@@ -185,14 +186,14 @@ partial class UCThongKe
         btnThangNay.BackColor = Color.White;
         btnThangNay.Cursor = Cursors.Hand;
         btnThangNay.Dock = DockStyle.Fill;
-        btnThangNay.FlatAppearance.BorderColor = Theme.Line;
+        btnThangNay.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
         btnThangNay.FlatStyle = FlatStyle.Flat;
         btnThangNay.Font = new Font("Segoe UI", 9F);
-        btnThangNay.ForeColor = Theme.Navy2;
-        btnThangNay.Location = new Point(913, 0);
+        btnThangNay.ForeColor = Color.FromArgb(30, 41, 59);
+        btnThangNay.Location = new Point(925, 0);
         btnThangNay.Margin = new Padding(0);
         btnThangNay.Name = "btnThangNay";
-        btnThangNay.Size = new Size(187, 44);
+        btnThangNay.Size = new Size(175, 44);
         btnThangNay.TabIndex = 6;
         btnThangNay.Text = "Tháng này";
         btnThangNay.UseVisualStyleBackColor = false;
@@ -260,7 +261,7 @@ partial class UCThongKe
         // 
         lblChartSub.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblChartSub.Font = new Font("Segoe UI", 8.5F);
-        lblChartSub.ForeColor = Theme.Muted;
+        lblChartSub.ForeColor = Color.FromArgb(100, 116, 139);
         lblChartSub.Location = new Point(860, 16);
         lblChartSub.Name = "lblChartSub";
         lblChartSub.Size = new Size(224, 20);
@@ -274,7 +275,7 @@ partial class UCThongKe
         lblChartTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         lblChartTitle.Location = new Point(14, 14);
         lblChartTitle.Name = "lblChartTitle";
-        lblChartTitle.Size = new Size(178, 25);
+        lblChartTitle.Size = new Size(200, 25);
         lblChartTitle.TabIndex = 0;
         lblChartTitle.Text = "Doanh thu theo ngày";
         // 
@@ -326,32 +327,18 @@ partial class UCThongKe
         dgvTop.BorderStyle = BorderStyle.None;
         dgvTop.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         dgvTop.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+        dgvTop.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
         dgvTop.ColumnHeadersHeight = 34;
         dgvTop.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         dgvTop.Columns.AddRange(new DataGridViewColumn[] { colMon, colSoLuong, colDoanhThu });
         dgvTop.EnableHeadersVisualStyles = false;
-        dgvTop.GridColor = Theme.Line;
-        dgvTop.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-        {
-            BackColor = Color.FromArgb(248, 250, 252),
-            ForeColor = Theme.Muted,
-            Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
-            SelectionBackColor = Color.FromArgb(248, 250, 252),
-            SelectionForeColor = Theme.Muted
-        };
-        dgvTop.DefaultCellStyle = new DataGridViewCellStyle
-        {
-            Font = new Font("Segoe UI", 9F),
-            ForeColor = Theme.TextColor,
-            SelectionBackColor = Theme.OrangeSoft,
-            SelectionForeColor = Theme.TextColor,
-            Padding = new Padding(4, 0, 4, 0)
-        };
+        dgvTop.GridColor = Color.FromArgb(226, 232, 240);
         dgvTop.Location = new Point(16, 44);
         dgvTop.MultiSelect = false;
         dgvTop.Name = "dgvTop";
         dgvTop.ReadOnly = true;
         dgvTop.RowHeadersVisible = false;
+        dgvTop.RowHeadersWidth = 51;
         dgvTop.RowTemplate.Height = 32;
         dgvTop.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgvTop.Size = new Size(616, 194);
@@ -361,6 +348,7 @@ partial class UCThongKe
         // 
         colMon.FillWeight = 52F;
         colMon.HeaderText = "Món";
+        colMon.MinimumWidth = 6;
         colMon.Name = "colMon";
         colMon.ReadOnly = true;
         // 
@@ -368,21 +356,17 @@ partial class UCThongKe
         // 
         colSoLuong.FillWeight = 22F;
         colSoLuong.HeaderText = "Số lượng";
+        colSoLuong.MinimumWidth = 6;
         colSoLuong.Name = "colSoLuong";
         colSoLuong.ReadOnly = true;
-        colSoLuong.DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleRight };
         // 
         // colDoanhThu
         // 
         colDoanhThu.FillWeight = 26F;
         colDoanhThu.HeaderText = "Doanh thu";
+        colDoanhThu.MinimumWidth = 6;
         colDoanhThu.Name = "colDoanhThu";
         colDoanhThu.ReadOnly = true;
-        colDoanhThu.DefaultCellStyle = new DataGridViewCellStyle
-        {
-            Alignment = DataGridViewContentAlignment.MiddleRight,
-            Format = "N0"
-        };
         // 
         // lblTopTitle
         // 
@@ -390,7 +374,7 @@ partial class UCThongKe
         lblTopTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         lblTopTitle.Location = new Point(14, 12);
         lblTopTitle.Name = "lblTopTitle";
-        lblTopTitle.Size = new Size(160, 23);
+        lblTopTitle.Size = new Size(156, 23);
         lblTopTitle.TabIndex = 0;
         lblTopTitle.Text = "Top món bán chạy";
         // 
@@ -412,7 +396,7 @@ partial class UCThongKe
         // lblNote4
         // 
         lblNote4.Font = new Font("Segoe UI", 8.5F);
-        lblNote4.ForeColor = Theme.Muted;
+        lblNote4.ForeColor = Color.FromArgb(100, 116, 139);
         lblNote4.Location = new Point(16, 142);
         lblNote4.Name = "lblNote4";
         lblNote4.Size = new Size(404, 40);
@@ -422,7 +406,7 @@ partial class UCThongKe
         // lblNote3
         // 
         lblNote3.Font = new Font("Segoe UI", 8.5F);
-        lblNote3.ForeColor = Theme.Muted;
+        lblNote3.ForeColor = Color.FromArgb(100, 116, 139);
         lblNote3.Location = new Point(16, 110);
         lblNote3.Name = "lblNote3";
         lblNote3.Size = new Size(404, 40);
@@ -432,7 +416,7 @@ partial class UCThongKe
         // lblNote2
         // 
         lblNote2.Font = new Font("Segoe UI", 8.5F);
-        lblNote2.ForeColor = Theme.Muted;
+        lblNote2.ForeColor = Color.FromArgb(100, 116, 139);
         lblNote2.Location = new Point(16, 78);
         lblNote2.Name = "lblNote2";
         lblNote2.Size = new Size(404, 40);
@@ -442,7 +426,7 @@ partial class UCThongKe
         // lblNote1
         // 
         lblNote1.Font = new Font("Segoe UI", 8.5F);
-        lblNote1.ForeColor = Theme.Muted;
+        lblNote1.ForeColor = Color.FromArgb(100, 116, 139);
         lblNote1.Location = new Point(16, 46);
         lblNote1.Name = "lblNote1";
         lblNote1.Size = new Size(404, 40);
@@ -455,7 +439,7 @@ partial class UCThongKe
         lblNoteTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         lblNoteTitle.Location = new Point(14, 12);
         lblNoteTitle.Name = "lblNoteTitle";
-        lblNoteTitle.Size = new Size(74, 23);
+        lblNoteTitle.Size = new Size(70, 23);
         lblNoteTitle.TabIndex = 0;
         lblNoteTitle.Text = "Ghi chú";
         // 
@@ -463,7 +447,7 @@ partial class UCThongKe
         // 
         AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Theme.Background;
+        BackColor = Color.FromArgb(241, 245, 249);
         Controls.Add(pnlBottom);
         Controls.Add(pnlChart);
         Controls.Add(pnlKpi);

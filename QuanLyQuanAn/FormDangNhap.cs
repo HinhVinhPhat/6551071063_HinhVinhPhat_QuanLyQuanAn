@@ -53,15 +53,50 @@ public partial class FormDangNhap : Form
             return;
         }
 
-        // TODO (backend): thay bằng AuthService.DangNhap(txtTen.Text, txtMatKhau.Text)
-        // Tạm thời cho vào thẳng MainForm để xem giao diện.
-        Session.TenDangNhap = txtTen.Text.Trim();
-        Session.HoTen = txtTen.Text.Trim() == "nhanvien" ? "Nhân viên quán" : "Quản lý quán";
-        Session.VaiTro = txtTen.Text.Trim() == "nhanvien" ? "Nhân viên" : "Quản lý";
+        var ketQua = AuthService.DangNhap(txtTen.Text, txtMatKhau.Text);
+
+        if (!ketQua.ThanhCong)
+        {
+            MessageBox.Show(ketQua.ThongDiep, "Đăng nhập thất bại",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtMatKhau.SelectAll();
+            txtMatKhau.Focus();
+            return;
+        }
+
+        Session.HoTen = ketQua.HoTen;
+        Session.TenDangNhap = ketQua.TenDangNhap;
+        Session.VaiTro = ketQua.VaiTro;
+
+        if (ketQua.NgoaiTuyen)
+        {
+            MessageBox.Show(
+                "Không kết nối được SQL Server nên đang dùng tài khoản mẫu.\n" +
+                "Giao diện vẫn mở bình thường để xem trước.",
+                "Chế độ ngoại tuyến", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
 
         var main = new MainForm();
-        main.Show();
+
+        // Đóng MainForm bằng nút X -> thoát app.
+        // Bấm Đăng xuất (DaDangXuat = true) -> quay lại form đăng nhập này.
+        main.FormClosed += (_, _) =>
+        {
+            if (main.DaDangXuat)
+            {
+                txtMatKhau.Clear();
+                Show();
+                Activate();
+                txtTen.Focus();
+            }
+            else
+            {
+                Close();
+            }
+        };
+
         Hide();
+        main.Show();
     }
 
     private void lnkQuenMatKhau_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)

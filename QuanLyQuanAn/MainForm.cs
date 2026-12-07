@@ -13,6 +13,9 @@ public partial class MainForm : Form
     private readonly UCThongKe _thongKe = new();
     private UCGoiMon? _goiMon;
 
+    /// <summary>True khi người dùng bấm Đăng xuất (để quay lại form đăng nhập).</summary>
+    public bool DaDangXuat { get; private set; }
+
     public MainForm()
     {
         InitializeComponent();
@@ -140,9 +143,7 @@ public partial class MainForm : Form
         if (traLoi != DialogResult.Yes) return;
 
         Session.DangXuat();
-
-        var dangNhap = new FormDangNhap();
-        dangNhap.Show();
+        DaDangXuat = true;
         Close();
     }
 }
