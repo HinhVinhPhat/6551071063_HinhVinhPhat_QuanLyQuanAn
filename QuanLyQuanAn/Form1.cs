@@ -1,9 +1,11 @@
-using QuanLyQuanAn.Models;
+using QuanLyQuanAn.Services;
 
 namespace QuanLyQuanAn;
 
 public partial class Form1 : Form
 {
+    private readonly DataService _data = new();
+
     public Form1()
     {
         InitializeComponent();
@@ -11,18 +13,17 @@ public partial class Form1 : Form
 
     private void Form1_Load(object sender, EventArgs e)
     {
-        try
-        {
-            using var db = new QuanLyQuanAnContext();
+        var danhSachBan = _data.LayDanhSachBan()
+            .Select(b => new
+            {
+                b.Id,
+                b.Ten,
+                b.KhuVuc,
+                b.SoCho,
+                b.TrangThai
+            })
+            .ToList();
 
-            MessageBox.Show(
-                $"Bàn: {db.BanAns.Count()}\n" +
-                $"Món: {db.MonAns.Count()}\n" +
-                $"Hóa đơn: {db.HoaDons.Count()}");
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.ToString(), "Lỗi kết nối SQL");
-        }
+        dgvBan.DataSource = danhSachBan;
     }
 }

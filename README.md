@@ -1,9 +1,9 @@
 # 🍜 Quản Lý Quán Ăn
 
-Ứng dụng desktop quản lý quán ăn được xây dựng bằng **C# WinForms (.NET 8)** cho bài tập cá nhân môn **Lập trình trực quan**.
+Ứng dụng desktop quản lý quán ăn xây dựng bằng **C# WinForms (.NET 10)** cho bài tập cá nhân môn **Lập trình trực quan**, lưu trữ trên **SQL Server** và truy cập dữ liệu bằng **EF Core (Database First)**.
 
-> **Đề tài ĐT02 – Quản lý quán ăn**  
-> Sơ đồ bàn · Gọi món theo bàn · Chuyển/Gộp bàn · In hóa đơn · Thống kê món bán chạy
+> **Đề tài ĐT02 – Quản lý quán ăn**
+> Sơ đồ bàn · Gọi món theo bàn · Chuyển/Gộp bàn · In hóa đơn · Quản lý thực đơn · Thống kê doanh thu
 
 ---
 
@@ -18,10 +18,11 @@
 | Mã học phần | IT1.114.3 |
 | Giảng viên | Trần Quốc Khánh |
 | Đề tài | ĐT02 – Quản lý quán ăn |
-| Nền tảng | WinForms – .NET 8 (C#) |
-| Repo hiện tại | https://github.com/HinhVinhPhat/QuanLyQuanAn |
+| Nền tảng | WinForms – .NET 10 (C#) |
+| Cơ sở dữ liệu | SQL Server (EF Core Database First) |
+| Repo | https://github.com/HinhVinhPhat/QuanLyQuanAn |
 
-> ⚠️ **Tên repository theo quy định:** `6551071063_HinhVinhPhat_QuanLyQuanAn`  
+> ⚠️ **Tên repository theo quy định:** `6551071063_HinhVinhPhat_QuanLyQuanAn`
 > Repo hiện tại cần được đổi tên trên GitHub (Settings → Rename repository) và cập nhật remote:
 >
 > ```bash
@@ -32,77 +33,86 @@
 
 ## 2. Giới thiệu
 
-**Quản Lý Quán Ăn** là ứng dụng desktop giúp nhân viên/quản lý quán ăn:
+**Quản Lý Quán Ăn** là ứng dụng desktop giúp nhân viên và quản lý quán ăn:
 
+- Đăng nhập theo tài khoản, phân quyền **Quản lý** / **Nhân viên**.
 - Theo dõi tình trạng bàn ăn theo khu vực.
 - Mở bàn, gọi món, điều chỉnh số lượng và ghi chú món.
 - Chuyển order sang bàn khác hoặc gộp nhiều bàn.
-- Áp dụng giảm giá và VAT, in phiếu tạm tính / hóa đơn.
-- Quản lý thực đơn (thêm, sửa, xóa, ngừng bán).
-- Xem doanh thu, số hóa đơn, số món bán ra và top món bán chạy.
+- Áp dụng giảm giá và VAT, thanh toán và in phiếu tạm tính / hóa đơn.
+- Quản lý thực đơn (thêm, sửa, xóa, ngừng bán) – chỉ Quản lý.
+- Xem doanh thu, số hóa đơn, số món bán ra và top món bán chạy – chỉ Quản lý.
 
-Dữ liệu được lưu tự động xuống file **JSON** nên không bị mất khi tắt ứng dụng.
+Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`.
 
 ---
 
-## 3. Chức năng chính
+## 3. Công nghệ sử dụng
+
+- **C# / .NET 10** – Windows Forms (`net10.0-windows`)
+- **SQL Server** (SQL Server Express `.\SQLEXPRESS`)
+- **Entity Framework Core 10.0.11** – Database First
+- **EF Core Power Tools** – reverse engineering entity từ database có sẵn
+- **GDI+ / System.Drawing** – vẽ thẻ bàn, biểu đồ cột, giao diện tùy biến
+
+---
+
+## 4. Tài khoản và phân quyền
+
+| Vai trò | Quyền chính |
+|---|---|
+| **Quản lý** | Toàn quyền: thêm/sửa/xóa bàn, quản lý thực đơn, quản lý tài khoản, xem thống kê |
+| **Nhân viên** | Gọi món, chuyển/gộp bàn, thanh toán; xem thực đơn (chỉ đọc); **không** xem thống kê |
+
+**Tài khoản mẫu** (mật khẩu `123456`):
+
+| Tên đăng nhập | Vai trò |
+|---|---|
+| `admin` | Quản lý |
+| `nhanvien` | Nhân viên |
+
+- Mật khẩu lưu dạng **SHA-256 hex**.
+- Đăng ký mới qua form **Đăng ký** luôn tạo tài khoản **Nhân viên**; tài khoản Quản lý do Quản lý tạo.
+
+---
+
+## 5. Chức năng chính
 
 | # | Chức năng | Mô tả |
 |---|---|---|
-| 1 | **Sơ đồ bàn** | Hiển thị 12 bàn theo 4 khu vực, thẻ bàn đổi màu theo trạng thái Trống / Có khách; thống kê nhanh tổng bàn, bàn trống, bàn có khách và doanh thu hôm nay; lọc theo khu vực, tìm theo tên bàn. |
-| 2 | **Gọi món** | Chọn món từ thực đơn theo loại/tìm kiếm, chọn số lượng, thêm nhiều món vào order; tăng/giảm số lượng, ghi chú, xóa món; tổng tiền cập nhật tức thời. |
-| 3 | **Chuyển / Gộp bàn** | Chuyển order đang mở sang bàn trống; gộp order vào bàn đang có khách; tự động trả bàn nguồn về trạng thái trống và cập nhật bàn đích. |
-| 4 | **Thanh toán & in hóa đơn** | Áp dụng giảm giá %, VAT %; xác nhận thanh toán; in phiếu tạm tính / hóa đơn qua Print Preview; bàn tự trả về trống sau khi thanh toán. |
-| 5 | **Quản lý thực đơn** | Thêm, sửa, xóa món; quản lý loại món, đơn giá, đơn vị tính, trạng thái đang bán / ngừng bán. |
-| 6 | **Thống kê** | Lọc theo khoảng ngày (hôm nay, 7 ngày, tháng này); tổng doanh thu, số hóa đơn, số món, trung bình mỗi hóa đơn; top 10 món bán chạy; biểu đồ doanh thu theo ngày. |
-
----
-
-## 4. Nghiệp vụ đã xử lý
-
-- **Trạng thái bàn:** Khi mở bàn hoặc gọi món lần đầu, bàn chuyển `Trống → Có khách`. Khi thanh toán hoặc chuyển hết order, bàn trở về `Trống`.
-- **Hóa đơn đang mở:** Mỗi bàn chỉ có tối đa một hóa đơn chưa thanh toán. Mở lại bàn sẽ tiếp tục order cũ.
-- **Giá món:** Tên món và đơn giá được **chụp lại** tại thời điểm gọi món, nên sửa giá sau đó không làm thay đổi hóa đơn cũ.
-- **Chuyển bàn:** Chỉ cho phép chuyển sang bàn trống.
-- **Gộp bàn:** Gộp các dòng món trùng món + trùng đơn giá + trùng ghi chú; hóa đơn nguồn bị xóa sau khi gộp.
-- **Giảm giá / VAT:** Giảm giá tính trên tạm tính; VAT tính trên (tạm tính − giảm giá).
-  - `Tổng thanh toán = Tạm tính − Giảm giá + VAT`
-- **Thống kê:** Chỉ tính các hóa đơn **đã thanh toán**, dựa trên ngày thanh toán.
-- **Dữ liệu mẫu:** Lần chạy đầu tiên tự sinh 18 món, 12 bàn và 14 hóa đơn mẫu trong 7 ngày gần nhất để màn hình thống kê có dữ liệu.
-
----
-
-## 5. Công nghệ sử dụng
-
-- **C# 12 / .NET 8 – Windows Forms**
-- **System.Text.Json** – lưu trữ dữ liệu local
-- **GDI+ / System.Drawing** – vẽ thẻ bàn, biểu đồ cột, giao diện
-- **System.Drawing.Printing** – in hóa đơn, xem trước bản in
-- Không dùng thư viện bên thứ ba, không cần cơ sở dữ liệu / server
+| 1 | **Đăng nhập / Đăng ký** | Màn hình chia đôi, đăng nhập theo tài khoản trong bảng `TaiKhoan`; đăng ký mở modal riêng, vai trò cố định Nhân viên. |
+| 2 | **Sơ đồ bàn** | Hiển thị bàn theo khu vực, thẻ bàn đổi màu theo trạng thái Trống / Có khách; thống kê nhanh; lọc khu vực, tìm theo tên bàn. |
+| 3 | **Gọi món** | Chọn món theo loại/tìm kiếm, thêm vào order; tăng/giảm số lượng, ghi chú, xóa món; tổng tiền, giảm giá, VAT cập nhật tức thời. |
+| 4 | **Chuyển / Gộp bàn** | Chuyển order sang bàn trống; gộp order vào bàn có khách; cập nhật trạng thái bàn nguồn/đích. |
+| 5 | **Thanh toán & in hóa đơn** | Áp dụng giảm giá %, VAT %; xác nhận thanh toán; in phiếu tạm tính / hóa đơn; bàn về trống sau khi thanh toán. |
+| 6 | **Quản lý thực đơn** | Thêm, sửa, xóa món; quản lý loại, đơn giá, đơn vị tính, trạng thái đang bán / ngừng bán. |
+| 7 | **Thống kê** | Lọc theo khoảng ngày; tổng doanh thu, số hóa đơn, số món, trung bình mỗi hóa đơn; top món bán chạy; biểu đồ doanh thu theo ngày. |
 
 ---
 
 ## 6. Giao diện
 
-### 6.1. Sơ đồ bàn
+### 6.1. Đăng nhập
+
+![Đăng nhập](docs/screenshots/00-dang-nhap.png)
+
+### 6.2. Sơ đồ bàn
 
 ![Sơ đồ bàn](docs/screenshots/01-so-do-ban.png)
 
-### 6.2. Quản lý thực đơn
+### 6.3. Gọi món
 
-![Quản lý thực đơn](docs/screenshots/02-thuc-don.png)
+![Gọi món](docs/screenshots/02-goi-mon.png)
 
-### 6.3. Thống kê doanh thu
+### 6.4. Quản lý thực đơn
 
-![Thống kê doanh thu](docs/screenshots/03-thong-ke.png)
+![Quản lý thực đơn](docs/screenshots/03-thuc-don.png)
 
-### 6.4. Gọi món
+### 6.5. Thống kê doanh thu
 
-![Gọi món](docs/screenshots/04-goi-mon.png)
+![Thống kê doanh thu](docs/screenshots/04-thong-ke.png)
 
-### 6.5. Phiếu tạm tính
-
-![Phiếu tạm tính](docs/screenshots/05-phieu-tam-tinh.png)
+> Bản wireframe thiết kế ban đầu nằm ở `docs/mockups/wireframes.html`.
 
 ---
 
@@ -112,51 +122,91 @@ Dữ liệu được lưu tự động xuống file **JSON** nên không bị m�
 QuanLyQuanAn/
 ├── QuanLyQuanAn.sln
 ├── README.md
+├── database/
+│   ├── README.md
+│   ├── QuanLyQuanAn.sql        # 4 bảng + dữ liệu mẫu
+│   └── TaiKhoan.sql            # bảng TaiKhoan + 2 tài khoản mẫu
 ├── docs/
-│   ├── BAO_CAO.md
-│   ├── KICH_BAN_DEMO.md
-│   └── screenshots/
-├── scripts/
-│   └── build-release.ps1
+│   ├── mockups/                # wireframe HTML/JPEG
+│   └── screenshots/            # ảnh chụp màn hình
 └── QuanLyQuanAn/
     ├── QuanLyQuanAn.csproj
-    ├── Program.cs
-    ├── Theme.cs
-    ├── Models/
-    │   ├── MonAn.cs
+    ├── Program.cs              # entry point, culture vi-VN
+    ├── FormDangNhap.cs         # đăng nhập
+    ├── FormDangKy.cs           # đăng ký (modal)
+    ├── MainForm.cs             # khung chính + sidebar + điều hướng
+    ├── UI/
+    │   └── Theme.cs            # màu sắc, font, control dùng chung
+    ├── Models/                 # entity EF Core Power Tools
+    │   ├── QuanLyQuanAnContext.cs
+    │   ├── QuanLyQuanAnContext.Connection.cs
     │   ├── BanAn.cs
+    │   ├── MonAn.cs
     │   ├── HoaDon.cs
     │   ├── ChiTietHoaDon.cs
-    │   └── AppData.cs
+    │   └── TaiKhoan.cs
     ├── Services/
-    │   ├── DataService.cs
-    │   └── HoaDonPrinter.cs
-    ├── Forms/
-    │   ├── MainForm.cs
-    │   ├── GoiMonForm.cs
-    │   ├── InvoiceForm.cs
-    │   ├── ChonBanDialog.cs
-    │   └── PromptDialog.cs
+    │   ├── Session.cs          # tài khoản đang đăng nhập
+    │   └── DataService.cs      # truy vấn dữ liệu
     ├── Views/
-    │   ├── SoDoBanView.cs
-    │   ├── ThucDonView.cs
-    │   └── ThongKeView.cs
+    │   ├── UCSoDoBan.cs        # sơ đồ bàn
+    │   ├── UCGoiMon.cs         # gọi món / thanh toán
+    │   ├── UCThucDon.cs        # quản lý thực đơn
+    │   └── UCThongKe.cs        # thống kê
     └── Controls/
-        ├── BanAnCard.cs
-        ├── MonAnCard.cs
-        └── BarChartPanel.cs
+        ├── BanCard.cs          # thẻ bàn
+        └── BieuDoCot.cs        # biểu đồ cột
 ```
 
 ---
 
-## 8. Cài đặt và chạy
+## 8. Thiết kế cơ sở dữ liệu
+
+```text
+BanAn 1 ─── n HoaDon 1 ─── n ChiTietHoaDon
+MonAn 1 ─── n ChiTietHoaDon   (không đặt FK – tên món/đơn giá là dữ liệu snapshot)
+
+TaiKhoan   (độc lập – xác thực và phân quyền đăng nhập)
+```
+
+| Bảng | Vai trò |
+|---|---|
+| `BanAn` | Danh sách bàn, khu vực, số chỗ, trạng thái |
+| `MonAn` | Thực đơn: tên, loại, đơn giá, đơn vị, đang bán |
+| `HoaDon` | Hóa đơn theo bàn, thời gian mở/thanh toán, giảm giá, VAT, trạng thái |
+| `ChiTietHoaDon` | Dòng món trong hóa đơn (snapshot tên + giá) |
+| `TaiKhoan` | Tài khoản đăng nhập (mật khẩu SHA-256), vai trò |
+
+Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](database/README.md).
+
+---
+
+## 9. Cài đặt và chạy
 
 ### Yêu cầu
 
 - Windows 10/11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (hoặc mở bằng Visual Studio 2022)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (hoặc Visual Studio 2022+ hỗ trợ .NET 10)
+- SQL Server (SQL Server Express hoặc LocalDB)
 
-### Chạy bằng dòng lệnh
+### 1. Tạo database
+
+Làm theo hướng dẫn trong [`database/README.md`](database/README.md):
+
+```text
+database\QuanLyQuanAn.sql   → tạo database + 4 bảng + dữ liệu mẫu
+database\TaiKhoan.sql       → tạo bảng TaiKhoan + 2 tài khoản mẫu
+```
+
+### 2. Kiểm tra chuỗi kết nối
+
+Mở `QuanLyQuanAn/Models/QuanLyQuanAnContext.Connection.cs` và chỉnh nếu cần:
+
+```csharp
+Server=.\SQLEXPRESS;Database=QuanLyQuanAn;Trusted_Connection=True;TrustServerCertificate=True;
+```
+
+### 3. Chạy ứng dụng
 
 ```bash
 git clone https://github.com/HinhVinhPhat/QuanLyQuanAn.git
@@ -164,86 +214,45 @@ cd QuanLyQuanAn
 dotnet run --project QuanLyQuanAn/QuanLyQuanAn.csproj
 ```
 
-### Chạy bằng Visual Studio
+Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn` và nhấn `F5`.
 
-1. Mở `QuanLyQuanAn.sln`.
-2. Chọn project `QuanLyQuanAn`.
-3. Nhấn `F5`.
+### Phím tắt
 
-### Dữ liệu lưu ở đâu?
-
-```text
-%APPDATA%\QuanLyQuanAn\data.json
-```
-
-Ví dụ: `C:\Users\<TênUser>\AppData\Roaming\QuanLyQuanAn\data.json`
-
-- Xóa file này để ứng dụng tự sinh lại dữ liệu mẫu.
-- Nếu file JSON bị lỗi, ứng dụng tự sao lưu thành `data.loi.<thời-gian>.json` và tạo lại dữ liệu mẫu.
+| Phím | Chức năng |
+|---|---|
+| `F1` | Sơ đồ bàn |
+| `F2` | Thực đơn |
+| `F3` | Thống kê (chỉ Quản lý) |
 
 ---
 
-## 9. Đóng gói file .exe
+## 10. Trạng thái thực hiện
 
-Chạy script:
+### ✅ Đã hoàn thành
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1
-```
+- [x] Giao diện đầy đủ 5 màn hình: đăng nhập, sơ đồ bàn, gọi món, thực đơn, thống kê.
+- [x] Khung chính: sidebar tối, header, phím tắt, footer (tên, vai trò, MSSV, đăng xuất).
+- [x] Phân quyền ẩn/hiện theo vai trò Quản lý / Nhân viên.
+- [x] Định dạng tiền tệ theo `vi-VN` (`55.000đ`).
+- [x] Database 5 bảng + dữ liệu mẫu (`database/*.sql`).
+- [x] Entity EF Core (Power Tools) cho cả 5 bảng, chuỗi kết nối hoạt động.
 
-Kết quả:
+### 🚧 Đang triển khai (backend)
 
-```text
-dist/6551071063_HinhVinhPhat_QuanLyQuanAn_v1.0.0.zip
-publish/win-x64/QuanLyQuanAn.exe
-```
-
-Bản publish là **self-contained single-file** cho `win-x64`, không cần cài .NET trên máy đích.
-
-Hoặc chạy trực tiếp:
-
-```powershell
-dotnet publish QuanLyQuanAn/QuanLyQuanAn.csproj -c Release -r win-x64 `
-  --self-contained true `
-  -p:PublishSingleFile=true `
-  -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true `
-  -o publish/win-x64
-```
-
-> File `.zip` cần được tải lên mục **Releases** của GitHub (hoặc Google Drive) theo yêu cầu bài nộp.
-
----
-
-## 10. Kiểm thử
-
-| STT | Tình huống | Kết quả mong đợi |
-|---|---|---|
-| 1 | Mở bàn trống, thêm món | Bàn chuyển sang **Có khách**, order hiển thị đúng món, số lượng, thành tiền |
-| 2 | Đóng form gọi món khi chưa thêm món | Hóa đơn rỗng bị xóa, bàn trở về **Trống** |
-| 3 | Tăng/giảm/xóa món | Tổng tiền và số món cập nhật ngay, dữ liệu được lưu |
-| 4 | Ghi chú món | Ghi chú hiển thị trên order và trên hóa đơn |
-| 5 | Giảm giá 10%, VAT 8% | Tổng tiền = Tạm tính − 10% + 8% trên phần còn lại |
-| 6 | Chuyển bàn sang bàn trống | Order chuyển sang bàn đích, bàn nguồn trống |
-| 7 | Gộp bàn | Món được gộp, hóa đơn nguồn bị xóa, bàn nguồn trống |
-| 8 | Thanh toán | Hóa đơn được ghi nhận, bàn trống, phiếu thanh toán hiển thị |
-| 9 | In tạm tính / hóa đơn | Mở cửa sổ xem trước bản in |
-| 10 | Thêm/sửa/xóa món | Thực đơn và màn hình gọi món cập nhật theo |
-| 11 | Thống kê theo khoảng ngày | Doanh thu, số hóa đơn, top món và biểu đồ đúng dữ liệu |
-| 12 | Tắt ứng dụng và mở lại | Dữ liệu bàn, order đang mở, thực đơn được giữ nguyên |
-
-Chi tiết kịch bản kiểm thử và demo: xem [`docs/BAO_CAO.md`](docs/BAO_CAO.md) và [`docs/KICH_BAN_DEMO.md`](docs/KICH_BAN_DEMO.md).
+- [ ] `AuthService`: đăng nhập / đăng ký thật bằng SHA-256, thay logic đăng nhập tạm.
+- [ ] Nạp dữ liệu thật từ `DataService` vào các màn hình.
+- [ ] CRUD bàn, lưu order, thanh toán và in hóa đơn.
+- [ ] Truy vấn thống kê theo khoảng ngày.
 
 ---
 
 ## 11. Hạn chế và hướng phát triển
 
-- Chưa có đăng nhập / phân quyền nhân viên.
 - Chưa quản lý kho nguyên liệu, nhà cung cấp.
 - Chưa hỗ trợ nhiều ca làm việc, nhiều quầy thu ngân.
 - Chưa xuất báo cáo Excel/PDF.
-- Có thể nâng cấp sang SQLite nếu dữ liệu lớn hơn.
 - Có thể bổ sung in bill qua máy in nhiệt (ESC/POS).
+- Có thể thêm nhật ký thao tác (audit log) cho thao tác quản lý.
 
 ---
 
@@ -251,14 +260,13 @@ Chi tiết kịch bản kiểm thử và demo: xem [`docs/BAO_CAO.md`](docs/BAO_
 
 - [x] Source code trên GitHub, có `.gitignore` chuẩn Visual Studio.
 - [x] README.md mô tả đầy đủ.
-- [x] Giao diện chạy được với 3–5 chức năng chính, 5 màn hình/hộp thoại.
-- [x] Lưu dữ liệu bằng JSON, không mất khi tắt ứng dụng.
-- [x] Commit thường xuyên với nội dung rõ ràng.
+- [x] Giao diện chạy được với các chức năng chính.
+- [x] Database SQL Server + script tạo dữ liệu mẫu.
 - [x] Ảnh chụp màn hình trong `docs/screenshots/`.
-- [x] Script đóng gói `.exe` self-contained.
+- [ ] Hoàn thiện backend (đăng nhập, lưu hóa đơn, thống kê thật).
 - [ ] Đổi tên repository theo quy định `6551071063_HinhVinhPhat_QuanLyQuanAn`.
 - [ ] Quay video demo 3–5 phút, đăng YouTube/Google Drive.
-- [ ] Tải file `.zip` lên GitHub Releases / Google Drive.
+- [ ] Đóng gói và tải file `.zip` lên GitHub Releases / Google Drive.
 - [ ] Cập nhật link video + link release vào README.
 
 ---

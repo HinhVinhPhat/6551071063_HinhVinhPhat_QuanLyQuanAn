@@ -33,6 +33,10 @@
       {
          "Name": "[dbo].[MonAn]",
          "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[TaiKhoan]",
+         "ObjectType": 0
       }
    ],
    "UiHint": null,

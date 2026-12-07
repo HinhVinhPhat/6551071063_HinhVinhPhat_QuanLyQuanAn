@@ -28,18 +28,34 @@ partial class Form1
     /// </summary>
     private void InitializeComponent()
     {
+        dgvBan = new DataGridView();
+        ((System.ComponentModel.ISupportInitialize)dgvBan).BeginInit();
         SuspendLayout();
+        // 
+        // dgvBan
+        // 
+        dgvBan.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        dgvBan.Dock = DockStyle.Fill;
+        dgvBan.Location = new Point(0, 0);
+        dgvBan.Name = "dgvBan";
+        dgvBan.RowHeadersWidth = 51;
+        dgvBan.Size = new Size(800, 450);
+        dgvBan.TabIndex = 0;
         // 
         // Form1
         // 
         AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(800, 450);
+        Controls.Add(dgvBan);
         Name = "Form1";
         Text = "Form1";
         Load += Form1_Load;
+        ((System.ComponentModel.ISupportInitialize)dgvBan).EndInit();
         ResumeLayout(false);
     }
 
     #endregion
+
+    private DataGridView dgvBan;
 }

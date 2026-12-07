@@ -7,6 +7,9 @@ Thư mục này chứa script tạo database cho phiên bản **SQL Server + EF 
 | File | Mục đích |
 |---|---|
 | `QuanLyQuanAn.sql` | Tạo database, 4 bảng, dữ liệu mẫu và kiểm tra |
+| `TaiKhoan.sql` | Tạo bảng `TaiKhoan` + seed tài khoản `admin` / `nhanvien` |
+
+> Thứ tự chạy: `QuanLyQuanAn.sql` trước, sau đó `TaiKhoan.sql`. File `TaiKhoan.sql` an toàn khi chạy lại (không tạo trùng bảng/tài khoản).
 
 > Script sẽ **xóa 4 bảng cũ** trong database `QuanLyQuanAn` rồi tạo lại. Chỉ chạy khi bạn muốn reset dữ liệu.
 
@@ -17,7 +20,8 @@ QuanLyQuanAn
 ├── BanAn           (12 bàn)
 ├── MonAn           (18 món)
 ├── HoaDon          (14 hóa đơn mẫu)
-└── ChiTietHoaDon   (32 dòng chi tiết)
+├── ChiTietHoaDon   (32 dòng chi tiết)
+└── TaiKhoan        (2 tài khoản mẫu: admin / nhanvien)
 ```
 
 Quan hệ:
@@ -25,6 +29,7 @@ Quan hệ:
 ```text
 BanAn 1 ─── n HoaDon 1 ─── n ChiTietHoaDon
 MonAn 1 ─── n ChiTietHoaDon   (không đặt FK vì đây là dữ liệu snapshot)
+TaiKhoan                      (độc lập – xác thực và phân quyền)
 ```
 
 ---
@@ -107,49 +112,28 @@ Server=localhost;Database=QuanLyQuanAn;User Id=sa;Password=MatKhauCuaBan;TrustSe
 
 ---
 
-## Bước tiếp theo – Reverse Engineering
+## Reverse Engineering (sinh entity)
 
-Sau khi database đã có dữ liệu, cài EF Core 10 và scaffold:
+Project dùng **EF Core Power Tools** (Database First). Sau khi đã chạy cả hai script SQL:
 
-```powershell
-cd C:\Users\V.Phat\source\repos\HinhVinhPhat\QuanLyQuanAn
+1. Chuột phải project `QuanLyQuanAn` → **EF Core Power Tools → Reverse Engineer**.
+2. Chọn kết nối `.\SQLEXPRESS`, database `QuanLyQuanAn`.
+3. Tick đủ **5 bảng**: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`.
+4. Đặt **Output folder** = `Models`, context = `QuanLyQuanAnContext`, namespace `QuanLyQuanAn.Models`.
+5. Bấm **OK** để sinh entity.
 
-dotnet add .\QuanLyQuanAn\QuanLyQuanAn.csproj package Microsoft.EntityFrameworkCore.SqlServer
-dotnet add .\QuanLyQuanAn\QuanLyQuanAn.csproj package Microsoft.EntityFrameworkCore.Design
-
-dotnet tool update --global dotnet-ef
-
-dotnet ef dbcontext scaffold "Server=(localdb)\MSSQLLocalDB;Database=QuanLyQuanAn;Trusted_Connection=True;TrustServerCertificate=True;" `
-  Microsoft.EntityFrameworkCore.SqlServer `
-  --project .\QuanLyQuanAn\QuanLyQuanAn.csproj `
-  --output-dir Data\Entities `
-  --context-dir Data `
-  --context QuanLyQuanAnContext `
-  --no-onconfiguring `
-  --force
-```
-
-Hoặc trong **Package Manager Console** của Visual Studio:
-
-```powershell
-Scaffold-DbContext "Server=(localdb)\MSSQLLocalDB;Database=QuanLyQuanAn;Trusted_Connection=True;TrustServerCertificate=True;" `
-  Microsoft.EntityFrameworkCore.SqlServer `
-  -OutputDir Data\Entities `
-  -ContextDir Data `
-  -Context QuanLyQuanAnContext `
-  -NoOnConfiguring `
-  -Force
-```
-
-Sau khi scaffold xong sẽ có:
+Kết quả mong đợi:
 
 ```text
 QuanLyQuanAn/
-├── Data/
+├── Models/
 │   ├── QuanLyQuanAnContext.cs
-│   └── Entities/
-│       ├── BanAn.cs
-│       ├── MonAn.cs
-│       ├── HoaDon.cs
-│       └── ChiTietHoaDon.cs
+│   ├── QuanLyQuanAnContext.Connection.cs
+│   ├── BanAn.cs
+│   ├── MonAn.cs
+│   ├── HoaDon.cs
+│   ├── ChiTietHoaDon.cs
+│   └── TaiKhoan.cs
 ```
+
+> Có thể dùng `dotnet ef dbcontext scaffold` thay thế, nhưng project này đã thống nhất dùng EF Core Power Tools. Nếu scaffold lại, giữ nguyên file `QuanLyQuanAnContext.Connection.cs` (chứa chuỗi kết nối) và cấu hình trong `efpt.config.json`.

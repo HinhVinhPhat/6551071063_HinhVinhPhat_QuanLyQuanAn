@@ -21,6 +21,8 @@ public partial class QuanLyQuanAnContext : DbContext
 
     public virtual DbSet<MonAn> MonAns { get; set; }
 
+    public virtual DbSet<TaiKhoan> TaiKhoans { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.UseCollation("Vietnamese_CI_AS");
@@ -109,6 +111,31 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.Ten)
                 .IsRequired()
                 .HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<TaiKhoan>(entity =>
+        {
+            entity.ToTable("TaiKhoan");
+
+            entity.HasIndex(e => e.TenDangNhap, "UQ_TaiKhoan_TenDangNhap").IsUnique();
+
+            entity.Property(e => e.HoTen)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.MatKhauHash)
+                .IsRequired()
+                .HasMaxLength(64)
+                .IsUnicode(false)
+                .IsFixedLength();
+            entity.Property(e => e.NgayTao)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysdatetime())", "DF_TaiKhoan_NgayTao");
+            entity.Property(e => e.TenDangNhap)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.VaiTro)
+                .IsRequired()
+                .HasMaxLength(20);
         });
 
         OnModelCreatingPartial(modelBuilder);
