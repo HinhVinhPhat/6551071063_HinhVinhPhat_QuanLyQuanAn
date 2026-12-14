@@ -13,14 +13,14 @@ public partial class Form1 : Form
 
     private void Form1_Load(object sender, EventArgs e)
     {
-        var danhSachBan = _data.LayDanhSachBan()
+        var danhSachBan = _data.LaySoDoBan()
             .Select(b => new
             {
-                b.Id,
-                b.Ten,
-                b.KhuVuc,
-                b.SoCho,
-                b.TrangThai
+                b.Ban.Id,
+                b.Ban.Ten,
+                b.Ban.KhuVuc,
+                b.Ban.SoCho,
+                b.Ban.TrangThai
             })
             .ToList();
 

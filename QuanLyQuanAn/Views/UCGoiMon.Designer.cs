@@ -28,6 +28,7 @@ partial class UCGoiMon
         lblTieuDe = new Label();
         pnlCenter = new Panel();
         txtGhiChu = new TextBox();
+        cboGhiChuNhanh = new ComboBox();
         btnXoaMon = new Button();
         btnTang = new Button();
         btnGiam = new Button();
@@ -36,9 +37,11 @@ partial class UCGoiMon
         colSL = new DataGridViewTextBoxColumn();
         colDonGia = new DataGridViewTextBoxColumn();
         colThanhTien = new DataGridViewTextBoxColumn();
+        colTrangThai = new DataGridViewTextBoxColumn();
         lblMonOrder = new Label();
         lblOrderTitle = new Label();
         pnlRightPanel = new Panel();
+        btnQuayVe = new Button();
         btnThanhToan = new Button();
         btnGopBan = new Button();
         btnDoiBan = new Button();
@@ -53,6 +56,8 @@ partial class UCGoiMon
         lblTamTinh = new Label();
         lblTamTinhLabel = new Label();
         pnlLine1 = new Panel();
+        numSoNguoi = new NumericUpDown();
+        lblSoNguoiLabel = new Label();
         lblBanInfo = new Label();
         lblTT = new Label();
         tlpMain.SuspendLayout();
@@ -60,6 +65,7 @@ partial class UCGoiMon
         pnlCenter.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvOrder).BeginInit();
         pnlRightPanel.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)numSoNguoi).BeginInit();
         SuspendLayout();
         // 
         // tlpMain
@@ -151,6 +157,7 @@ partial class UCGoiMon
         // pnlCenter
         // 
         pnlCenter.BackColor = Color.White;
+        pnlCenter.Controls.Add(cboGhiChuNhanh);
         pnlCenter.Controls.Add(txtGhiChu);
         pnlCenter.Controls.Add(btnXoaMon);
         pnlCenter.Controls.Add(btnTang);
@@ -165,16 +172,28 @@ partial class UCGoiMon
         pnlCenter.Size = new Size(362, 704);
         pnlCenter.TabIndex = 1;
         // 
+        // cboGhiChuNhanh
+        // 
+        cboGhiChuNhanh.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        cboGhiChuNhanh.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboGhiChuNhanh.FlatStyle = FlatStyle.Flat;
+        cboGhiChuNhanh.Font = new Font("Segoe UI", 8.5F);
+        cboGhiChuNhanh.Location = new Point(16, 586);
+        cboGhiChuNhanh.Name = "cboGhiChuNhanh";
+        cboGhiChuNhanh.Size = new Size(122, 27);
+        cboGhiChuNhanh.TabIndex = 6;
+        cboGhiChuNhanh.SelectedIndexChanged += cboGhiChuNhanh_SelectedIndexChanged;
+        // 
         // txtGhiChu
         // 
         txtGhiChu.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         txtGhiChu.BorderStyle = BorderStyle.FixedSingle;
         txtGhiChu.Font = new Font("Segoe UI", 9F);
-        txtGhiChu.Location = new Point(204, 621);
+        txtGhiChu.Location = new Point(144, 586);
         txtGhiChu.Name = "txtGhiChu";
         txtGhiChu.PlaceholderText = "Ghi chú món...";
-        txtGhiChu.Size = new Size(142, 27);
-        txtGhiChu.TabIndex = 6;
+        txtGhiChu.Size = new Size(202, 27);
+        txtGhiChu.TabIndex = 7;
         // 
         // btnXoaMon
         // 
@@ -240,7 +259,7 @@ partial class UCGoiMon
         dgvOrder.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         dgvOrder.ColumnHeadersHeight = 34;
         dgvOrder.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        dgvOrder.Columns.AddRange(new DataGridViewColumn[] { colTen, colSL, colDonGia, colThanhTien });
+        dgvOrder.Columns.AddRange(new DataGridViewColumn[] { colTen, colSL, colDonGia, colThanhTien, colTrangThai });
         dgvOrder.EnableHeadersVisualStyles = false;
         dgvOrder.GridColor = Theme.Line;
         dgvOrder.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
@@ -266,8 +285,9 @@ partial class UCGoiMon
         dgvOrder.RowHeadersVisible = false;
         dgvOrder.RowTemplate.Height = 34;
         dgvOrder.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvOrder.Size = new Size(330, 560);
+        dgvOrder.Size = new Size(330, 524);
         dgvOrder.TabIndex = 2;
+        dgvOrder.CellFormatting += dgvOrder_CellFormatting;
         // 
         // colTen
         // 
@@ -306,6 +326,18 @@ partial class UCGoiMon
         {
             Alignment = DataGridViewContentAlignment.MiddleRight,
             Format = "N0"
+        };
+        // 
+        // colTrangThai
+        // 
+        colTrangThai.FillWeight = 16F;
+        colTrangThai.HeaderText = "Trạng thái";
+        colTrangThai.Name = "colTrangThai";
+        colTrangThai.ReadOnly = true;
+        colTrangThai.DefaultCellStyle = new DataGridViewCellStyle
+        {
+            Alignment = DataGridViewContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI", 8F)
         };
         // 
         // lblMonOrder
@@ -347,7 +379,10 @@ partial class UCGoiMon
         pnlRightPanel.Controls.Add(lblTamTinh);
         pnlRightPanel.Controls.Add(lblTamTinhLabel);
         pnlRightPanel.Controls.Add(pnlLine1);
+        pnlRightPanel.Controls.Add(numSoNguoi);
+        pnlRightPanel.Controls.Add(lblSoNguoiLabel);
         pnlRightPanel.Controls.Add(lblBanInfo);
+        pnlRightPanel.Controls.Add(btnQuayVe);
         pnlRightPanel.Controls.Add(lblTT);
         pnlRightPanel.Dock = DockStyle.Fill;
         pnlRightPanel.Location = new Point(814, 0);
@@ -356,182 +391,47 @@ partial class UCGoiMon
         pnlRightPanel.Size = new Size(286, 704);
         pnlRightPanel.TabIndex = 2;
         // 
-        // btnThanhToan
+        // btnQuayVe
         // 
-        btnThanhToan.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        btnThanhToan.BackColor = Theme.Orange;
-        btnThanhToan.Cursor = Cursors.Hand;
-        btnThanhToan.FlatAppearance.BorderSize = 0;
-        btnThanhToan.FlatAppearance.MouseDownBackColor = Theme.OrangeDark;
-        btnThanhToan.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        btnThanhToan.FlatStyle = FlatStyle.Flat;
-        btnThanhToan.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        btnThanhToan.ForeColor = Color.White;
-        btnThanhToan.Location = new Point(16, 382);
-        btnThanhToan.Name = "btnThanhToan";
-        btnThanhToan.Size = new Size(250, 46);
-        btnThanhToan.TabIndex = 15;
-        btnThanhToan.Text = "Thanh toán";
-        btnThanhToan.UseVisualStyleBackColor = false;
-        btnThanhToan.Click += btnThanhToan_Click;
+        btnQuayVe.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnQuayVe.BackColor = Color.White;
+        btnQuayVe.Cursor = Cursors.Hand;
+        btnQuayVe.FlatAppearance.BorderColor = Theme.Line;
+        btnQuayVe.FlatStyle = FlatStyle.Flat;
+        btnQuayVe.Font = new Font("Segoe UI", 8.5F);
+        btnQuayVe.ForeColor = Theme.Navy2;
+        btnQuayVe.Location = new Point(180, 12);
+        btnQuayVe.Name = "btnQuayVe";
+        btnQuayVe.Size = new Size(86, 30);
+        btnQuayVe.TabIndex = 16;
+        btnQuayVe.Text = "← Về sơ đồ";
+        btnQuayVe.UseVisualStyleBackColor = false;
+        btnQuayVe.Click += btnQuayVe_Click;
         // 
-        // btnGopBan
+        // lblSoNguoiLabel
         // 
-        btnGopBan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnGopBan.BackColor = Color.White;
-        btnGopBan.Cursor = Cursors.Hand;
-        btnGopBan.FlatAppearance.BorderColor = Theme.Line;
-        btnGopBan.FlatStyle = FlatStyle.Flat;
-        btnGopBan.Font = new Font("Segoe UI", 9F);
-        btnGopBan.ForeColor = Theme.Navy2;
-        btnGopBan.Location = new Point(142, 330);
-        btnGopBan.Name = "btnGopBan";
-        btnGopBan.Size = new Size(124, 38);
-        btnGopBan.TabIndex = 14;
-        btnGopBan.Text = "Gộp bàn";
-        btnGopBan.UseVisualStyleBackColor = false;
-        btnGopBan.Click += btnGopBan_Click;
+        lblSoNguoiLabel.AutoSize = true;
+        lblSoNguoiLabel.Font = new Font("Segoe UI", 9.5F);
+        lblSoNguoiLabel.ForeColor = Theme.Navy3;
+        lblSoNguoiLabel.Location = new Point(16, 74);
+        lblSoNguoiLabel.Name = "lblSoNguoiLabel";
+        lblSoNguoiLabel.Size = new Size(68, 21);
+        lblSoNguoiLabel.TabIndex = 17;
+        lblSoNguoiLabel.Text = "Số người";
         // 
-        // btnDoiBan
+        // numSoNguoi
         // 
-        btnDoiBan.BackColor = Color.White;
-        btnDoiBan.Cursor = Cursors.Hand;
-        btnDoiBan.FlatAppearance.BorderColor = Theme.Line;
-        btnDoiBan.FlatStyle = FlatStyle.Flat;
-        btnDoiBan.Font = new Font("Segoe UI", 9F);
-        btnDoiBan.ForeColor = Theme.Navy2;
-        btnDoiBan.Location = new Point(16, 330);
-        btnDoiBan.Name = "btnDoiBan";
-        btnDoiBan.Size = new Size(118, 38);
-        btnDoiBan.TabIndex = 13;
-        btnDoiBan.Text = "Đổi bàn";
-        btnDoiBan.UseVisualStyleBackColor = false;
-        btnDoiBan.Click += btnDoiBan_Click;
-        // 
-        // btnInTamTinh
-        // 
-        btnInTamTinh.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        btnInTamTinh.BackColor = Color.White;
-        btnInTamTinh.Cursor = Cursors.Hand;
-        btnInTamTinh.FlatAppearance.BorderColor = Theme.Line;
-        btnInTamTinh.FlatStyle = FlatStyle.Flat;
-        btnInTamTinh.Font = new Font("Segoe UI", 9F);
-        btnInTamTinh.ForeColor = Theme.Navy2;
-        btnInTamTinh.Location = new Point(16, 282);
-        btnInTamTinh.Name = "btnInTamTinh";
-        btnInTamTinh.Size = new Size(250, 36);
-        btnInTamTinh.TabIndex = 12;
-        btnInTamTinh.Text = "In tạm tính";
-        btnInTamTinh.UseVisualStyleBackColor = false;
-        btnInTamTinh.Click += btnInTamTinh_Click;
-        // 
-        // lblTong
-        // 
-        lblTong.AutoSize = true;
-        lblTong.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-        lblTong.ForeColor = Theme.OrangeDark;
-        lblTong.Location = new Point(14, 222);
-        lblTong.Name = "lblTong";
-        lblTong.Size = new Size(78, 40);
-        lblTong.TabIndex = 11;
-        lblTong.Text = "0đ";
-        // 
-        // lblTongLabel
-        // 
-        lblTongLabel.AutoSize = true;
-        lblTongLabel.Font = new Font("Segoe UI", 9F);
-        lblTongLabel.ForeColor = Theme.Muted;
-        lblTongLabel.Location = new Point(16, 200);
-        lblTongLabel.Name = "lblTongLabel";
-        lblTongLabel.Size = new Size(112, 20);
-        lblTongLabel.TabIndex = 10;
-        lblTongLabel.Text = "Tổng thanh toán";
-        // 
-        // pnlLine2
-        // 
-        pnlLine2.BackColor = Theme.Line;
-        pnlLine2.Location = new Point(16, 190);
-        pnlLine2.Name = "pnlLine2";
-        pnlLine2.Size = new Size(250, 1);
-        pnlLine2.TabIndex = 9;
-        // 
-        // txtVat
-        // 
-        txtVat.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        txtVat.BorderStyle = BorderStyle.FixedSingle;
-        txtVat.Font = new Font("Segoe UI", 9.5F);
-        txtVat.Location = new Point(196, 152);
-        txtVat.Name = "txtVat";
-        txtVat.Size = new Size(70, 29);
-        txtVat.TabIndex = 8;
-        txtVat.Text = "8";
-        txtVat.TextAlign = HorizontalAlignment.Right;
-        txtVat.TextChanged += txtVat_TextChanged;
-        // 
-        // lblVatLabel
-        // 
-        lblVatLabel.AutoSize = true;
-        lblVatLabel.Font = new Font("Segoe UI", 9.5F);
-        lblVatLabel.ForeColor = Theme.Navy3;
-        lblVatLabel.Location = new Point(16, 156);
-        lblVatLabel.Name = "lblVatLabel";
-        lblVatLabel.Size = new Size(80, 21);
-        lblVatLabel.TabIndex = 7;
-        lblVatLabel.Text = "VAT (%)";
-        // 
-        // txtGiamGia
-        // 
-        txtGiamGia.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        txtGiamGia.BorderStyle = BorderStyle.FixedSingle;
-        txtGiamGia.Font = new Font("Segoe UI", 9.5F);
-        txtGiamGia.Location = new Point(196, 116);
-        txtGiamGia.Name = "txtGiamGia";
-        txtGiamGia.Size = new Size(70, 29);
-        txtGiamGia.TabIndex = 6;
-        txtGiamGia.Text = "0";
-        txtGiamGia.TextAlign = HorizontalAlignment.Right;
-        txtGiamGia.TextChanged += txtGiamGia_TextChanged;
-        // 
-        // lblGiamGiaLabel
-        // 
-        lblGiamGiaLabel.AutoSize = true;
-        lblGiamGiaLabel.Font = new Font("Segoe UI", 9.5F);
-        lblGiamGiaLabel.ForeColor = Theme.Navy3;
-        lblGiamGiaLabel.Location = new Point(16, 120);
-        lblGiamGiaLabel.Name = "lblGiamGiaLabel";
-        lblGiamGiaLabel.Size = new Size(100, 21);
-        lblGiamGiaLabel.TabIndex = 5;
-        lblGiamGiaLabel.Text = "Giảm giá (%)";
-        // 
-        // lblTamTinh
-        // 
-        lblTamTinh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        lblTamTinh.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        lblTamTinh.Location = new Point(146, 88);
-        lblTamTinh.Name = "lblTamTinh";
-        lblTamTinh.Size = new Size(120, 22);
-        lblTamTinh.TabIndex = 4;
-        lblTamTinh.Text = "0đ";
-        lblTamTinh.TextAlign = ContentAlignment.MiddleRight;
-        // 
-        // lblTamTinhLabel
-        // 
-        lblTamTinhLabel.AutoSize = true;
-        lblTamTinhLabel.Font = new Font("Segoe UI", 9.5F);
-        lblTamTinhLabel.ForeColor = Theme.Navy3;
-        lblTamTinhLabel.Location = new Point(16, 88);
-        lblTamTinhLabel.Name = "lblTamTinhLabel";
-        lblTamTinhLabel.Size = new Size(70, 21);
-        lblTamTinhLabel.TabIndex = 3;
-        lblTamTinhLabel.Text = "Tạm tính";
-        // 
-        // pnlLine1
-        // 
-        pnlLine1.BackColor = Theme.Line;
-        pnlLine1.Location = new Point(16, 76);
-        pnlLine1.Name = "pnlLine1";
-        pnlLine1.Size = new Size(250, 1);
-        pnlLine1.TabIndex = 2;
+        numSoNguoi.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        numSoNguoi.Font = new Font("Segoe UI", 9.5F);
+        numSoNguoi.Location = new Point(196, 70);
+        numSoNguoi.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
+        numSoNguoi.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+        numSoNguoi.Name = "numSoNguoi";
+        numSoNguoi.Size = new Size(70, 29);
+        numSoNguoi.TabIndex = 18;
+        numSoNguoi.TextAlign = HorizontalAlignment.Right;
+        numSoNguoi.Value = new decimal(new int[] { 1, 0, 0, 0 });
+        numSoNguoi.ValueChanged += numSoNguoi_ValueChanged;
         // 
         // lblBanInfo
         // 
@@ -553,6 +453,183 @@ partial class UCGoiMon
         lblTT.TabIndex = 0;
         lblTT.Text = "Thanh toán";
         // 
+        // pnlLine1
+        // 
+        pnlLine1.BackColor = Theme.Line;
+        pnlLine1.Location = new Point(16, 110);
+        pnlLine1.Name = "pnlLine1";
+        pnlLine1.Size = new Size(250, 1);
+        pnlLine1.TabIndex = 2;
+        // 
+        // lblTamTinhLabel
+        // 
+        lblTamTinhLabel.AutoSize = true;
+        lblTamTinhLabel.Font = new Font("Segoe UI", 9.5F);
+        lblTamTinhLabel.ForeColor = Theme.Navy3;
+        lblTamTinhLabel.Location = new Point(16, 122);
+        lblTamTinhLabel.Name = "lblTamTinhLabel";
+        lblTamTinhLabel.Size = new Size(70, 21);
+        lblTamTinhLabel.TabIndex = 3;
+        lblTamTinhLabel.Text = "Tạm tính";
+        // 
+        // lblTamTinh
+        // 
+        lblTamTinh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblTamTinh.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        lblTamTinh.Location = new Point(146, 122);
+        lblTamTinh.Name = "lblTamTinh";
+        lblTamTinh.Size = new Size(120, 22);
+        lblTamTinh.TabIndex = 4;
+        lblTamTinh.Text = "0đ";
+        lblTamTinh.TextAlign = ContentAlignment.MiddleRight;
+        // 
+        // lblGiamGiaLabel
+        // 
+        lblGiamGiaLabel.AutoSize = true;
+        lblGiamGiaLabel.Font = new Font("Segoe UI", 9.5F);
+        lblGiamGiaLabel.ForeColor = Theme.Navy3;
+        lblGiamGiaLabel.Location = new Point(16, 156);
+        lblGiamGiaLabel.Name = "lblGiamGiaLabel";
+        lblGiamGiaLabel.Size = new Size(100, 21);
+        lblGiamGiaLabel.TabIndex = 5;
+        lblGiamGiaLabel.Text = "Giảm giá (%)";
+        // 
+        // txtGiamGia
+        // 
+        txtGiamGia.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        txtGiamGia.BorderStyle = BorderStyle.FixedSingle;
+        txtGiamGia.Font = new Font("Segoe UI", 9.5F);
+        txtGiamGia.Location = new Point(196, 152);
+        txtGiamGia.Name = "txtGiamGia";
+        txtGiamGia.Size = new Size(70, 29);
+        txtGiamGia.TabIndex = 6;
+        txtGiamGia.Text = "0";
+        txtGiamGia.TextAlign = HorizontalAlignment.Right;
+        txtGiamGia.TextChanged += txtGiamGia_TextChanged;
+        // 
+        // lblVatLabel
+        // 
+        lblVatLabel.AutoSize = true;
+        lblVatLabel.Font = new Font("Segoe UI", 9.5F);
+        lblVatLabel.ForeColor = Theme.Navy3;
+        lblVatLabel.Location = new Point(16, 192);
+        lblVatLabel.Name = "lblVatLabel";
+        lblVatLabel.Size = new Size(80, 21);
+        lblVatLabel.TabIndex = 7;
+        lblVatLabel.Text = "VAT (%)";
+        // 
+        // txtVat
+        // 
+        txtVat.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        txtVat.BorderStyle = BorderStyle.FixedSingle;
+        txtVat.Font = new Font("Segoe UI", 9.5F);
+        txtVat.Location = new Point(196, 188);
+        txtVat.Name = "txtVat";
+        txtVat.Size = new Size(70, 29);
+        txtVat.TabIndex = 8;
+        txtVat.Text = "8";
+        txtVat.TextAlign = HorizontalAlignment.Right;
+        txtVat.TextChanged += txtVat_TextChanged;
+        // 
+        // pnlLine2
+        // 
+        pnlLine2.BackColor = Theme.Line;
+        pnlLine2.Location = new Point(16, 228);
+        pnlLine2.Name = "pnlLine2";
+        pnlLine2.Size = new Size(250, 1);
+        pnlLine2.TabIndex = 9;
+        // 
+        // lblTongLabel
+        // 
+        lblTongLabel.AutoSize = true;
+        lblTongLabel.Font = new Font("Segoe UI", 9F);
+        lblTongLabel.ForeColor = Theme.Muted;
+        lblTongLabel.Location = new Point(16, 240);
+        lblTongLabel.Name = "lblTongLabel";
+        lblTongLabel.Size = new Size(112, 20);
+        lblTongLabel.TabIndex = 10;
+        lblTongLabel.Text = "Tổng thanh toán";
+        // 
+        // lblTong
+        // 
+        lblTong.AutoSize = true;
+        lblTong.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+        lblTong.ForeColor = Theme.OrangeDark;
+        lblTong.Location = new Point(14, 262);
+        lblTong.Name = "lblTong";
+        lblTong.Size = new Size(78, 40);
+        lblTong.TabIndex = 11;
+        lblTong.Text = "0đ";
+        // 
+        // btnInTamTinh
+        // 
+        btnInTamTinh.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        btnInTamTinh.BackColor = Color.White;
+        btnInTamTinh.Cursor = Cursors.Hand;
+        btnInTamTinh.FlatAppearance.BorderColor = Theme.Line;
+        btnInTamTinh.FlatStyle = FlatStyle.Flat;
+        btnInTamTinh.Font = new Font("Segoe UI", 9F);
+        btnInTamTinh.ForeColor = Theme.Navy2;
+        btnInTamTinh.Location = new Point(16, 326);
+        btnInTamTinh.Name = "btnInTamTinh";
+        btnInTamTinh.Size = new Size(250, 36);
+        btnInTamTinh.TabIndex = 12;
+        btnInTamTinh.Text = "In tạm tính";
+        btnInTamTinh.UseVisualStyleBackColor = false;
+        btnInTamTinh.Click += btnInTamTinh_Click;
+        // 
+        // btnDoiBan
+        // 
+        btnDoiBan.BackColor = Color.White;
+        btnDoiBan.Cursor = Cursors.Hand;
+        btnDoiBan.FlatAppearance.BorderColor = Theme.Line;
+        btnDoiBan.FlatStyle = FlatStyle.Flat;
+        btnDoiBan.Font = new Font("Segoe UI", 9F);
+        btnDoiBan.ForeColor = Theme.Navy2;
+        btnDoiBan.Location = new Point(16, 374);
+        btnDoiBan.Name = "btnDoiBan";
+        btnDoiBan.Size = new Size(118, 38);
+        btnDoiBan.TabIndex = 13;
+        btnDoiBan.Text = "Đổi bàn";
+        btnDoiBan.UseVisualStyleBackColor = false;
+        btnDoiBan.Click += btnDoiBan_Click;
+        // 
+        // btnGopBan
+        // 
+        btnGopBan.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnGopBan.BackColor = Color.White;
+        btnGopBan.Cursor = Cursors.Hand;
+        btnGopBan.FlatAppearance.BorderColor = Theme.Line;
+        btnGopBan.FlatStyle = FlatStyle.Flat;
+        btnGopBan.Font = new Font("Segoe UI", 9F);
+        btnGopBan.ForeColor = Theme.Navy2;
+        btnGopBan.Location = new Point(142, 374);
+        btnGopBan.Name = "btnGopBan";
+        btnGopBan.Size = new Size(124, 38);
+        btnGopBan.TabIndex = 14;
+        btnGopBan.Text = "Gộp bàn";
+        btnGopBan.UseVisualStyleBackColor = false;
+        btnGopBan.Click += btnGopBan_Click;
+        // 
+        // btnThanhToan
+        // 
+        btnThanhToan.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        btnThanhToan.BackColor = Theme.Orange;
+        btnThanhToan.Cursor = Cursors.Hand;
+        btnThanhToan.FlatAppearance.BorderSize = 0;
+        btnThanhToan.FlatAppearance.MouseDownBackColor = Theme.OrangeDark;
+        btnThanhToan.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        btnThanhToan.FlatStyle = FlatStyle.Flat;
+        btnThanhToan.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        btnThanhToan.ForeColor = Color.White;
+        btnThanhToan.Location = new Point(16, 426);
+        btnThanhToan.Name = "btnThanhToan";
+        btnThanhToan.Size = new Size(250, 46);
+        btnThanhToan.TabIndex = 15;
+        btnThanhToan.Text = "Thanh toán";
+        btnThanhToan.UseVisualStyleBackColor = false;
+        btnThanhToan.Click += btnThanhToan_Click;
+        // 
         // UCGoiMon
         // 
         AutoScaleDimensions = new SizeF(8F, 20F);
@@ -569,6 +646,7 @@ partial class UCGoiMon
         pnlCenter.ResumeLayout(false);
         pnlCenter.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)dgvOrder).EndInit();
+        ((System.ComponentModel.ISupportInitialize)numSoNguoi).EndInit();
         pnlRightPanel.ResumeLayout(false);
         pnlRightPanel.PerformLayout();
         ResumeLayout(false);
@@ -593,6 +671,11 @@ partial class UCGoiMon
     private DataGridViewTextBoxColumn colSL;
     private DataGridViewTextBoxColumn colDonGia;
     private DataGridViewTextBoxColumn colThanhTien;
+    private DataGridViewTextBoxColumn colTrangThai;
+    private ComboBox cboGhiChuNhanh;
+    private NumericUpDown numSoNguoi;
+    private Label lblSoNguoiLabel;
+    private Button btnQuayVe;
     private Label lblMonOrder;
     private Label lblOrderTitle;
     private Panel pnlRightPanel;

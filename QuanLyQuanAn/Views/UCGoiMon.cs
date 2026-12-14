@@ -1,40 +1,47 @@
 using System.Globalization;
+using QuanLyQuanAn.Forms;
+using QuanLyQuanAn.Models;
+using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 
 namespace QuanLyQuanAn.Views;
 
 public partial class UCGoiMon : UserControl
 {
-    private sealed record Mon(string Ten, decimal Gia, string Loai);
+    private sealed record Mon(int Id, string Ten, decimal Gia, string Loai);
+
+    private sealed class DongOrder
+    {
+        public int MonAnId { get; init; }
+        public string GhiChu { get; set; } = "";
+        public string TrangThai { get; set; } = "ChoCheBien";
+    }
 
     private static readonly string[] LoaiMon =
     {
         "Tất cả", "Khai vị", "Món chính", "Món nước", "Đồ uống", "Tráng miệng"
     };
 
-    private readonly List<Mon> _thucDon = new()
-    {
-        new("Chả giò chiên", 45000, "Khai vị"),
-        new("Gỏi cuốn tôm thịt", 40000, "Khai vị"),
-        new("Bánh xèo miền Tây", 55000, "Khai vị"),
-        new("Cơm tấm sườn bì", 65000, "Món chính"),
-        new("Cơm gà xối mỡ", 55000, "Món chính"),
-        new("Mì xào hải sản", 65000, "Món chính"),
-        new("Lẩu Thái hải sản", 189000, "Món chính"),
-        new("Phở bò tái nạm", 55000, "Món nước"),
-        new("Bún bò Huế", 50000, "Món nước"),
-        new("Hủ tiếu Nam Vang", 50000, "Món nước"),
-        new("Bún chả Hà Nội", 50000, "Món nước"),
-        new("Trà đá", 5000, "Đồ uống"),
-        new("Trà chanh sả", 20000, "Đồ uống"),
-        new("Cà phê sữa đá", 25000, "Đồ uống"),
-        new("Nước ngọt lon", 15000, "Đồ uống"),
-        new("Bia Sài Gòn", 20000, "Đồ uống"),
-        new("Chè ba màu", 25000, "Tráng miệng"),
-        new("Bánh flan caramel", 20000, "Tráng miệng")
-    };
+    private readonly DataService _data = new();
+    private List<Mon> _thucDon = new();
 
     private string _loaiDangChon = "Tất cả";
+    private bool _ngoaiTuyen;
+    private bool _dangNap;
+    private int _banId;
+    private string _tenBan = "";
+
+    /// <summary>Báo cho MainForm biết dữ liệu bàn/hóa đơn đã thay đổi.</summary>
+    public event EventHandler? DuLieuThayDoi;
+
+    /// <summary>Đã thanh toán xong, cần quay về sơ đồ bàn.</summary>
+    public event EventHandler? DaThanhToan;
+
+    /// <summary>Order vừa được chuyển/gộp sang bàn khác, cần mở bàn đó.</summary>
+    public event EventHandler<BanSoDo>? MoBanKhac;
+
+    /// <summary>Bấm nút quay về sơ đồ bàn.</summary>
+    public event EventHandler? QuayVe;
 
     public UCGoiMon()
     {
@@ -42,17 +49,149 @@ public partial class UCGoiMon : UserControl
         var vi = new CultureInfo("vi-VN");
         colDonGia.DefaultCellStyle.FormatProvider = vi;
         colThanhTien.DefaultCellStyle.FormatProvider = vi;
+
         TaoChipLoai();
+        NapThucDon();
         TaoDanhSachMon();
-        NapOrderMau();
+        NapTuyChonGhiChu();
         TinhTien();
+
+        dgvOrder.SelectionChanged += DgvOrder_SelectionChanged;
+        txtGhiChu.TextChanged += TxtGhiChu_TextChanged;
+        txtGhiChu.Leave += (_, _) => LuuOrder();
+        txtGiamGia.Leave += (_, _) => LuuOrder();
+        txtVat.Leave += (_, _) => LuuOrder();
     }
 
     public void NapBan(int banId, string tenBan, string khuVuc, int soCho, bool coKhach)
     {
+        _banId = banId;
+        _tenBan = tenBan;
+
         lblBanInfo.Text = $"{tenBan} · {khuVuc} · {soCho} chỗ";
         lblOrderTitle.Text = "Order " + tenBan.ToLowerInvariant();
+
+        NapTuyChonGhiChu();
+
+        _dangNap = true;
+        dgvOrder.Rows.Clear();
+        txtGhiChu.Clear();
+        txtGiamGia.Text = "0";
+        txtVat.Text = "8";
+        numSoNguoi.Value = 1;
+        cboGhiChuNhanh.SelectedIndex = 0;
+        _dangNap = false;
+
+        if (!_ngoaiTuyen)
+        {
+            try
+            {
+                var hoaDon = _data.LayHoaDonDangMo(banId);
+                if (hoaDon != null)
+                {
+                    _dangNap = true;
+                    txtGiamGia.Text = hoaDon.GiamGiaPhanTram.ToString("0.##");
+                    txtVat.Text = hoaDon.VatphanTram.ToString("0.##");
+                    numSoNguoi.Value = hoaDon.SoNguoi >= 1 ? hoaDon.SoNguoi : 1;
+
+                    foreach (var ct in hoaDon.ChiTietHoaDons.OrderBy(c => c.Id))
+                    {
+                        var dong = new DongOrder
+                        {
+                            MonAnId = ct.MonAnId,
+                            GhiChu = ct.GhiChu,
+                            TrangThai = ct.TrangThaiMon
+                        };
+                        var chiSo = dgvOrder.Rows.Add(ct.TenMon, ct.SoLuong,
+                            ct.DonGia, ct.DonGia * ct.SoLuong, TrangThaiText(ct.TrangThaiMon));
+                        dgvOrder.Rows[chiSo].Tag = dong;
+                    }
+
+                    _dangNap = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                _dangNap = false;
+                MessageBox.Show("Không tải được order của bàn.\n" + ex.Message,
+                    "Lỗi dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        TinhTien();
     }
+
+    private void NapThucDon()
+    {
+        if (DataService.CoKetNoi())
+        {
+            try
+            {
+                _thucDon = _data.LayThucDon(true)
+                    .Select(m => new Mon(m.Id, m.Ten, m.DonGia, m.Loai))
+                    .ToList();
+                _ngoaiTuyen = false;
+                return;
+            }
+            catch
+            {
+                // Rơi xuống dùng thực đơn mẫu.
+            }
+        }
+
+        _ngoaiTuyen = true;
+        NapThucDonMau();
+    }
+
+    private void NapThucDonMau()
+    {
+        _thucDon = new List<Mon>
+        {
+            new(1, "Chả giò chiên", 45000, "Khai vị"),
+            new(2, "Gỏi cuốn tôm thịt", 40000, "Khai vị"),
+            new(3, "Bánh xèo miền Tây", 55000, "Khai vị"),
+            new(4, "Cơm tấm sườn bì", 65000, "Món chính"),
+            new(5, "Cơm gà xối mỡ", 55000, "Món chính"),
+            new(6, "Mì xào hải sản", 65000, "Món chính"),
+            new(7, "Lẩu Thái hải sản", 189000, "Món chính"),
+            new(8, "Phở bò tái nạm", 55000, "Món nước"),
+            new(9, "Bún bò Huế", 50000, "Món nước"),
+            new(10, "Hủ tiếu Nam Vang", 50000, "Món nước"),
+            new(11, "Bún chả Hà Nội", 50000, "Món nước"),
+            new(12, "Trà đá", 5000, "Đồ uống"),
+            new(13, "Trà chanh sả", 20000, "Đồ uống"),
+            new(14, "Cà phê sữa đá", 25000, "Đồ uống"),
+            new(15, "Nước ngọt lon", 15000, "Đồ uống"),
+            new(16, "Bia Sài Gòn", 20000, "Đồ uống"),
+            new(17, "Chè ba màu", 25000, "Tráng miệng"),
+            new(18, "Bánh flan caramel", 20000, "Tráng miệng")
+        };
+    }
+
+    private void NapTuyChonGhiChu()
+    {
+        cboGhiChuNhanh.Items.Clear();
+        cboGhiChuNhanh.Items.Add("Ghi chú nhanh...");
+
+        try
+        {
+            foreach (var tc in _data.LayTuyChonGhiChu())
+                cboGhiChuNhanh.Items.Add(tc.Ten);
+        }
+        catch
+        {
+            // Không có kết nối: vẫn cho nhập ghi chú tay.
+        }
+
+        cboGhiChuNhanh.SelectedIndex = 0;
+    }
+
+    private static string TrangThaiText(string? trangThai) => trangThai switch
+    {
+        "SanSang" => "Sẵn sàng",
+        "DaPhucVu" => "Đã phục vụ",
+        _ => "Chờ chế biến"
+    };
 
     private void TaoChipLoai()
     {
@@ -142,6 +281,9 @@ public partial class UCGoiMon : UserControl
 
             flpMon.Controls.Add(the);
         }
+
+        lblSoMon.Text = $"{_thucDon.Count} món";
+        LocMon();
     }
 
     private void TheMon_Click(object? sender, EventArgs e)
@@ -153,24 +295,23 @@ public partial class UCGoiMon : UserControl
         foreach (DataGridViewRow row in dgvOrder.Rows)
         {
             if (row.IsNewRow) continue;
-            if (row.Cells["colTen"].Value?.ToString() == mon.Ten)
+
+            if (row.Tag is DongOrder dong && dong.MonAnId == mon.Id)
             {
                 var sl = Convert.ToInt32(row.Cells["colSL"].Value ?? 0) + 1;
                 row.Cells["colSL"].Value = sl;
                 TinhTien();
+                LuuOrder();
                 return;
             }
         }
 
-        dgvOrder.Rows.Add(mon.Ten, 1, mon.Gia, mon.Gia);
-        TinhTien();
-    }
+        var chiSo = dgvOrder.Rows.Add(mon.Ten, 1, mon.Gia, mon.Gia, "Chờ chế biến");
+        dgvOrder.Rows[chiSo].Tag = new DongOrder { MonAnId = mon.Id };
+        dgvOrder.CurrentCell = dgvOrder.Rows[chiSo].Cells["colTen"];
 
-    private void NapOrderMau()
-    {
-        dgvOrder.Rows.Add("Phở bò tái nạm", 1, 55000m, 55000m);
-        dgvOrder.Rows.Add("Cơm tấm sườn bì", 2, 65000m, 130000m);
-        dgvOrder.Rows.Add("Trà đá", 2, 5000m, 10000m);
+        TinhTien();
+        LuuOrder();
     }
 
     private void LocMon()
@@ -192,6 +333,7 @@ public partial class UCGoiMon : UserControl
     private void TinhTien()
     {
         decimal tamTinh = 0;
+        var soDong = 0;
 
         foreach (DataGridViewRow row in dgvOrder.Rows)
         {
@@ -203,6 +345,7 @@ public partial class UCGoiMon : UserControl
 
             row.Cells["colThanhTien"].Value = thanhTien;
             tamTinh += thanhTien;
+            soDong++;
         }
 
         var giamGia = DocPhanTram(txtGiamGia.Text);
@@ -210,8 +353,8 @@ public partial class UCGoiMon : UserControl
         var tong = tamTinh * (1 - giamGia / 100m) * (1 + vat / 100m);
 
         lblTamTinh.Text = tamTinh.ToString("N0") + "đ";
-        lblTong.Text = tong.ToString("N0") + "đ";
-        lblMonOrder.Text = $"{dgvOrder.Rows.Count} món";
+        lblTong.Text = Math.Round(tong, 0, MidpointRounding.AwayFromZero).ToString("N0") + "đ";
+        lblMonOrder.Text = $"{soDong} món";
     }
 
     private static decimal DocPhanTram(string text)
@@ -231,6 +374,7 @@ public partial class UCGoiMon : UserControl
         var sl = Convert.ToInt32(dgvOrder.CurrentRow.Cells["colSL"].Value ?? 0) + 1;
         dgvOrder.CurrentRow.Cells["colSL"].Value = sl;
         TinhTien();
+        LuuOrder();
     }
 
     private void btnGiam_Click(object? sender, EventArgs e)
@@ -240,6 +384,7 @@ public partial class UCGoiMon : UserControl
         if (sl <= 1) return;
         dgvOrder.CurrentRow.Cells["colSL"].Value = sl - 1;
         TinhTien();
+        LuuOrder();
     }
 
     private void btnXoaMon_Click(object? sender, EventArgs e)
@@ -247,35 +392,331 @@ public partial class UCGoiMon : UserControl
         if (dgvOrder.CurrentRow == null || dgvOrder.CurrentRow.IsNewRow) return;
         dgvOrder.Rows.Remove(dgvOrder.CurrentRow);
         TinhTien();
+        LuuOrder();
+    }
+
+    private void DgvOrder_SelectionChanged(object? sender, EventArgs e)
+    {
+        if (dgvOrder.CurrentRow == null || dgvOrder.CurrentRow.IsNewRow)
+        {
+            _dangNap = true;
+            txtGhiChu.Clear();
+            _dangNap = false;
+            return;
+        }
+
+        _dangNap = true;
+        txtGhiChu.Text = dgvOrder.CurrentRow.Tag is DongOrder dong ? dong.GhiChu : "";
+        _dangNap = false;
+    }
+
+    private void TxtGhiChu_TextChanged(object? sender, EventArgs e)
+    {
+        if (_dangNap) return;
+        if (dgvOrder.CurrentRow == null || dgvOrder.CurrentRow.IsNewRow) return;
+        if (dgvOrder.CurrentRow.Tag is DongOrder dong) dong.GhiChu = txtGhiChu.Text.Trim();
+    }
+
+    private void cboGhiChuNhanh_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_dangNap || cboGhiChuNhanh.SelectedIndex <= 0) return;
+
+        if (dgvOrder.CurrentRow == null || dgvOrder.CurrentRow.IsNewRow)
+        {
+            cboGhiChuNhanh.SelectedIndex = 0;
+            return;
+        }
+
+        var ghiChu = cboGhiChuNhanh.SelectedItem?.ToString() ?? "";
+        if (ghiChu.Length == 0)
+        {
+            cboGhiChuNhanh.SelectedIndex = 0;
+            return;
+        }
+
+        var hienTai = txtGhiChu.Text.Trim();
+        var ds = hienTai.Length == 0
+            ? new List<string>()
+            : hienTai.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+        if (!ds.Contains(ghiChu)) ds.Add(ghiChu);
+
+        txtGhiChu.Text = string.Join(", ", ds);
+        cboGhiChuNhanh.SelectedIndex = 0;
+        LuuOrder();
+    }
+
+    private void numSoNguoi_ValueChanged(object? sender, EventArgs e)
+    {
+        if (_dangNap) return;
+        TinhTien();
+        LuuOrder();
+    }
+
+    private void btnQuayVe_Click(object? sender, EventArgs e)
+    {
+        LuuOrder();
+        QuayVe?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void dgvOrder_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
+    {
+        if (e.RowIndex < 0 || dgvOrder.Columns[e.ColumnIndex].Name != "colTrangThai") return;
+
+        var trangThai = (dgvOrder.Rows[e.RowIndex].Tag as DongOrder)?.TrangThai ?? "ChoCheBien";
+        e.Value = TrangThaiText(trangThai);
+        if (e.CellStyle == null) return;
+
+        e.CellStyle.ForeColor = trangThai switch
+        {
+            "SanSang" => Theme.Green,
+            "DaPhucVu" => Theme.Muted,
+            _ => Theme.OrangeDark
+        };
+    }
+
+    private List<ChiTietMoi> DocOrder()
+    {
+        var ds = new List<ChiTietMoi>();
+
+        foreach (DataGridViewRow row in dgvOrder.Rows)
+        {
+            if (row.IsNewRow) continue;
+
+            var soLuong = Convert.ToInt32(row.Cells["colSL"].Value ?? 0);
+            if (soLuong <= 0) continue;
+
+            var tenMon = row.Cells["colTen"].Value?.ToString() ?? "";
+            var donGia = Convert.ToDecimal(row.Cells["colDonGia"].Value ?? 0m);
+            var dong = row.Tag as DongOrder;
+
+            ds.Add(new ChiTietMoi(
+                dong?.MonAnId ?? 0,
+                tenMon,
+                donGia,
+                soLuong,
+                dong?.GhiChu ?? "",
+                dong?.TrangThai ?? "ChoCheBien"));
+        }
+
+        return ds;
+    }
+
+    private void LuuOrder()
+    {
+        if (_ngoaiTuyen || _banId <= 0) return;
+
+        var kq = _data.LuuOrder(_banId, DocPhanTram(txtGiamGia.Text),
+            DocPhanTram(txtVat.Text), DocOrder(), (int)numSoNguoi.Value);
+
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không lưu được order",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        DuLieuThayDoi?.Invoke(this, EventArgs.Empty);
+    }
+
+    private HoaDonPrinter.DuLieuIn TaoDuLieuIn(string tieuDe)
+    {
+        return new HoaDonPrinter.DuLieuIn(
+            tieuDe,
+            _tenBan,
+            DateTime.Now,
+            string.IsNullOrWhiteSpace(Session.HoTen) ? "Nhân viên" : Session.HoTen,
+            DocOrder()
+                .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia))
+                .ToList(),
+            DocPhanTram(txtGiamGia.Text),
+            DocPhanTram(txtVat.Text),
+            "");
     }
 
     private void btnInTamTinh_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("Chức năng in tạm tính sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (dgvOrder.Rows.Count == 0)
+        {
+            MessageBox.Show("Bàn chưa có món nào để in tạm tính.",
+                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        HoaDonPrinter.XemTruoc(TaoDuLieuIn("Phiếu tạm tính"));
     }
 
     private void btnDoiBan_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("Chức năng đổi bàn sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (!KiemTraKetNoi()) return;
+
+        // Lưu giảm giá / VAT hiện tại trước khi chuyển.
+        LuuOrder();
+
+        var dsTrong = _data.LaySoDoBan()
+            .Where(b => b.BanId != _banId && !b.CoKhach)
+            .ToList();
+
+        if (dsTrong.Count == 0)
+        {
+            MessageBox.Show("Không có bàn trống nào để chuyển.",
+                "Không thể đổi bàn", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var form = new FormChonBan("Đổi bàn",
+            "Chọn bàn trống để chuyển order hiện tại.", dsTrong);
+
+        if (form.ShowDialog(this) != DialogResult.OK || form.BanChon == null) return;
+
+        var kq = _data.ChuyenBan(_banId, form.BanChon.BanId);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không đổi được bàn",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var dich = _data.LaySoDoBan().FirstOrDefault(b => b.BanId == form.BanChon.BanId);
+        if (dich != null)
+        {
+            MoBanKhac?.Invoke(this, dich);
+        }
+
+        DuLieuThayDoi?.Invoke(this, EventArgs.Empty);
     }
 
     private void btnGopBan_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("Chức năng gộp bàn sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (!KiemTraKetNoi()) return;
+
+        LuuOrder();
+
+        var dsKhac = _data.LaySoDoBan()
+            .Where(b => b.BanId != _banId)
+            .ToList();
+
+        if (dsKhac.Count == 0)
+        {
+            MessageBox.Show("Không có bàn nào khác để gộp.",
+                "Không thể gộp bàn", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        using var form = new FormChonBan("Gộp bàn",
+            $"Gộp order của {_tenBan} vào bàn được chọn.", dsKhac);
+
+        if (form.ShowDialog(this) != DialogResult.OK || form.BanChon == null) return;
+
+        var kq = _data.GopBan(_banId, form.BanChon.BanId);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không gộp được bàn",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        MessageBox.Show(kq.Loi, "Thành công", MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+
+        var dich = _data.LaySoDoBan().FirstOrDefault(b => b.BanId == form.BanChon.BanId);
+        if (dich != null)
+        {
+            MoBanKhac?.Invoke(this, dich);
+        }
+
+        DuLieuThayDoi?.Invoke(this, EventArgs.Empty);
     }
 
     private void btnThanhToan_Click(object? sender, EventArgs e)
     {
-        var traLoi = MessageBox.Show($"Xác nhận thanh toán {lblTong.Text}?",
-            "Thanh toán", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (!KiemTraKetNoi()) return;
 
-        if (traLoi != DialogResult.Yes) return;
+        if (dgvOrder.Rows.Count == 0)
+        {
+            MessageBox.Show("Bàn chưa có món nào để thanh toán.",
+                "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
 
-        // TODO (backend): lưu hóa đơn đã thanh toán, cập nhật trạng thái bàn.
-        MessageBox.Show("Phần lưu hóa đơn sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        LuuOrder();
+
+        var tamTinh = DocOrder().Sum(c => c.SoLuong * c.DonGia);
+
+        List<KhuyenMai> khuyenMais;
+        CauHinhThanhToan cauHinh;
+
+        try
+        {
+            khuyenMais = _data.LayKhuyenMaiDangApDung(null, (int)numSoNguoi.Value);
+            cauHinh = _data.LayCauHinhThanhToan();
+        }
+        catch
+        {
+            khuyenMais = new List<KhuyenMai>();
+            cauHinh = new CauHinhThanhToan();
+        }
+
+        using var form = new FormThanhToan(tamTinh, DocPhanTram(txtGiamGia.Text),
+            DocPhanTram(txtVat.Text), khuyenMais, cauHinh, _tenBan);
+
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+
+        var kq = _data.ThanhToan(_banId, form.GiamGiaPhanTram, form.VatPhanTram, "",
+            form.KhuyenMaiChon?.Id, form.TienKhuyenMai, form.PhuongThuc,
+            (int)numSoNguoi.Value);
+
+        if (!kq.Ok || kq.HoaDon == null)
+        {
+            MessageBox.Show(kq.Loi, "Không thanh toán được",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        var hoaDon = kq.HoaDon;
+
+        MessageBox.Show(
+            $"Đã thanh toán {_tenBan}.\nTổng cộng: " +
+            DataService.TinhTong(hoaDon.ChiTietHoaDons, hoaDon.GiamGiaPhanTram,
+                hoaDon.VatphanTram, hoaDon.TienKhuyenMai).ToString("N0") + "đ\n" +
+            "Hình thức: " + hoaDon.PhuongThucThanhToan,
+            "Thanh toán thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+        var hoiIn = MessageBox.Show("In hóa đơn cho khách?", "In hóa đơn",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+        if (hoiIn == DialogResult.Yes)
+        {
+            var duLieu = new HoaDonPrinter.DuLieuIn(
+                "Hóa đơn thanh toán",
+                hoaDon.TenBan,
+                hoaDon.ThoiGianThanhToan ?? DateTime.Now,
+                string.IsNullOrWhiteSpace(Session.HoTen) ? "Nhân viên" : Session.HoTen,
+                hoaDon.ChiTietHoaDons
+                    .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia))
+                    .ToList(),
+                hoaDon.GiamGiaPhanTram,
+                hoaDon.VatphanTram,
+                hoaDon.GhiChu,
+                hoaDon.TienKhuyenMai,
+                hoaDon.PhuongThucThanhToan);
+
+            HoaDonPrinter.XemTruoc(duLieu);
+        }
+
+        dgvOrder.Rows.Clear();
+        TinhTien();
+
+        DuLieuThayDoi?.Invoke(this, EventArgs.Empty);
+        DaThanhToan?.Invoke(this, EventArgs.Empty);
+    }
+
+    private bool KiemTraKetNoi()
+    {
+        if (!_ngoaiTuyen) return true;
+
+        MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
+            "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        return false;
     }
 }

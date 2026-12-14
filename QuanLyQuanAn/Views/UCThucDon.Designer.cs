@@ -23,6 +23,7 @@ partial class UCThucDon
         tlpToolbar = new TableLayoutPanel();
         txtTimMon = new TextBox();
         cboLocLoai = new ComboBox();
+        cboSapXep = new ComboBox();
         btnThemMon = new Button();
         btnXoaMon = new Button();
         btnNgungBan = new Button();
@@ -34,6 +35,7 @@ partial class UCThucDon
         colLoai = new DataGridViewTextBoxColumn();
         colDonGia = new DataGridViewTextBoxColumn();
         colDonVi = new DataGridViewTextBoxColumn();
+        colDoanhThu = new DataGridViewTextBoxColumn();
         colTrangThai = new DataGridViewTextBoxColumn();
         pnlForm = new Panel();
         lblNote = new Label();
@@ -69,17 +71,19 @@ partial class UCThucDon
         // 
         // tlpToolbar
         // 
-        tlpToolbar.ColumnCount = 5;
-        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
-        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
-        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16F));
-        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16F));
+        tlpToolbar.ColumnCount = 6;
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24F));
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 19F));
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 13F));
+        tlpToolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14F));
         tlpToolbar.Controls.Add(txtTimMon, 0, 0);
         tlpToolbar.Controls.Add(cboLocLoai, 1, 0);
-        tlpToolbar.Controls.Add(btnThemMon, 2, 0);
-        tlpToolbar.Controls.Add(btnXoaMon, 3, 0);
-        tlpToolbar.Controls.Add(btnNgungBan, 4, 0);
+        tlpToolbar.Controls.Add(cboSapXep, 2, 0);
+        tlpToolbar.Controls.Add(btnThemMon, 3, 0);
+        tlpToolbar.Controls.Add(btnXoaMon, 4, 0);
+        tlpToolbar.Controls.Add(btnNgungBan, 5, 0);
         tlpToolbar.Dock = DockStyle.Fill;
         tlpToolbar.Location = new Point(0, 0);
         tlpToolbar.Name = "tlpToolbar";
@@ -113,6 +117,19 @@ partial class UCThucDon
         cboLocLoai.Size = new Size(177, 31);
         cboLocLoai.TabIndex = 1;
         cboLocLoai.SelectedIndexChanged += cboLocLoai_SelectedIndexChanged;
+        // 
+        // cboSapXep
+        // 
+        cboSapXep.Dock = DockStyle.Fill;
+        cboSapXep.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboSapXep.FlatStyle = FlatStyle.Flat;
+        cboSapXep.Font = new Font("Segoe UI", 9.5F);
+        cboSapXep.Location = new Point(539, 6);
+        cboSapXep.Margin = new Padding(0, 6, 10, 6);
+        cboSapXep.Name = "cboSapXep";
+        cboSapXep.Size = new Size(199, 31);
+        cboSapXep.TabIndex = 2;
+        cboSapXep.SelectedIndexChanged += cboSapXep_SelectedIndexChanged;
         // 
         // btnThemMon
         // 
@@ -207,7 +224,7 @@ partial class UCThucDon
         dgvMon.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         dgvMon.ColumnHeadersHeight = 38;
         dgvMon.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        dgvMon.Columns.AddRange(new DataGridViewColumn[] { colMa, colTen, colLoai, colDonGia, colDonVi, colTrangThai });
+        dgvMon.Columns.AddRange(new DataGridViewColumn[] { colMa, colTen, colLoai, colDonGia, colDonVi, colDoanhThu, colTrangThai });
         dgvMon.Dock = DockStyle.Fill;
         dgvMon.EnableHeadersVisualStyles = false;
         dgvMon.GridColor = Theme.Line;
@@ -279,6 +296,18 @@ partial class UCThucDon
         colDonVi.HeaderText = "ĐVT";
         colDonVi.Name = "colDonVi";
         colDonVi.ReadOnly = true;
+        // 
+        // colDoanhThu
+        // 
+        colDoanhThu.FillWeight = 14F;
+        colDoanhThu.HeaderText = "Doanh thu";
+        colDoanhThu.Name = "colDoanhThu";
+        colDoanhThu.ReadOnly = true;
+        colDoanhThu.DefaultCellStyle = new DataGridViewCellStyle
+        {
+            Alignment = DataGridViewContentAlignment.MiddleRight,
+            Format = "N0"
+        };
         // 
         // colTrangThai
         // 
@@ -491,6 +520,7 @@ partial class UCThucDon
     private TableLayoutPanel tlpToolbar;
     private TextBox txtTimMon;
     private ComboBox cboLocLoai;
+    private ComboBox cboSapXep;
     private Button btnThemMon;
     private Button btnXoaMon;
     private Button btnNgungBan;
@@ -502,6 +532,7 @@ partial class UCThucDon
     private DataGridViewTextBoxColumn colLoai;
     private DataGridViewTextBoxColumn colDonGia;
     private DataGridViewTextBoxColumn colDonVi;
+    private DataGridViewTextBoxColumn colDoanhThu;
     private DataGridViewTextBoxColumn colTrangThai;
     private Panel pnlForm;
     private Label lblNote;

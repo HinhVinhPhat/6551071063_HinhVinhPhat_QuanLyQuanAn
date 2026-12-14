@@ -6,22 +6,27 @@ Thư mục này chứa script tạo database cho phiên bản **SQL Server + EF 
 
 | File | Mục đích |
 |---|---|
-| `QuanLyQuanAn.sql` | Tạo database, 4 bảng, dữ liệu mẫu và kiểm tra |
+| `QuanLyQuanAn.sql` | Tạo database, 8 bảng, dữ liệu mẫu và kiểm tra |
 | `TaiKhoan.sql` | Tạo bảng `TaiKhoan` + seed tài khoản `admin` / `nhanvien` |
+| `NangCap.sql` | Nâng cấp database cũ: thêm bảng khuyến mãi / cấu hình thanh toán và cột hóa đơn (an toàn khi chạy lại) |
+| `NangCap2.sql` | Nâng cấp tiếp: số người của hóa đơn, số người tối thiểu của khuyến mãi, trạng thái món và bảng tùy chọn ghi chú (an toàn khi chạy lại) |
 
-> Thứ tự chạy: `QuanLyQuanAn.sql` trước, sau đó `TaiKhoan.sql`. File `TaiKhoan.sql` an toàn khi chạy lại (không tạo trùng bảng/tài khoản).
+> Thứ tự chạy: `QuanLyQuanAn.sql` trước, sau đó `TaiKhoan.sql`. Nếu đang có database cũ và muốn giữ dữ liệu, chạy `NangCap.sql` rồi `NangCap2.sql` thay vì tạo lại.
 
-> Script sẽ **xóa 4 bảng cũ** trong database `QuanLyQuanAn` rồi tạo lại. Chỉ chạy khi bạn muốn reset dữ liệu.
+> Script `QuanLyQuanAn.sql` sẽ **xóa các bảng cũ** trong database `QuanLyQuanAn` rồi tạo lại. Chỉ chạy khi bạn muốn reset dữ liệu.
 
 ## Cấu trúc database
 
 ```text
 QuanLyQuanAn
-├── BanAn           (12 bàn)
-├── MonAn           (18 món)
-├── HoaDon          (14 hóa đơn mẫu)
-├── ChiTietHoaDon   (32 dòng chi tiết)
-└── TaiKhoan        (2 tài khoản mẫu: admin / nhanvien)
+├── BanAn              (12 bàn)
+├── MonAn              (18 món)
+├── HoaDon             (14 hóa đơn mẫu)
+├── ChiTietHoaDon      (32 dòng chi tiết)
+├── TaiKhoan           (2 tài khoản mẫu: admin / nhanvien)
+├── KhuyenMai          (2 khuyến mãi mẫu)
+├── CauHinhThanhToan   (1 dòng cấu hình ngân hàng)
+└── TuyChonGhiChu      (10 tùy chọn ghi chú nhanh)
 ```
 
 Quan hệ:
@@ -29,7 +34,10 @@ Quan hệ:
 ```text
 BanAn 1 ─── n HoaDon 1 ─── n ChiTietHoaDon
 MonAn 1 ─── n ChiTietHoaDon   (không đặt FK vì đây là dữ liệu snapshot)
+KhuyenMai 1 ─── n HoaDon
 TaiKhoan                      (độc lập – xác thực và phân quyền)
+CauHinhThanhToan              (độc lập – tài khoản nhận chuyển khoản)
+TuyChonGhiChu                 (độc lập – gợi ý ghi chú khi gọi món)
 ```
 
 ---
@@ -70,6 +78,9 @@ TaiKhoan                      (độc lập – xác thực và phân quyền)
    MonAn           18
    HoaDon          14
    ChiTietHoaDon   32
+   KhuyenMai        2
+   CauHinhThanhToan 1
+   TuyChonGhiChu   10
    ```
 
 ---
@@ -114,11 +125,11 @@ Server=localhost;Database=QuanLyQuanAn;User Id=sa;Password=MatKhauCuaBan;TrustSe
 
 ## Reverse Engineering (sinh entity)
 
-Project dùng **EF Core Power Tools** (Database First). Sau khi đã chạy cả hai script SQL:
+Project dùng **EF Core Power Tools** (Database First). Sau khi đã chạy các script SQL:
 
 1. Chuột phải project `QuanLyQuanAn` → **EF Core Power Tools → Reverse Engineer**.
 2. Chọn kết nối `.\SQLEXPRESS`, database `QuanLyQuanAn`.
-3. Tick đủ **5 bảng**: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`.
+3. Tick đủ **8 bảng**: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`, `KhuyenMai`, `CauHinhThanhToan`, `TuyChonGhiChu`.
 4. Đặt **Output folder** = `Models`, context = `QuanLyQuanAnContext`, namespace `QuanLyQuanAn.Models`.
 5. Bấm **OK** để sinh entity.
 
@@ -133,6 +144,9 @@ QuanLyQuanAn/
 │   ├── MonAn.cs
 │   ├── HoaDon.cs
 │   ├── ChiTietHoaDon.cs
+│   ├── KhuyenMai.cs
+│   ├── CauHinhThanhToan.cs
+│   ├── TuyChonGhiChu.cs
 │   └── TaiKhoan.cs
 ```
 

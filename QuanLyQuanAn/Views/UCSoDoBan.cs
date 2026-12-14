@@ -1,4 +1,6 @@
 using QuanLyQuanAn.Controls;
+using QuanLyQuanAn.Forms;
+using QuanLyQuanAn.Models;
 using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 
@@ -8,7 +10,13 @@ public partial class UCSoDoBan : UserControl
 {
     public event EventHandler<BanCard>? BanDuocChon;
 
+    private readonly DataService _data = new();
     private readonly List<BanCard> _tatCa = new();
+    private List<BanSoDo> _dsBan = new();
+
+    private bool _ngoaiTuyen;
+    private decimal _doanhThuHomNay;
+
     private Label? _lblTongBan;
     private Label? _lblBanTrong;
     private Label? _lblCoKhach;
@@ -22,10 +30,7 @@ public partial class UCSoDoBan : UserControl
         cboKhuVuc.Items.Add("Tất cả khu vực");
         cboKhuVuc.SelectedIndex = 0;
 
-        NapDuLieuMau();
-
-        foreach (var kv in new[] { "Tầng trệt", "Tầng 1", "Sân vườn", "Phòng VIP" })
-            cboKhuVuc.Items.Add(kv);
+        NapDuLieu();
     }
 
     private void TaoTheThongKe()
@@ -65,7 +70,41 @@ public partial class UCSoDoBan : UserControl
         return lblGiaTri;
     }
 
-    private void NapDuLieuMau()
+    /// <summary>Tải lại toàn bộ sơ đồ bàn từ SQL Server.</summary>
+    public void NapDuLieu()
+    {
+        _tatCa.Clear();
+        flpBan.Controls.Clear();
+
+        if (DataService.CoKetNoi())
+        {
+            try
+            {
+                _dsBan = _data.LaySoDoBan();
+                _doanhThuHomNay = _data.LayDoanhThuHomNay();
+                _ngoaiTuyen = false;
+            }
+            catch
+            {
+                _ngoaiTuyen = true;
+                TaoDuLieuMau();
+            }
+        }
+        else
+        {
+            _ngoaiTuyen = true;
+            TaoDuLieuMau();
+        }
+
+        foreach (var ban in _dsBan)
+            DungTheBan(ban);
+
+        CapNhatKhuVuc();
+        CapNhatThongKe();
+        ApDungLoc();
+    }
+
+    private void TaoDuLieuMau()
     {
         var ds = new (string Ten, string KhuVuc, int Cho, bool CoKhach, int Mon, decimal Tien)[]
         {
@@ -83,46 +122,114 @@ public partial class UCSoDoBan : UserControl
             ("Bàn 12", "Phòng VIP", 10, false, 0, 0)
         };
 
-        for (var i = 0; i < ds.Length; i++)
+        _dsBan = ds.Select((b, i) => new BanSoDo(new BanAn
         {
-            var b = ds[i];
-            ThemBan(i + 1, b.Ten, b.KhuVuc, b.Cho, b.CoKhach, b.Mon, b.Tien);
-        }
+            Id = i + 1,
+            Ten = b.Ten,
+            KhuVuc = b.KhuVuc,
+            SoCho = b.Cho,
+            TrangThai = b.CoKhach ? "CoKhach" : "Trong"
+        }, b.Mon, b.Tien)).ToList();
+
+        _doanhThuHomNay = 2450000m;
     }
 
-    public void XoaHetBan()
-    {
-        _tatCa.Clear();
-        flpBan.Controls.Clear();
-    }
-
-    public void ThemBan(int id, string ten, string khuVuc, int soCho,
-        bool coKhach, int soMon, decimal tongTien)
+    private void DungTheBan(BanSoDo ban)
     {
         var card = new BanCard
         {
-            BanId = id,
-            Tag = id
+            BanId = ban.BanId,
+            Tag = ban.BanId
         };
-        card.CapNhat(ten, khuVuc, soCho, coKhach, soMon, tongTien);
+        card.CapNhat(ban.TenBan, ban.KhuVuc, ban.SoCho,
+            ban.CoKhach, ban.SoMon, ban.TongTien);
         card.Click += (_, _) => BanDuocChon?.Invoke(this, card);
+
+        if (Session.LaQuanLy && !_ngoaiTuyen)
+            GanMenuBan(card, ban);
 
         _tatCa.Add(card);
         flpBan.Controls.Add(card);
-        CapNhatThongKe();
-        ApDungLoc();
+    }
+
+    private void GanMenuBan(BanCard card, BanSoDo ban)
+    {
+        var menu = new ContextMenuStrip();
+        menu.Font = Theme.F(9f);
+
+        var sua = new ToolStripMenuItem("Sửa bàn");
+        sua.Click += (_, _) => SuaBan(ban);
+
+        var xoa = new ToolStripMenuItem("Xóa bàn");
+        xoa.ForeColor = Theme.Red;
+        xoa.Click += (_, _) => XoaBan(ban);
+
+        menu.Items.Add(sua);
+        menu.Items.Add(xoa);
+
+        card.ContextMenuStrip = menu;
+        foreach (Control con in card.Controls)
+            con.ContextMenuStrip = menu;
+    }
+
+    private void SuaBan(BanSoDo ban)
+    {
+        using var form = new FormBan(ban.Ban, _data.LayKhuVuc());
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+
+        var kq = _data.SuaBan(ban.BanId, form.TenBan, form.KhuVuc, form.SoCho);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không lưu được", MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        NapDuLieu();
+    }
+
+    private void XoaBan(BanSoDo ban)
+    {
+        var traLoi = MessageBox.Show($"Xóa {ban.TenBan}?", "Xác nhận xóa",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+        if (traLoi != DialogResult.Yes) return;
+
+        var kq = _data.XoaBan(ban.BanId);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không xóa được", MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        NapDuLieu();
+    }
+
+    private void CapNhatKhuVuc()
+    {
+        var dangChon = cboKhuVuc.SelectedItem?.ToString();
+
+        cboKhuVuc.Items.Clear();
+        cboKhuVuc.Items.Add("Tất cả khu vực");
+
+        foreach (var khuVuc in _dsBan.Select(b => b.KhuVuc).Distinct().OrderBy(x => x))
+            cboKhuVuc.Items.Add(khuVuc);
+
+        if (dangChon != null && cboKhuVuc.Items.Contains(dangChon))
+            cboKhuVuc.SelectedItem = dangChon;
+        else
+            cboKhuVuc.SelectedIndex = 0;
     }
 
     public void CapNhatThongKe()
     {
         var tong = _tatCa.Count;
         var coKhach = _tatCa.Count(x => x.CoKhach);
-        var homNay = 2450000m;
 
         if (_lblTongBan != null) _lblTongBan.Text = tong.ToString();
         if (_lblBanTrong != null) _lblBanTrong.Text = (tong - coKhach).ToString();
         if (_lblCoKhach != null) _lblCoKhach.Text = coKhach.ToString();
-        if (_lblDoanhThu != null) _lblDoanhThu.Text = homNay.ToString("N0") + "đ";
+        if (_lblDoanhThu != null) _lblDoanhThu.Text = _doanhThuHomNay.ToString("N0") + "đ";
     }
 
     private void ApDungLoc()
@@ -148,14 +255,30 @@ public partial class UCSoDoBan : UserControl
     private void btnLamMoi_Click(object? sender, EventArgs e)
     {
         txtTim.Clear();
-        cboKhuVuc.SelectedIndex = 0;
-        ApDungLoc();
+        NapDuLieu();
     }
 
     private void btnThemBan_Click(object? sender, EventArgs e)
     {
-        MessageBox.Show("Form thêm bàn sẽ được nối ở bước backend.",
-            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        if (_ngoaiTuyen)
+        {
+            MessageBox.Show("Cần kết nối SQL Server để thêm bàn.",
+                "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var form = new FormBan(null, _data.LayKhuVuc());
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+
+        var kq = _data.ThemBan(form.TenBan, form.KhuVuc, form.SoCho);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không thêm được bàn", MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
+        NapDuLieu();
     }
 
     public void ApDungPhanQuyen()

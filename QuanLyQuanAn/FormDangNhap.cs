@@ -101,7 +101,7 @@ public partial class FormDangNhap : Form
 
     private void lnkQuenMatKhau_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
     {
-        MessageBox.Show("Chức năng quên mật khẩu sẽ được nối ở bước backend.",
+        MessageBox.Show("Chức năng quên mật khẩu chưa được hỗ trợ.\nVui lòng liên hệ quản lý để cấp lại mật khẩu.",
             "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

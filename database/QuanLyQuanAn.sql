@@ -4,11 +4,11 @@
 
    Nội dung:
    - Tạo database QuanLyQuanAn
-   - Tạo 4 bảng: BanAn, MonAn, HoaDon, ChiTietHoaDon
-   - Thêm dữ liệu mẫu: 12 bàn, 18 món, 14 hóa đơn, 32 dòng chi tiết
+   - Tạo 8 bảng: BanAn, MonAn, HoaDon, ChiTietHoaDon, TaiKhoan, KhuyenMai, CauHinhThanhToan, TuyChonGhiChu
+   - Thêm dữ liệu mẫu: 12 bàn, 18 món, 14 hóa đơn, 32 dòng chi tiết, 2 khuyến mãi
    - Kiểm tra số liệu cuối file
 
-   LƯU Ý: File này sẽ XÓA 4 bảng cũ nếu đã tồn tại rồi tạo lại.
+   LƯU Ý: File này sẽ XÓA các bảng cũ nếu đã tồn tại rồi tạo lại.
    ============================================================ */
 
 USE [master];
@@ -38,6 +38,9 @@ IF OBJECT_ID(N'dbo.ChiTietHoaDon', N'U') IS NOT NULL DROP TABLE dbo.ChiTietHoaDo
 IF OBJECT_ID(N'dbo.HoaDon', N'U') IS NOT NULL DROP TABLE dbo.HoaDon;
 IF OBJECT_ID(N'dbo.MonAn', N'U') IS NOT NULL DROP TABLE dbo.MonAn;
 IF OBJECT_ID(N'dbo.BanAn', N'U') IS NOT NULL DROP TABLE dbo.BanAn;
+IF OBJECT_ID(N'dbo.KhuyenMai', N'U') IS NOT NULL DROP TABLE dbo.KhuyenMai;
+IF OBJECT_ID(N'dbo.CauHinhThanhToan', N'U') IS NOT NULL DROP TABLE dbo.CauHinhThanhToan;
+IF OBJECT_ID(N'dbo.TuyChonGhiChu', N'U') IS NOT NULL DROP TABLE dbo.TuyChonGhiChu;
 GO
 
 /* ------------------------------------------------------------
@@ -72,6 +75,47 @@ CREATE TABLE dbo.MonAn
 );
 GO
 
+CREATE TABLE dbo.KhuyenMai
+(
+    Id            INT            IDENTITY(1,1) NOT NULL,
+    Ten           NVARCHAR(100)  NOT NULL,
+    MoTa          NVARCHAR(255)  NOT NULL CONSTRAINT DF_KhuyenMai_MoTa DEFAULT (N''),
+    LoaiGiam      NVARCHAR(20)   NOT NULL,
+    GiaTri        DECIMAL(18,2)  NOT NULL,
+    NgayBatDau    DATETIME2(0)   NOT NULL,
+    NgayKetThuc   DATETIME2(0)   NOT NULL,
+    DangHoatDong  BIT            NOT NULL CONSTRAINT DF_KhuyenMai_HoatDong DEFAULT (1),
+    SoNguoiToiThieu INT          NOT NULL CONSTRAINT DF_KhuyenMai_SoNguoiToiThieu DEFAULT (0),
+
+    CONSTRAINT PK_KhuyenMai PRIMARY KEY (Id),
+    CONSTRAINT CK_KhuyenMai_LoaiGiam CHECK (LoaiGiam IN (N'PhanTram', N'SoTien')),
+    CONSTRAINT CK_KhuyenMai_GiaTri CHECK (GiaTri >= 0)
+);
+GO
+
+CREATE TABLE dbo.CauHinhThanhToan
+(
+    Id            INT            NOT NULL,
+    TenNganHang   NVARCHAR(100)  NOT NULL CONSTRAINT DF_CauHinhTenNH DEFAULT (N''),
+    MaNganHang    NVARCHAR(20)   NOT NULL CONSTRAINT DF_CauHinhMaNH DEFAULT (N''),
+    SoTaiKhoan    NVARCHAR(50)   NOT NULL CONSTRAINT DF_CauHinhSTK DEFAULT (N''),
+    ChuTaiKhoan   NVARCHAR(100)  NOT NULL CONSTRAINT DF_CauHinhChuTK DEFAULT (N''),
+
+    CONSTRAINT PK_CauHinhThanhToan PRIMARY KEY (Id)
+);
+GO
+
+CREATE TABLE dbo.TuyChonGhiChu
+(
+    Id        INT            IDENTITY(1,1) NOT NULL,
+    Ten       NVARCHAR(100)  NOT NULL,
+    ThuTu     INT            NOT NULL CONSTRAINT DF_TuyChonGhiChu_ThuTu DEFAULT (0),
+    DangDung  BIT            NOT NULL CONSTRAINT DF_TuyChonGhiChu_DangDung DEFAULT (1),
+
+    CONSTRAINT PK_TuyChonGhiChu PRIMARY KEY (Id)
+);
+GO
+
 CREATE TABLE dbo.HoaDon
 (
     Id                    INT            IDENTITY(1,1) NOT NULL,
@@ -83,9 +127,14 @@ CREATE TABLE dbo.HoaDon
     VATPhanTram           DECIMAL(5,2)   NOT NULL CONSTRAINT DF_HoaDon_VAT DEFAULT (0),
     DaThanhToan           BIT            NOT NULL CONSTRAINT DF_HoaDon_DaThanhToan DEFAULT (0),
     GhiChu                NVARCHAR(255)  NOT NULL CONSTRAINT DF_HoaDon_GhiChu DEFAULT (N''),
+    KhuyenMaiId           INT            NULL,
+    TienKhuyenMai         DECIMAL(18,2)  NOT NULL CONSTRAINT DF_HoaDon_TienKhuyenMai DEFAULT (0),
+    PhuongThucThanhToan   NVARCHAR(20)   NOT NULL CONSTRAINT DF_HoaDon_PhuongThucThanhToan DEFAULT (N'Tiền mặt'),
+    SoNguoi               INT            NOT NULL CONSTRAINT DF_HoaDon_SoNguoi DEFAULT (1),
 
     CONSTRAINT PK_HoaDon PRIMARY KEY (Id),
     CONSTRAINT FK_HoaDon_BanAn FOREIGN KEY (BanId) REFERENCES dbo.BanAn(Id),
+    CONSTRAINT FK_HoaDon_KhuyenMai FOREIGN KEY (KhuyenMaiId) REFERENCES dbo.KhuyenMai(Id),
     CONSTRAINT CK_HoaDon_GiamGia CHECK (GiamGiaPhanTram BETWEEN 0 AND 100),
     CONSTRAINT CK_HoaDon_VAT CHECK (VATPhanTram BETWEEN 0 AND 100)
 );
@@ -100,6 +149,7 @@ CREATE TABLE dbo.ChiTietHoaDon
     DonGia    DECIMAL(18,2)  NOT NULL,
     SoLuong   INT            NOT NULL,
     GhiChu    NVARCHAR(255)  NOT NULL CONSTRAINT DF_ChiTietHoaDon_GhiChu DEFAULT (N''),
+    TrangThaiMon NVARCHAR(20) NOT NULL CONSTRAINT DF_ChiTietHoaDon_TrangThaiMon DEFAULT (N'ChoCheBien'),
 
     CONSTRAINT PK_ChiTietHoaDon PRIMARY KEY (Id),
     CONSTRAINT FK_ChiTietHoaDon_HoaDon
@@ -129,7 +179,7 @@ CREATE INDEX IX_ChiTietHoaDon_MonAnId
     ON dbo.ChiTietHoaDon (MonAnId);
 GO
 
-PRINT N'Đã tạo 4 bảng.';
+PRINT N'Đã tạo các bảng.';
 GO
 
 /* ------------------------------------------------------------
@@ -180,6 +230,37 @@ INSERT INTO dbo.MonAn (Id, Ten, Loai, DonGia, DonVi, DangBan) VALUES
     (18, N'Bánh flan caramel',    N'Tráng miệng', 20000,  N'Cái',  1);
 
 SET IDENTITY_INSERT dbo.MonAn OFF;
+GO
+
+/* ------------------------------------------------------------
+   4b. DỮ LIỆU MẪU - KHUYẾN MÃI VÀ CẤU HÌNH THANH TOÁN
+   ------------------------------------------------------------ */
+INSERT INTO dbo.KhuyenMai (Ten, MoTa, LoaiGiam, GiaTri, NgayBatDau, NgayKetThuc, DangHoatDong, SoNguoiToiThieu)
+VALUES
+    (N'Giảm 10% hóa đơn', N'Áp dụng cho mọi hóa đơn trong thời gian khuyến mãi.',
+     N'PhanTram', 10, DATEADD(DAY, -30, CAST(SYSDATETIME() AS DATE)),
+     DATEADD(DAY, 365, CAST(SYSDATETIME() AS DATE)), 1, 0),
+    (N'Giảm 20.000đ cho bàn đông', N'Giảm trực tiếp 20.000đ cho bàn từ 4 người.',
+     N'SoTien', 20000, DATEADD(DAY, -30, CAST(SYSDATETIME() AS DATE)),
+     DATEADD(DAY, 365, CAST(SYSDATETIME() AS DATE)), 1, 4);
+GO
+
+INSERT INTO dbo.CauHinhThanhToan (Id, TenNganHang, MaNganHang, SoTaiKhoan, ChuTaiKhoan)
+VALUES (1, N'Vietcombank', N'970436', N'', N'');
+GO
+
+INSERT INTO dbo.TuyChonGhiChu (Ten, ThuTu, DangDung)
+VALUES
+    (N'Không ớt', 1, 1),
+    (N'Ít ớt', 2, 1),
+    (N'Không hành', 3, 1),
+    (N'Không đá', 4, 1),
+    (N'Ít đá', 5, 1),
+    (N'Nhiều đá', 6, 1),
+    (N'Không đường', 7, 1),
+    (N'Ít đường', 8, 1),
+    (N'Không bột ngọt', 9, 1),
+    (N'Mang về', 10, 1);
 GO
 
 /* ------------------------------------------------------------
@@ -301,7 +382,10 @@ GO
 SELECT N'BanAn' AS Bang, COUNT(*) AS SoDong FROM dbo.BanAn
 UNION ALL SELECT N'MonAn', COUNT(*) FROM dbo.MonAn
 UNION ALL SELECT N'HoaDon', COUNT(*) FROM dbo.HoaDon
-UNION ALL SELECT N'ChiTietHoaDon', COUNT(*) FROM dbo.ChiTietHoaDon;
+UNION ALL SELECT N'ChiTietHoaDon', COUNT(*) FROM dbo.ChiTietHoaDon
+UNION ALL SELECT N'KhuyenMai', COUNT(*) FROM dbo.KhuyenMai
+UNION ALL SELECT N'CauHinhThanhToan', COUNT(*) FROM dbo.CauHinhThanhToan
+UNION ALL SELECT N'TuyChonGhiChu', COUNT(*) FROM dbo.TuyChonGhiChu;
 GO
 
 SELECT TOP 10

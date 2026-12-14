@@ -2,7 +2,6 @@ namespace QuanLyQuanAn.Services;
 
 /// <summary>
 /// Lưu tài khoản đang đăng nhập trong phiên làm việc.
-/// Phần đăng nhập thật sẽ được nối ở bước backend (AuthService).
 /// </summary>
 public static class Session
 {

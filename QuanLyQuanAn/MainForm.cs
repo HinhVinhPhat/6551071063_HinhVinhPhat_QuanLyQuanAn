@@ -11,6 +11,8 @@ public partial class MainForm : Form
     private readonly UCSoDoBan _soDoBan = new();
     private readonly UCThucDon _thucDon = new();
     private readonly UCThongKe _thongKe = new();
+    private readonly UCQuanTri _quanTri = new();
+    private readonly UCBep _bep = new();
     private UCGoiMon? _goiMon;
 
     /// <summary>True khi người dùng bấm Đăng xuất (để quay lại form đăng nhập).</summary>
@@ -25,7 +27,9 @@ public partial class MainForm : Form
 
         pnlContent.Controls.Add(_thongKe);
         pnlContent.Controls.Add(_thucDon);
+        pnlContent.Controls.Add(_bep);
         pnlContent.Controls.Add(_soDoBan);
+        pnlContent.Controls.Add(_quanTri);
 
         foreach (Control c in pnlContent.Controls)
             c.Dock = DockStyle.Fill;
@@ -54,6 +58,7 @@ public partial class MainForm : Form
     private void ApDungPhanQuyen()
     {
         btnThongKe.Visible = Session.LaQuanLy;
+        btnQuanTri.Visible = Session.LaQuanLy;
         _soDoBan.ApDungPhanQuyen();
         _thucDon.ApDungPhanQuyen();
     }
@@ -70,14 +75,21 @@ public partial class MainForm : Form
 
         Theme.SetNavActive(btnSoDo, ReferenceEquals(nut, btnSoDo));
         Theme.SetNavActive(btnThucDon, ReferenceEquals(nut, btnThucDon));
+        Theme.SetNavActive(btnBep, ReferenceEquals(nut, btnBep));
         Theme.SetNavActive(btnThongKe, ReferenceEquals(nut, btnThongKe));
+        Theme.SetNavActive(btnQuanTri, ReferenceEquals(nut, btnQuanTri));
     }
 
     private void btnSoDo_Click(object? sender, EventArgs e)
-        => MoManHinh(_soDoBan, btnSoDo, "Sơ đồ bàn", "Theo dõi bàn trống và bàn có khách");
+    {
+        _soDoBan.NapDuLieu();
+        MoManHinh(_soDoBan, btnSoDo, "Sơ đồ bàn", "Theo dõi bàn trống và bàn có khách");
+    }
 
     private void btnThucDon_Click(object? sender, EventArgs e)
     {
+        _thucDon.NapDuLieu();
+
         if (!Session.LaQuanLy)
         {
             MoManHinh(_thucDon, btnThucDon, "Thực đơn", "Xem danh sách món (chỉ xem)");
@@ -88,7 +100,23 @@ public partial class MainForm : Form
     }
 
     private void btnThongKe_Click(object? sender, EventArgs e)
-        => MoManHinh(_thongKe, btnThongKe, "Thống kê doanh thu", "Chỉ tính hóa đơn đã thanh toán");
+    {
+        _thongKe.NapDuLieu();
+        MoManHinh(_thongKe, btnThongKe, "Thống kê doanh thu", "Chỉ tính hóa đơn đã thanh toán");
+    }
+
+    private void btnBep_Click(object? sender, EventArgs e)
+    {
+        _bep.NapDuLieu();
+        MoManHinh(_bep, btnBep, "Bếp", "Món đang chờ chế biến và món đã sẵn sàng");
+    }
+
+    private void btnQuanTri_Click(object? sender, EventArgs e)
+    {
+        _quanTri.NapDuLieu();
+        MoManHinh(_quanTri, btnQuanTri, "Quản trị",
+            "Khuyến mãi và tài khoản nhận chuyển khoản");
+    }
 
     private void SoDoBan_BanDuocChon(object? sender, BanCard card)
         => MoGoiMon(card.BanId, card.TenBan, card.KhuVuc, card.SoCho, card.CoKhach);
@@ -99,6 +127,10 @@ public partial class MainForm : Form
         {
             _goiMon = new UCGoiMon();
             _goiMon.Dock = DockStyle.Fill;
+            _goiMon.DaThanhToan += (_, _) => btnSoDo.PerformClick();
+            _goiMon.QuayVe += (_, _) => btnSoDo.PerformClick();
+            _goiMon.MoBanKhac += (_, ban) =>
+                MoGoiMon(ban.BanId, ban.TenBan, ban.KhuVuc, ban.SoCho, ban.CoKhach);
             pnlContent.Controls.Add(_goiMon);
         }
 
@@ -112,7 +144,9 @@ public partial class MainForm : Form
         lblSub.Text = $"{khuVuc} · {(coKhach ? "Đang có khách" : "Bàn trống")}";
         Theme.SetNavActive(btnSoDo, true);
         Theme.SetNavActive(btnThucDon, false);
+        Theme.SetNavActive(btnBep, false);
         Theme.SetNavActive(btnThongKe, false);
+        Theme.SetNavActive(btnQuanTri, false);
     }
 
     public void MoThucDon() => btnThucDon.PerformClick();
@@ -130,7 +164,13 @@ public partial class MainForm : Form
                 btnThucDon.PerformClick();
                 break;
             case Keys.F3:
+                btnBep.PerformClick();
+                break;
+            case Keys.F4:
                 if (Session.LaQuanLy) btnThongKe.PerformClick();
+                break;
+            case Keys.F5:
+                if (Session.LaQuanLy) btnQuanTri.PerformClick();
                 break;
         }
     }

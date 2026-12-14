@@ -33,7 +33,9 @@ partial class MainForm
         lblAppSub = new Label();
         lblBrand = new Label();
         pnlNav = new Panel();
+        btnQuanTri = new Button();
         btnThongKe = new Button();
+        btnBep = new Button();
         btnThucDon = new Button();
         btnSoDo = new Button();
         lblNav = new Label();
@@ -198,14 +200,54 @@ partial class MainForm
         // 
         // pnlNav
         // 
+        pnlNav.Controls.Add(btnQuanTri);
         pnlNav.Controls.Add(btnThongKe);
+        pnlNav.Controls.Add(btnBep);
         pnlNav.Controls.Add(btnThucDon);
         pnlNav.Controls.Add(btnSoDo);
         pnlNav.Controls.Add(lblNav);
         pnlNav.Location = new Point(0, 108);
         pnlNav.Name = "pnlNav";
-        pnlNav.Size = new Size(240, 190);
+        pnlNav.Size = new Size(240, 282);
         pnlNav.TabIndex = 1;
+        // 
+        // btnQuanTri
+        // 
+        btnQuanTri.BackColor = Theme.Navy;
+        btnQuanTri.Cursor = Cursors.Hand;
+        btnQuanTri.FlatAppearance.BorderSize = 0;
+        btnQuanTri.FlatAppearance.MouseOverBackColor = Theme.Navy2;
+        btnQuanTri.FlatStyle = FlatStyle.Flat;
+        btnQuanTri.Font = new Font("Segoe UI", 10F);
+        btnQuanTri.ForeColor = Theme.SidebarText;
+        btnQuanTri.Location = new Point(12, 216);
+        btnQuanTri.Name = "btnQuanTri";
+        btnQuanTri.Padding = new Padding(10, 0, 0, 0);
+        btnQuanTri.Size = new Size(216, 40);
+        btnQuanTri.TabIndex = 4;
+        btnQuanTri.Text = "Quản trị";
+        btnQuanTri.TextAlign = ContentAlignment.MiddleLeft;
+        btnQuanTri.UseVisualStyleBackColor = false;
+        btnQuanTri.Click += btnQuanTri_Click;
+        // 
+        // btnBep
+        // 
+        btnBep.BackColor = Theme.Navy;
+        btnBep.Cursor = Cursors.Hand;
+        btnBep.FlatAppearance.BorderSize = 0;
+        btnBep.FlatAppearance.MouseOverBackColor = Theme.Navy2;
+        btnBep.FlatStyle = FlatStyle.Flat;
+        btnBep.Font = new Font("Segoe UI", 10F);
+        btnBep.ForeColor = Theme.SidebarText;
+        btnBep.Location = new Point(12, 124);
+        btnBep.Name = "btnBep";
+        btnBep.Padding = new Padding(10, 0, 0, 0);
+        btnBep.Size = new Size(216, 40);
+        btnBep.TabIndex = 6;
+        btnBep.Text = "Bếp";
+        btnBep.TextAlign = ContentAlignment.MiddleLeft;
+        btnBep.UseVisualStyleBackColor = false;
+        btnBep.Click += btnBep_Click;
         // 
         // btnThongKe
         // 
@@ -216,7 +258,7 @@ partial class MainForm
         btnThongKe.FlatStyle = FlatStyle.Flat;
         btnThongKe.Font = new Font("Segoe UI", 10F);
         btnThongKe.ForeColor = Theme.SidebarText;
-        btnThongKe.Location = new Point(12, 124);
+        btnThongKe.Location = new Point(12, 170);
         btnThongKe.Name = "btnThongKe";
         btnThongKe.Padding = new Padding(10, 0, 0, 0);
         btnThongKe.Size = new Size(216, 40);
@@ -390,7 +432,9 @@ partial class MainForm
     private Label lblAppSub;
     private Label lblBrand;
     private Panel pnlNav;
+    private Button btnQuanTri;
     private Button btnThongKe;
+    private Button btnBep;
     private Button btnThucDon;
     private Button btnSoDo;
     private Label lblNav;

@@ -21,5 +21,8 @@ public partial class ChiTietHoaDon
 
     public string GhiChu { get; set; }
 
+    /// <summary>ChoCheBien / SanSang / DaPhucVu.</summary>
+    public string TrangThaiMon { get; set; }
+
     public virtual HoaDon HoaDon { get; set; }
 }

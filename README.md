@@ -61,7 +61,7 @@ Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`,
 
 | Vai trò | Quyền chính |
 |---|---|
-| **Quản lý** | Toàn quyền: thêm/sửa/xóa bàn, quản lý thực đơn, quản lý tài khoản, xem thống kê |
+| **Quản lý** | Toàn quyền: thêm/sửa/xóa bàn, quản lý thực đơn, khuyến mãi, tài khoản nhận chuyển khoản, xem thống kê |
 | **Nhân viên** | Gọi món, chuyển/gộp bàn, thanh toán; xem thực đơn (chỉ đọc); **không** xem thống kê |
 
 **Tài khoản mẫu** (mật khẩu `123456`):
@@ -82,11 +82,13 @@ Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`,
 |---|---|---|
 | 1 | **Đăng nhập / Đăng ký** | Màn hình chia đôi, đăng nhập theo tài khoản trong bảng `TaiKhoan`; đăng ký mở modal riêng, vai trò cố định Nhân viên. |
 | 2 | **Sơ đồ bàn** | Hiển thị bàn theo khu vực, thẻ bàn đổi màu theo trạng thái Trống / Có khách; thống kê nhanh; lọc khu vực, tìm theo tên bàn. |
-| 3 | **Gọi món** | Chọn món theo loại/tìm kiếm, thêm vào order; tăng/giảm số lượng, ghi chú, xóa món; tổng tiền, giảm giá, VAT cập nhật tức thời. |
+| 3 | **Gọi món** | Chọn món theo loại/tìm kiếm, thêm vào order; nhập **số người** của bàn; tăng/giảm số lượng, **ghi chú nhanh nhiều lựa chọn** hoặc ghi chú tay, xóa món; tổng tiền, giảm giá, VAT cập nhật tức thời; có nút **quay về sơ đồ bàn**. |
 | 4 | **Chuyển / Gộp bàn** | Chuyển order sang bàn trống; gộp order vào bàn có khách; cập nhật trạng thái bàn nguồn/đích. |
-| 5 | **Thanh toán & in hóa đơn** | Áp dụng giảm giá %, VAT %; xác nhận thanh toán; in phiếu tạm tính / hóa đơn; bàn về trống sau khi thanh toán. |
-| 6 | **Quản lý thực đơn** | Thêm, sửa, xóa món; quản lý loại, đơn giá, đơn vị tính, trạng thái đang bán / ngừng bán. |
-| 7 | **Thống kê** | Lọc theo khoảng ngày; tổng doanh thu, số hóa đơn, số món, trung bình mỗi hóa đơn; top món bán chạy; biểu đồ doanh thu theo ngày. |
+| 5 | **Thanh toán & in hóa đơn** | Hộp thoại thanh toán: giảm giá % và VAT hiển thị **chỉ đọc** đúng giá trị đã đặt khi gọi món, chọn khuyến mãi, chọn **thu tiền mặt** hoặc **chuyển khoản QR**; in phiếu tạm tính / hóa đơn; bàn về trống sau khi thanh toán. |
+| 6 | **Quản lý thực đơn** | Thêm, sửa, xóa món; quản lý loại, đơn giá, đơn vị tính, trạng thái đang bán / ngừng bán. Mặc định sắp theo mã tăng dần, có thể sắp theo doanh thu và xem cột doanh thu từng món. |
+| 7 | **Thống kê** | Lọc theo khoảng ngày; tổng doanh thu, số hóa đơn, số món, trung bình mỗi hóa đơn; top món bán chạy kèm **best seller**; biểu đồ doanh thu theo ngày. |
+| 8 | **Bếp** | Danh sách món của các bàn đang mở, lọc món **chờ chế biến** hoặc xem tất cả; đổi sang **sẵn sàng** / **đã phục vụ** bằng nút hoặc nhấp đúp; tự tải lại để nhân viên biết món nào đã xong. |
+| 9 | **Quản trị** | Quản lý **khuyến mãi** (theo % hoặc số tiền, khoảng ngày, bật/tắt, **số người tối thiểu**), **tài khoản ngân hàng nhận chuyển khoản** để tạo QR VietQR, và **tùy chọn ghi chú nhanh** cho màn hình gọi món. Chỉ Quản lý. |
 
 ---
 
@@ -124,7 +126,9 @@ QuanLyQuanAn/
 ├── README.md
 ├── database/
 │   ├── README.md
-│   ├── QuanLyQuanAn.sql        # 4 bảng + dữ liệu mẫu
+│   ├── QuanLyQuanAn.sql        # tạo mới đầy đủ 8 bảng + dữ liệu mẫu
+│   ├── NangCap.sql             # nâng cấp DB cũ: KhuyenMai, CauHinhThanhToan, cột HoaDon
+│   ├── NangCap2.sql            # nâng cấp: SoNguoi, SoNguoiToiThieu, TrangThaiMon, TuyChonGhiChu
 │   └── TaiKhoan.sql            # bảng TaiKhoan + 2 tài khoản mẫu
 ├── docs/
 │   ├── mockups/                # wireframe HTML/JPEG
@@ -135,6 +139,10 @@ QuanLyQuanAn/
     ├── FormDangNhap.cs         # đăng nhập
     ├── FormDangKy.cs           # đăng ký (modal)
     ├── MainForm.cs             # khung chính + sidebar + điều hướng
+    ├── Forms/
+    │   ├── FormBan.cs          # thêm / sửa bàn
+    │   ├── FormChonBan.cs      # chọn bàn để chuyển / gộp
+    │   └── FormThanhToan.cs    # thanh toán: khuyến mãi, VAT, tiền mặt / QR
     ├── UI/
     │   └── Theme.cs            # màu sắc, font, control dùng chung
     ├── Models/                 # entity EF Core Power Tools
@@ -144,15 +152,23 @@ QuanLyQuanAn/
     │   ├── MonAn.cs
     │   ├── HoaDon.cs
     │   ├── ChiTietHoaDon.cs
+    │   ├── KhuyenMai.cs
+    │   ├── CauHinhThanhToan.cs
+    │   ├── TuyChonGhiChu.cs
     │   └── TaiKhoan.cs
     ├── Services/
     │   ├── Session.cs          # tài khoản đang đăng nhập
-    │   └── DataService.cs      # truy vấn dữ liệu
+    │   ├── AuthService.cs      # đăng nhập / đăng ký SHA-256
+    │   ├── DataService.cs      # truy vấn & cập nhật dữ liệu
+    │   ├── HoaDonPrinter.cs    # in phiếu tạm tính / hóa đơn
+    │   └── VietQrHelper.cs     # tạo mã QR chuyển khoản VietQR
     ├── Views/
     │   ├── UCSoDoBan.cs        # sơ đồ bàn
-    │   ├── UCGoiMon.cs         # gọi món / thanh toán
+    │   ├── UCGoiMon.cs         # gọi món / thanh toán / số người / ghi chú
+    │   ├── UCBep.cs            # màn hình bếp: chờ chế biến → sẵn sàng
     │   ├── UCThucDon.cs        # quản lý thực đơn
-    │   └── UCThongKe.cs        # thống kê
+    │   ├── UCThongKe.cs        # thống kê
+    │   └── UCQuanTri.cs        # khuyến mãi + tài khoản nhận chuyển khoản + ghi chú
     └── Controls/
         ├── BanCard.cs          # thẻ bàn
         └── BieuDoCot.cs        # biểu đồ cột
@@ -165,17 +181,21 @@ QuanLyQuanAn/
 ```text
 BanAn 1 ─── n HoaDon 1 ─── n ChiTietHoaDon
 MonAn 1 ─── n ChiTietHoaDon   (không đặt FK – tên món/đơn giá là dữ liệu snapshot)
+KhuyenMai 1 ─── n HoaDon      (khuyến mãi áp dụng cho hóa đơn)
 
-TaiKhoan   (độc lập – xác thực và phân quyền đăng nhập)
+TaiKhoan          (độc lập – xác thực và phân quyền đăng nhập)
+CauHinhThanhToan  (độc lập – tài khoản ngân hàng nhận chuyển khoản)
 ```
 
 | Bảng | Vai trò |
 |---|---|
 | `BanAn` | Danh sách bàn, khu vực, số chỗ, trạng thái |
 | `MonAn` | Thực đơn: tên, loại, đơn giá, đơn vị, đang bán |
-| `HoaDon` | Hóa đơn theo bàn, thời gian mở/thanh toán, giảm giá, VAT, trạng thái |
+| `HoaDon` | Hóa đơn theo bàn, thời gian mở/thanh toán, giảm giá, khuyến mãi, VAT, hình thức thanh toán, trạng thái |
 | `ChiTietHoaDon` | Dòng món trong hóa đơn (snapshot tên + giá) |
 | `TaiKhoan` | Tài khoản đăng nhập (mật khẩu SHA-256), vai trò |
+| `KhuyenMai` | Khuyến mãi theo % hoặc số tiền, khoảng ngày, bật/tắt |
+| `CauHinhThanhToan` | Ngân hàng, mã BIN, số tài khoản, chủ tài khoản để tạo QR |
 
 Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](database/README.md).
 
@@ -222,7 +242,9 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 |---|---|
 | `F1` | Sơ đồ bàn |
 | `F2` | Thực đơn |
-| `F3` | Thống kê (chỉ Quản lý) |
+| `F3` | Bếp |
+| `F4` | Thống kê (chỉ Quản lý) |
+| `F5` | Quản trị (chỉ Quản lý) |
 
 ---
 
@@ -230,19 +252,34 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 
 ### ✅ Đã hoàn thành
 
-- [x] Giao diện đầy đủ 5 màn hình: đăng nhập, sơ đồ bàn, gọi món, thực đơn, thống kê.
+- [x] Giao diện đầy đủ 7 màn hình: đăng nhập, sơ đồ bàn, gọi món, bếp, thực đơn, thống kê, quản trị.
 - [x] Khung chính: sidebar tối, header, phím tắt, footer (tên, vai trò, MSSV, đăng xuất).
 - [x] Phân quyền ẩn/hiện theo vai trò Quản lý / Nhân viên.
 - [x] Định dạng tiền tệ theo `vi-VN` (`55.000đ`).
-- [x] Database 5 bảng + dữ liệu mẫu (`database/*.sql`).
-- [x] Entity EF Core (Power Tools) cho cả 5 bảng, chuỗi kết nối hoạt động.
+- [x] Database 8 bảng + dữ liệu mẫu (`database/*.sql`).
+- [x] Entity EF Core (Power Tools) cho cả 8 bảng, chuỗi kết nối hoạt động.
+- [x] `AuthService`: đăng nhập / đăng ký thật bằng SHA-256, có chế độ ngoại tuyến khi mất SQL Server.
+- [x] Sơ đồ bàn nạp dữ liệu thật: trạng thái bàn, số món, tổng tiền, doanh thu hôm nay.
+- [x] CRUD bàn (thêm / sửa / xóa bằng menu chuột phải) và CRUD thực đơn, ngừng bán món.
+- [x] Lưu order theo bàn, tăng/giảm số lượng, ghi chú món, giảm giá và VAT.
+- [x] Nhập số người của bàn; khuyến mãi có thể giới hạn số người tối thiểu.
+- [x] Ghi chú nhanh nhiều lựa chọn (không ớt, không đá...) do Quản lý cấu hình, vẫn nhập được ghi chú tay.
+- [x] Màn hình Bếp: theo dõi món chờ chế biến và chuyển sang sẵn sàng / đã phục vụ.
+- [x] Nút quay về sơ đồ bàn ngay trong màn hình gọi món.
+- [x] Chuyển bàn / gộp bàn, thanh toán và trả bàn về trống.
+- [x] In / xem trước phiếu tạm tính và hóa đơn.
+- [x] Thống kê theo khoảng ngày: doanh thu, số hóa đơn, số món, trung bình, top món, biểu đồ.
+- [x] Best seller: làm nổi bật món bán chạy nhất trong màn hình thống kê.
+- [x] Thực đơn mặc định sắp theo mã tăng dần; sắp xếp theo doanh thu và hiển thị doanh thu từng món.
+- [x] Quản lý khuyến mãi: giảm %, giảm số tiền, khoảng ngày, bật/tắt; áp dụng khi thanh toán.
+- [x] Thanh toán chọn thu tiền mặt hoặc chuyển khoản QR VietQR.
+- [x] Quản lý cấu hình tài khoản ngân hàng nhận chuyển khoản (chỉ Quản lý).
 
-### 🚧 Đang triển khai (backend)
+### 🚧 Hướng phát triển
 
-- [ ] `AuthService`: đăng nhập / đăng ký thật bằng SHA-256, thay logic đăng nhập tạm.
-- [ ] Nạp dữ liệu thật từ `DataService` vào các màn hình.
-- [ ] CRUD bàn, lưu order, thanh toán và in hóa đơn.
-- [ ] Truy vấn thống kê theo khoảng ngày.
+- [ ] Quản lý kho nguyên liệu, nhà cung cấp.
+- [ ] Xuất báo cáo Excel/PDF, in bill qua máy in nhiệt ESC/POS.
+- [ ] Quản lý nhiều ca làm việc, nhiều quầy thu ngân.
 
 ---
 
@@ -263,7 +300,7 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 - [x] Giao diện chạy được với các chức năng chính.
 - [x] Database SQL Server + script tạo dữ liệu mẫu.
 - [x] Ảnh chụp màn hình trong `docs/screenshots/`.
-- [ ] Hoàn thiện backend (đăng nhập, lưu hóa đơn, thống kê thật).
+- [x] Hoàn thiện backend (đăng nhập, lưu hóa đơn, thống kê thật).
 - [ ] Đổi tên repository theo quy định `6551071063_HinhVinhPhat_QuanLyQuanAn`.
 - [ ] Quay video demo 3–5 phút, đăng YouTube/Google Drive.
 - [ ] Đóng gói và tải file `.zip` lên GitHub Releases / Google Drive.

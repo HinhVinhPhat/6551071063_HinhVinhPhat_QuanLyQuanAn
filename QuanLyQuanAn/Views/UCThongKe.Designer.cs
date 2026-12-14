@@ -421,7 +421,7 @@ partial class UCThongKe
         lblNote2.Name = "lblNote2";
         lblNote2.Size = new Size(404, 40);
         lblNote2.TabIndex = 2;
-        lblNote2.Text = "• Doanh thu = Tạm tính − Giảm giá + VAT.";
+        lblNote2.Text = "• Doanh thu = Tạm tính − Giảm giá − Khuyến mãi + VAT.";
         // 
         // lblNote1
         // 

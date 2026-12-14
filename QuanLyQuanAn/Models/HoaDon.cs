@@ -25,7 +25,17 @@ public partial class HoaDon
 
     public string GhiChu { get; set; }
 
+    public int SoNguoi { get; set; }
+
+    public int? KhuyenMaiId { get; set; }
+
+    public decimal TienKhuyenMai { get; set; }
+
+    public string PhuongThucThanhToan { get; set; }
+
     public virtual BanAn Ban { get; set; }
+
+    public virtual KhuyenMai KhuyenMai { get; set; }
 
     public virtual ICollection<ChiTietHoaDon> ChiTietHoaDons { get; set; } = new List<ChiTietHoaDon>();
 }
