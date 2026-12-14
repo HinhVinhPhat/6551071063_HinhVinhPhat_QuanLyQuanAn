@@ -34,6 +34,21 @@ public class UCQuanTri : UserControl
     private List<MonAn> _dsMonAn = new();
     private List<(int MonAnId, int SoLuong)> _dsMonChon = new();
 
+    // ----- Tab Combo -----
+    private readonly DataGridView _dgvCombo = new();
+    private readonly TextBox _txtTenCombo = Theme.Input();
+    private readonly TextBox _txtMoTaCombo = Theme.Input();
+    private readonly TextBox _txtGiaCombo = Theme.Input();
+    private readonly NumericUpDown _numSoNguoiCombo = new();
+    private readonly DateTimePicker _dtpComboTu = new();
+    private readonly DateTimePicker _dtpComboDen = new();
+    private readonly CheckBox _chkComboHoatDong = new();
+    private readonly Button _btnThanhPhanCombo = Theme.Secondary("Chọn thành phần combo", 36);
+    private readonly Label _lblThanhPhanCombo = Theme.Label("", 8.5f, Theme.Muted);
+    private readonly Label _lblComboTomTat = Theme.Label("", 8.5f, Theme.Muted);
+    private readonly Label _lblDangChonCombo = Theme.Label("Combo mới", 8.5f, Theme.Muted);
+    private List<(int MonAnId, int SoLuong)> _dsThanhPhanCombo = new();
+
     private readonly DataGridView _dgvTuyChon = new();
     private readonly TextBox _txtTuyChon = Theme.Input();
     private readonly NumericUpDown _numThuTu = new();
@@ -48,6 +63,7 @@ public class UCQuanTri : UserControl
     private readonly Label _lblQrTrangThai = Theme.Label("", 8.5f, Theme.Muted);
 
     private int _dangChonKmId;
+    private int _dangChonComboId;
     private int _dangChonTuyChonId;
 
     public UCQuanTri()
@@ -65,14 +81,17 @@ public class UCQuanTri : UserControl
         };
 
         var tabKm = new TabPage("Khuyến mãi") { BackColor = Theme.Background, Padding = new Padding(12) };
+        var tabCombo = new TabPage("Combo") { BackColor = Theme.Background, Padding = new Padding(12) };
         var tabTt = new TabPage("Tài khoản nhận chuyển khoản") { BackColor = Theme.Background, Padding = new Padding(12) };
         var tabGhiChu = new TabPage("Tùy chọn ghi chú") { BackColor = Theme.Background, Padding = new Padding(12) };
 
         DungTabKhuyenMai(tabKm);
+        DungTabCombo(tabCombo);
         DungTabThanhToan(tabTt);
         DungTabGhiChu(tabGhiChu);
 
         tabs.TabPages.Add(tabKm);
+        tabs.TabPages.Add(tabCombo);
         tabs.TabPages.Add(tabTt);
         tabs.TabPages.Add(tabGhiChu);
 
@@ -551,6 +570,422 @@ public class UCQuanTri : UserControl
     }
 
     // ------------------------------------------------------------------
+    // TAB COMBO
+    // ------------------------------------------------------------------
+
+    private void DungTabCombo(TabPage tab)
+    {
+        var toolbar = new Panel { Dock = DockStyle.Top, Height = 46 };
+
+        var btnThem = Theme.Primary("+ Thêm combo", 38);
+        btnThem.Location = new Point(0, 0);
+        btnThem.Size = new Size(150, 38);
+        btnThem.Click += (_, _) => LamMoiFormCombo();
+
+        var btnXoa = Theme.Danger("Xóa", 38);
+        btnXoa.Location = new Point(160, 0);
+        btnXoa.Size = new Size(90, 38);
+        btnXoa.Click += BtnXoaCombo_Click;
+
+        var btnBatTat = Theme.Secondary("Bật / tắt", 38);
+        btnBatTat.Location = new Point(260, 0);
+        btnBatTat.Size = new Size(110, 38);
+        btnBatTat.Click += BtnBatTatCombo_Click;
+
+        var btnNap = Theme.Secondary("Tải lại", 38);
+        btnNap.Location = new Point(380, 0);
+        btnNap.Size = new Size(100, 38);
+        btnNap.Click += (_, _) => NapCombo();
+
+        toolbar.Controls.AddRange(new Control[] { btnThem, btnXoa, btnBatTat, btnNap });
+
+        var split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Vertical,
+            Size = new Size(1100, 640),
+            SplitterDistance = 700,
+            SplitterWidth = 10,
+            BackColor = Theme.Background,
+            Panel1MinSize = 400,
+            Panel2MinSize = 300
+        };
+
+        var pnlGrid = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+        var pnlGridTitle = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Color.White };
+        var lblTitle = Theme.Label("Danh sách combo", 11f, Theme.TextColor, FontStyle.Bold);
+        lblTitle.Location = new Point(14, 12);
+        pnlGridTitle.Controls.Add(lblTitle);
+
+        DungLuoiCombo();
+
+        pnlGrid.Controls.Add(_dgvCombo);
+        pnlGrid.Controls.Add(pnlGridTitle);
+
+        var pnlForm = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            Padding = new Padding(16),
+            AutoScroll = true
+        };
+
+        var lblFormTitle = Theme.Label("Thông tin combo", 11f, Theme.TextColor, FontStyle.Bold);
+        lblFormTitle.Location = new Point(16, 12);
+
+        _lblDangChonCombo.Location = new Point(16, 38);
+
+        var lblTen = Theme.Label("Tên combo", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblTen.Location = new Point(16, 64);
+        _txtTenCombo.Location = new Point(16, 82);
+        _txtTenCombo.Size = new Size(360, 28);
+        _txtTenCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+        var lblMoTa = Theme.Label("Mô tả", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblMoTa.Location = new Point(16, 118);
+        _txtMoTaCombo.Location = new Point(16, 136);
+        _txtMoTaCombo.Size = new Size(360, 28);
+        _txtMoTaCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+        var lblGia = Theme.Label("Giá combo (VNĐ)", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblGia.Location = new Point(16, 172);
+        _txtGiaCombo.Location = new Point(16, 190);
+        _txtGiaCombo.Size = new Size(170, 28);
+        _txtGiaCombo.TextAlign = HorizontalAlignment.Right;
+        _txtGiaCombo.TextChanged += (_, _) => CapNhatTomTatCombo();
+
+        var lblSoNguoi = Theme.Label("Số người tối thiểu", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblSoNguoi.Location = new Point(206, 172);
+        _numSoNguoiCombo.Location = new Point(206, 190);
+        _numSoNguoiCombo.Size = new Size(120, 28);
+        _numSoNguoiCombo.Minimum = 0;
+        _numSoNguoiCombo.Maximum = 99;
+        _numSoNguoiCombo.Font = Theme.F(9.5f);
+
+        var lblTu = Theme.Label("Từ ngày", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblTu.Location = new Point(16, 228);
+        _dtpComboTu.Location = new Point(16, 246);
+        _dtpComboTu.Size = new Size(170, 28);
+        _dtpComboTu.Format = DateTimePickerFormat.Custom;
+        _dtpComboTu.CustomFormat = "dd/MM/yyyy";
+
+        var lblDen = Theme.Label("Đến ngày", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblDen.Location = new Point(206, 228);
+        _dtpComboDen.Location = new Point(206, 246);
+        _dtpComboDen.Size = new Size(170, 28);
+        _dtpComboDen.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        _dtpComboDen.Format = DateTimePickerFormat.Custom;
+        _dtpComboDen.CustomFormat = "dd/MM/yyyy";
+
+        _chkComboHoatDong.Text = "Đang bán";
+        _chkComboHoatDong.Location = new Point(16, 286);
+        _chkComboHoatDong.AutoSize = true;
+        _chkComboHoatDong.Font = Theme.F(9.5f);
+
+        var lblThanhPhan = Theme.Label("Thành phần combo", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblThanhPhan.Location = new Point(16, 324);
+
+        _btnThanhPhanCombo.Location = new Point(16, 344);
+        _btnThanhPhanCombo.Size = new Size(360, 34);
+        _btnThanhPhanCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        _btnThanhPhanCombo.Click += BtnChonThanhPhanCombo_Click;
+
+        _lblThanhPhanCombo.Location = new Point(16, 386);
+        _lblThanhPhanCombo.MaximumSize = new Size(360, 90);
+
+        _lblComboTomTat.Location = new Point(16, 478);
+        _lblComboTomTat.MaximumSize = new Size(360, 44);
+
+        var btnLuu = Theme.Primary("Lưu combo", 42);
+        btnLuu.Location = new Point(16, 530);
+        btnLuu.Size = new Size(360, 42);
+        btnLuu.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        btnLuu.Click += BtnLuuCombo_Click;
+
+        var lblNote = Theme.Label(
+            "Combo đang bán sẽ hiện thành mục riêng ở màn hình gọi món. " +
+            "Khi khách gọi combo, các món thành phần được thêm vào order để bếp chế biến, " +
+            "giá combo được chia theo từng món. Combo đã dùng trong hóa đơn chỉ có thể tắt.",
+            8.5f, Theme.Muted);
+        lblNote.Location = new Point(16, 584);
+        lblNote.MaximumSize = new Size(360, 100);
+
+        pnlForm.Controls.AddRange(new Control[]
+        {
+            lblFormTitle, _lblDangChonCombo, lblTen, _txtTenCombo, lblMoTa, _txtMoTaCombo,
+            lblGia, _txtGiaCombo, lblSoNguoi, _numSoNguoiCombo, lblTu, _dtpComboTu,
+            lblDen, _dtpComboDen, _chkComboHoatDong, lblThanhPhan, _btnThanhPhanCombo,
+            _lblThanhPhanCombo, _lblComboTomTat, btnLuu, lblNote
+        });
+
+        split.Panel1.Controls.Add(pnlGrid);
+        split.Panel2.Controls.Add(pnlForm);
+
+        tab.Controls.Add(split);
+        tab.Controls.Add(toolbar);
+    }
+
+    private void DungLuoiCombo()
+    {
+        _dgvCombo.Dock = DockStyle.Fill;
+        _dgvCombo.AllowUserToAddRows = false;
+        _dgvCombo.AllowUserToDeleteRows = false;
+        _dgvCombo.AllowUserToResizeRows = false;
+        _dgvCombo.ReadOnly = true;
+        _dgvCombo.MultiSelect = false;
+        _dgvCombo.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        _dgvCombo.RowHeadersVisible = false;
+        _dgvCombo.BackgroundColor = Color.White;
+        _dgvCombo.BorderStyle = BorderStyle.None;
+        _dgvCombo.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        _dgvCombo.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+        _dgvCombo.EnableHeadersVisualStyles = false;
+        _dgvCombo.GridColor = Theme.Line;
+        _dgvCombo.ColumnHeadersHeight = 36;
+        _dgvCombo.RowTemplate.Height = 34;
+        _dgvCombo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        _dgvCombo.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+        {
+            BackColor = Color.FromArgb(248, 250, 252),
+            ForeColor = Theme.Muted,
+            Font = Theme.F(8.5f, FontStyle.Bold)
+        };
+        _dgvCombo.DefaultCellStyle = new DataGridViewCellStyle
+        {
+            Font = Theme.F(9f),
+            ForeColor = Theme.TextColor,
+            SelectionBackColor = Theme.OrangeSoft,
+            SelectionForeColor = Theme.TextColor,
+            Padding = new Padding(4, 0, 4, 0)
+        };
+
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboMa", HeaderText = "Mã", FillWeight = 6 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboTen", HeaderText = "Tên combo", FillWeight = 24 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboThanhPhan", HeaderText = "Thành phần", FillWeight = 30 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboGia", HeaderText = "Giá combo", FillWeight = 12 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboGiaGoc", HeaderText = "Giá gốc", FillWeight = 11 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboTietKiem", HeaderText = "Tiết kiệm", FillWeight = 11 });
+        _dgvCombo.Columns.Add(new DataGridViewTextBoxColumn { Name = "colComboTrangThai", HeaderText = "Trạng thái", FillWeight = 12 });
+
+        _dgvCombo.SelectionChanged += DgvCombo_SelectionChanged;
+    }
+
+    private void NapCombo()
+    {
+        if (!DataService.CoKetNoi())
+        {
+            _dgvCombo.Rows.Clear();
+            return;
+        }
+
+        try
+        {
+            var ds = _data.LayKhuyenMai()
+                .Where(k => k.LoaiApDung == "Combo")
+                .ToList();
+
+            _dgvCombo.Rows.Clear();
+
+            foreach (var combo in ds)
+            {
+                var thanhPhan = _data.LayMonAnCuaKhuyenMai(combo.Id);
+                var tongGoc = thanhPhan.Sum(c => (c.MonAn?.DonGia ?? 0) * c.SoLuong);
+                var tenTp = string.Join(", ",
+                    thanhPhan.Select(c => $"{c.MonAn?.Ten ?? "?"} x{c.SoLuong}"));
+
+                var trangThai = !combo.DangHoatDong
+                    ? "Tạm tắt"
+                    : DateTime.Now < combo.NgayBatDau
+                        ? "Chưa bắt đầu"
+                        : DateTime.Now > combo.NgayKetThuc
+                            ? "Hết hạn"
+                            : "Đang bán";
+
+                var chiSo = _dgvCombo.Rows.Add(
+                    combo.Id,
+                    combo.Ten,
+                    tenTp,
+                    combo.GiaTri.ToString("N0") + "đ",
+                    tongGoc.ToString("N0") + "đ",
+                    Math.Max(0, tongGoc - combo.GiaTri).ToString("N0") + "đ",
+                    trangThai);
+
+                _dgvCombo.Rows[chiSo].Tag = combo;
+            }
+
+            LamMoiFormCombo();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Không tải được danh sách combo.\n" + ex.Message,
+                "Lỗi dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void LamMoiFormCombo()
+    {
+        _dangChonComboId = 0;
+        _lblDangChonCombo.Text = "Combo mới";
+        _txtTenCombo.Clear();
+        _txtMoTaCombo.Clear();
+        _txtGiaCombo.Clear();
+        _numSoNguoiCombo.Value = 0;
+        _dtpComboTu.Value = DateTime.Today;
+        _dtpComboDen.Value = DateTime.Today.AddDays(30);
+        _chkComboHoatDong.Checked = true;
+        _dsThanhPhanCombo = new List<(int MonAnId, int SoLuong)>();
+        CapNhatTomTatCombo();
+        _dgvCombo.ClearSelection();
+        _txtTenCombo.Focus();
+    }
+
+    private void DgvCombo_SelectionChanged(object? sender, EventArgs e)
+    {
+        if (_dgvCombo.CurrentRow == null || _dgvCombo.CurrentRow.IsNewRow) return;
+
+        var row = _dgvCombo.CurrentRow;
+        var combo = row.Tag as KhuyenMai;
+
+        _dangChonComboId = Convert.ToInt32(row.Cells["colComboMa"].Value ?? 0);
+        _lblDangChonCombo.Text = "Đang chọn #" + _dangChonComboId;
+
+        _txtTenCombo.Text = row.Cells["colComboTen"].Value?.ToString();
+        _txtMoTaCombo.Text = combo?.MoTa ?? "";
+        _txtGiaCombo.Text = (combo?.GiaTri ?? 0).ToString("0.##", CultureInfo.CurrentCulture);
+        _numSoNguoiCombo.Value = Math.Clamp(combo?.SoNguoiToiThieu ?? 0, 0, 99);
+        _dtpComboTu.Value = combo?.NgayBatDau ?? DateTime.Today;
+        _dtpComboDen.Value = combo?.NgayKetThuc ?? DateTime.Today;
+        _chkComboHoatDong.Checked = combo?.DangHoatDong ?? true;
+
+        _dsThanhPhanCombo = _dangChonComboId > 0
+            ? _data.LayMonAnCuaKhuyenMai(_dangChonComboId)
+                .Select(c => (c.MonAnId, c.SoLuong))
+                .ToList()
+            : new List<(int MonAnId, int SoLuong)>();
+
+        CapNhatTomTatCombo();
+    }
+
+    private void CapNhatTomTatCombo()
+    {
+        if (_dsThanhPhanCombo.Count == 0)
+        {
+            _lblThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
+            _lblComboTomTat.Text = "";
+            return;
+        }
+
+        var gia = _dsMonAn.ToDictionary(m => m.Id, m => m.DonGia);
+        var tongGoc = _dsThanhPhanCombo.Sum(m =>
+            gia.TryGetValue(m.MonAnId, out var g) ? g * m.SoLuong : 0m);
+
+        var ten = string.Join(", ", _dsThanhPhanCombo.Select(m =>
+        {
+            var mon = _dsMonAn.FirstOrDefault(x => x.Id == m.MonAnId);
+            return $"{mon?.Ten ?? "?"} x{m.SoLuong}";
+        }));
+
+        _lblThanhPhanCombo.Text = $"{_dsThanhPhanCombo.Count} món: {ten}";
+
+        var giaCombo = decimal.TryParse(_txtGiaCombo.Text.Replace(",", ".").Trim(),
+            NumberStyles.Number, CultureInfo.InvariantCulture, out var g2) ? g2 : 0m;
+
+        _lblComboTomTat.Text = tongGoc > 0 && giaCombo > 0
+            ? $"Giá gốc {tongGoc:N0}đ · Combo {giaCombo:N0}đ · Tiết kiệm {Math.Max(0, tongGoc - giaCombo):N0}đ"
+            : $"Giá gốc các món: {tongGoc:N0}đ";
+    }
+
+    private void BtnChonThanhPhanCombo_Click(object? sender, EventArgs e)
+    {
+        if (!KiemTraKetNoi()) return;
+
+        using var form = new Forms.FormChonMonKhuyenMai(
+            "Chọn thành phần combo", true, _dsMonAn, _dsThanhPhanCombo);
+
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+
+        _dsThanhPhanCombo = form.MonDaChon;
+        CapNhatTomTatCombo();
+    }
+
+    private void BtnLuuCombo_Click(object? sender, EventArgs e)
+    {
+        if (!KiemTraKetNoi()) return;
+
+        var gia = decimal.TryParse(
+            _txtGiaCombo.Text.Replace(".", "").Replace(",", ".").Trim(),
+            NumberStyles.Number, CultureInfo.InvariantCulture, out var g) ? g : 0m;
+
+        var combo = new KhuyenMai
+        {
+            Id = _dangChonComboId,
+            Ten = _txtTenCombo.Text.Trim(),
+            MoTa = _txtMoTaCombo.Text.Trim(),
+            LoaiGiam = "SoTien",
+            LoaiApDung = "Combo",
+            GiaTri = gia,
+            NgayBatDau = _dtpComboTu.Value.Date,
+            NgayKetThuc = _dtpComboDen.Value.Date,
+            DangHoatDong = _chkComboHoatDong.Checked,
+            SoNguoiToiThieu = (int)_numSoNguoiCombo.Value
+        };
+
+        var thanhPhan = _dsThanhPhanCombo
+            .Select(m => new KhuyenMaiMonAn { MonAnId = m.MonAnId, SoLuong = m.SoLuong })
+            .ToList();
+
+        var kq = _data.LuuKhuyenMai(combo, thanhPhan);
+
+        MessageBox.Show(kq.Loi, kq.Ok ? "Thành công" : "Không lưu được",
+            MessageBoxButtons.OK, kq.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+        if (kq.Ok) NapCombo();
+    }
+
+    private void BtnXoaCombo_Click(object? sender, EventArgs e)
+    {
+        if (!KiemTraKetNoi()) return;
+
+        if (_dangChonComboId <= 0)
+        {
+            MessageBox.Show("Vui lòng chọn combo cần xóa.", "Chưa chọn",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        if (MessageBox.Show($"Xóa combo \"{_txtTenCombo.Text}\"?", "Xác nhận xóa",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+
+        var kq = _data.XoaKhuyenMai(_dangChonComboId);
+        MessageBox.Show(kq.Loi, kq.Ok ? "Thành công" : "Không xóa được",
+            MessageBoxButtons.OK, kq.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+
+        if (kq.Ok) NapCombo();
+    }
+
+    private void BtnBatTatCombo_Click(object? sender, EventArgs e)
+    {
+        if (!KiemTraKetNoi()) return;
+
+        if (_dangChonComboId <= 0)
+        {
+            MessageBox.Show("Vui lòng chọn combo cần bật/tắt.", "Chưa chọn",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        var kq = _data.DoiTrangThaiKhuyenMai(_dangChonComboId, !_chkComboHoatDong.Checked);
+        if (!kq.Ok)
+        {
+            MessageBox.Show(kq.Loi, "Không đổi được trạng thái",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        NapCombo();
+    }
+
+    // ------------------------------------------------------------------
     // TAB TÀI KHOẢN NHẬN CHUYỂN KHOẢN
     // ------------------------------------------------------------------
 
@@ -987,6 +1422,7 @@ public class UCQuanTri : UserControl
 
             CapNhatQrXemTruoc();
             NapTuyChon();
+            NapCombo();
         }
         catch (Exception ex)
         {

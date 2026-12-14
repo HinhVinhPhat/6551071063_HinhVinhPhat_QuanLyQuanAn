@@ -211,6 +211,7 @@ public partial class QuanLyQuanAnContext : DbContext
 
             entity.HasOne(d => d.MonAn).WithMany()
                 .HasForeignKey(d => d.MonAnId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_KhuyenMaiMonAn_MonAn");
         });
 
