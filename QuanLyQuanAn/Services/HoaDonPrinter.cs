@@ -6,7 +6,7 @@ namespace QuanLyQuanAn.Services;
 /// <summary>In / xem trước phiếu tạm tính và hóa đơn trên máy in mặc định.</summary>
 public static class HoaDonPrinter
 {
-    public sealed record DongIn(string TenMon, int SoLuong, decimal DonGia)
+    public sealed record DongIn(string TenMon, int SoLuong, decimal DonGia, string ComboChiTiet = "")
     {
         public decimal ThanhTien => SoLuong * DonGia;
     }
@@ -128,6 +128,13 @@ public static class HoaDonPrinter
                         StringAlignment.Far);
 
                     y += 22;
+
+                    if (!string.IsNullOrWhiteSpace(dong.ComboChiTiet))
+                    {
+                        VeChu("   " + dong.ComboChiTiet, fontNho, trai, y);
+                        y += 18;
+                    }
+
                     dongHienTai++;
                 }
 
@@ -213,6 +220,9 @@ public static class HoaDonPrinter
         {
             sb.AppendLine($"{dong.TenMon} x{dong.SoLuong}  " +
                           $"{dong.DonGia:N0}  = {dong.ThanhTien:N0}đ");
+
+            if (!string.IsNullOrWhiteSpace(dong.ComboChiTiet))
+                sb.AppendLine("   " + dong.ComboChiTiet);
         }
 
         sb.AppendLine(new string('-', 46));

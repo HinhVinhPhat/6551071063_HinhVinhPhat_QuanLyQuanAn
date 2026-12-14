@@ -197,8 +197,14 @@ public class UCBep : UserControl
 
             foreach (var mon in ds)
             {
+                var ghiChu = mon.ComboChiTiet.Length > 0
+                    ? mon.GhiChu.Length > 0
+                        ? $"{mon.ComboChiTiet} · {mon.GhiChu}"
+                        : mon.ComboChiTiet
+                    : mon.GhiChu;
+
                 var chiSo = _dgv.Rows.Add(mon.TenBan, mon.TenMon, mon.SoLuong,
-                    mon.GhiChu, mon.ThoiGianMo.ToString("HH:mm"),
+                    ghiChu, mon.ThoiGianMo.ToString("HH:mm"),
                     TrangThaiText(mon.TrangThai));
 
                 _dgv.Rows[chiSo].Tag = mon;

@@ -105,20 +105,20 @@ partial class UCGoiMon
         flpMon.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         flpMon.AutoScroll = true;
         flpMon.BackColor = Color.White;
-        flpMon.Location = new Point(16, 126);
+        flpMon.Location = new Point(16, 146);
         flpMon.Name = "flpMon";
-        flpMon.Size = new Size(396, 562);
+        flpMon.Size = new Size(396, 542);
         flpMon.TabIndex = 4;
         // 
         // flpLoai
         // 
         flpLoai.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         flpLoai.BackColor = Color.White;
-        flpLoai.Location = new Point(16, 86);
+        flpLoai.Location = new Point(16, 82);
         flpLoai.Name = "flpLoai";
-        flpLoai.Size = new Size(396, 30);
+        flpLoai.Size = new Size(396, 62);
         flpLoai.TabIndex = 3;
-        flpLoai.WrapContents = false;
+        flpLoai.WrapContents = true;
         // 
         // txtTimMon
         // 
@@ -291,14 +291,14 @@ partial class UCGoiMon
         // 
         // colTen
         // 
-        colTen.FillWeight = 42F;
+        colTen.FillWeight = 33F;
         colTen.HeaderText = "Món";
         colTen.Name = "colTen";
         colTen.ReadOnly = true;
         // 
         // colSL
         // 
-        colSL.FillWeight = 13F;
+        colSL.FillWeight = 8F;
         colSL.HeaderText = "SL";
         colSL.Name = "colSL";
         colSL.ReadOnly = true;
@@ -306,8 +306,8 @@ partial class UCGoiMon
         // 
         // colDonGia
         // 
-        colDonGia.FillWeight = 22F;
-        colDonGia.HeaderText = "Đơn giá";
+        colDonGia.FillWeight = 16F;
+        colDonGia.HeaderText = "Giá";
         colDonGia.Name = "colDonGia";
         colDonGia.ReadOnly = true;
         colDonGia.DefaultCellStyle = new DataGridViewCellStyle
@@ -318,7 +318,7 @@ partial class UCGoiMon
         // 
         // colThanhTien
         // 
-        colThanhTien.FillWeight = 23F;
+        colThanhTien.FillWeight = 16F;
         colThanhTien.HeaderText = "T.Tiền";
         colThanhTien.Name = "colThanhTien";
         colThanhTien.ReadOnly = true;
@@ -330,7 +330,7 @@ partial class UCGoiMon
         // 
         // colTrangThai
         // 
-        colTrangThai.FillWeight = 16F;
+        colTrangThai.FillWeight = 27F;
         colTrangThai.HeaderText = "Trạng thái";
         colTrangThai.Name = "colTrangThai";
         colTrangThai.ReadOnly = true;
@@ -632,7 +632,7 @@ partial class UCGoiMon
         // 
         // UCGoiMon
         // 
-        AutoScaleDimensions = new SizeF(8F, 20F);
+        AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Theme.Background;
         Controls.Add(tlpMain);

@@ -27,5 +27,15 @@ public partial class KhuyenMai
     /// <summary>Số người tối thiểu để áp dụng (0 = không giới hạn).</summary>
     public int SoNguoiToiThieu { get; set; }
 
+    /// <summary>
+    /// HoaDon (toàn hóa đơn), MonAn (khuyến mãi món) hoặc Combo.
+    /// Với Combo, GiaTrị là giá bán cố định của combo (LoaiGiam luôn là SoTien).
+    /// </summary>
+    public string LoaiApDung { get; set; } = "HoaDon";
+
     public virtual ICollection<HoaDon> HoaDons { get; set; } = new List<HoaDon>();
+
+    public virtual ICollection<KhuyenMaiMonAn> KhuyenMaiMonAns { get; set; } = new List<KhuyenMaiMonAn>();
+
+    public virtual ICollection<ChiTietHoaDon> ChiTietHoaDons { get; set; } = new List<ChiTietHoaDon>();
 }

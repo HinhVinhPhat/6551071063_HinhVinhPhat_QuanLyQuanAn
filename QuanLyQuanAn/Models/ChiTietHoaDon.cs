@@ -24,5 +24,13 @@ public partial class ChiTietHoaDon
     /// <summary>ChoCheBien / SanSang / DaPhucVu.</summary>
     public string TrangThaiMon { get; set; }
 
+    /// <summary>Khuyến mãi đã áp cho dòng này (khuyến mãi món hoặc combo).</summary>
+    public int? KhuyenMaiId { get; set; }
+
+    /// <summary>Danh sách món thành phần của combo, ví dụ "Cơm tấm sườn bì x1, Trà đá x1".</summary>
+    public string ComboChiTiet { get; set; }
+
     public virtual HoaDon HoaDon { get; set; }
+
+    public virtual KhuyenMai KhuyenMai { get; set; }
 }

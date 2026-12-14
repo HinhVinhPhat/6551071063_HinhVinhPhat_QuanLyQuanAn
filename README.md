@@ -37,13 +37,14 @@
 
 - Đăng nhập theo tài khoản, phân quyền **Quản lý** / **Nhân viên**.
 - Theo dõi tình trạng bàn ăn theo khu vực.
-- Mở bàn, gọi món, điều chỉnh số lượng và ghi chú món.
+- Mở bàn, gọi món (kể cả **combo**), điều chỉnh số lượng và ghi chú món.
 - Chuyển order sang bàn khác hoặc gộp nhiều bàn.
 - Áp dụng giảm giá và VAT, thanh toán và in phiếu tạm tính / hóa đơn.
 - Quản lý thực đơn (thêm, sửa, xóa, ngừng bán) – chỉ Quản lý.
+- Quản lý khuyến mãi theo **toàn hóa đơn**, **theo món** hoặc **theo combo** – chỉ Quản lý.
 - Xem doanh thu, số hóa đơn, số món bán ra và top món bán chạy – chỉ Quản lý.
 
-Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`.
+Dữ liệu được lưu trong **SQL Server** với 9 bảng: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`, `KhuyenMai`, `KhuyenMaiMonAn`, `CauHinhThanhToan`, `TuyChonGhiChu`.
 
 ---
 
@@ -82,13 +83,13 @@ Dữ liệu được lưu trong **SQL Server** với 5 bảng: `BanAn`, `MonAn`,
 |---|---|---|
 | 1 | **Đăng nhập / Đăng ký** | Màn hình chia đôi, đăng nhập theo tài khoản trong bảng `TaiKhoan`; đăng ký mở modal riêng, vai trò cố định Nhân viên. |
 | 2 | **Sơ đồ bàn** | Hiển thị bàn theo khu vực, thẻ bàn đổi màu theo trạng thái Trống / Có khách; thống kê nhanh; lọc khu vực, tìm theo tên bàn. |
-| 3 | **Gọi món** | Chọn món theo loại/tìm kiếm, thêm vào order; nhập **số người** của bàn; tăng/giảm số lượng, **ghi chú nhanh nhiều lựa chọn** hoặc ghi chú tay, xóa món; tổng tiền, giảm giá, VAT cập nhật tức thời; có nút **quay về sơ đồ bàn**. |
+| 3 | **Gọi món** | Chọn món theo loại/tìm kiếm, thêm vào order; nhập **số người** của bàn; tăng/giảm số lượng, **ghi chú nhanh nhiều lựa chọn** hoặc ghi chú tay, xóa món; món đang có khuyến mãi hiện **badge giảm giá** + giá sau giảm (giá gốc gạch ngang); chọn **combo** (giá cố định, hiện thành phần và số tiền tiết kiệm); tổng tiền, giảm giá, VAT cập nhật tức thời; có nút **quay về sơ đồ bàn**. |
 | 4 | **Chuyển / Gộp bàn** | Chuyển order sang bàn trống; gộp order vào bàn có khách; cập nhật trạng thái bàn nguồn/đích. |
 | 5 | **Thanh toán & in hóa đơn** | Hộp thoại thanh toán: giảm giá % và VAT hiển thị **chỉ đọc** đúng giá trị đã đặt khi gọi món, chọn khuyến mãi, chọn **thu tiền mặt** hoặc **chuyển khoản QR**; in phiếu tạm tính / hóa đơn; bàn về trống sau khi thanh toán. |
 | 6 | **Quản lý thực đơn** | Thêm, sửa, xóa món; quản lý loại, đơn giá, đơn vị tính, trạng thái đang bán / ngừng bán. Mặc định sắp theo mã tăng dần, có thể sắp theo doanh thu và xem cột doanh thu từng món. |
 | 7 | **Thống kê** | Lọc theo khoảng ngày; tổng doanh thu, số hóa đơn, số món, trung bình mỗi hóa đơn; top món bán chạy kèm **best seller**; biểu đồ doanh thu theo ngày. |
 | 8 | **Bếp** | Danh sách món của các bàn đang mở, lọc món **chờ chế biến** hoặc xem tất cả; đổi sang **sẵn sàng** / **đã phục vụ** bằng nút hoặc nhấp đúp; tự tải lại để nhân viên biết món nào đã xong. |
-| 9 | **Quản trị** | Quản lý **khuyến mãi** (theo % hoặc số tiền, khoảng ngày, bật/tắt, **số người tối thiểu**), **tài khoản ngân hàng nhận chuyển khoản** để tạo QR VietQR, và **tùy chọn ghi chú nhanh** cho màn hình gọi món. Chỉ Quản lý. |
+| 9 | **Quản trị** | Quản lý **khuyến mãi** theo 3 loại áp dụng: **toàn hóa đơn**, **theo món** (chọn các món được giảm), **theo combo** (chọn thành phần + giá bán cố định); giảm % hoặc số tiền, khoảng ngày, bật/tắt, **số người tối thiểu**; quản lý **tài khoản ngân hàng nhận chuyển khoản** để tạo QR VietQR, và **tùy chọn ghi chú nhanh** cho màn hình gọi món. Chỉ Quản lý. |
 
 ---
 
@@ -129,6 +130,8 @@ QuanLyQuanAn/
 │   ├── QuanLyQuanAn.sql        # tạo mới đầy đủ 8 bảng + dữ liệu mẫu
 │   ├── NangCap.sql             # nâng cấp DB cũ: KhuyenMai, CauHinhThanhToan, cột HoaDon
 │   ├── NangCap2.sql            # nâng cấp: SoNguoi, SoNguoiToiThieu, TrangThaiMon, TuyChonGhiChu
+│   ├── NangCap3.sql            # nâng cấp: KhuyenMai.LoaiApDung + bảng KhuyenMaiMonAn
+│   ├── NangCap4.sql            # nâng cấp: ChiTietHoaDon.KhuyenMaiId / ComboChiTiet
 │   └── TaiKhoan.sql            # bảng TaiKhoan + 2 tài khoản mẫu
 ├── docs/
 │   ├── mockups/                # wireframe HTML/JPEG
@@ -142,6 +145,7 @@ QuanLyQuanAn/
     ├── Forms/
     │   ├── FormBan.cs          # thêm / sửa bàn
     │   ├── FormChonBan.cs      # chọn bàn để chuyển / gộp
+    │   ├── FormChonMonKhuyenMai.cs # chọn món cho khuyến mãi / thành phần combo
     │   └── FormThanhToan.cs    # thanh toán: khuyến mãi, VAT, tiền mặt / QR
     ├── UI/
     │   └── Theme.cs            # màu sắc, font, control dùng chung
@@ -153,6 +157,7 @@ QuanLyQuanAn/
     │   ├── HoaDon.cs
     │   ├── ChiTietHoaDon.cs
     │   ├── KhuyenMai.cs
+    │   ├── KhuyenMaiMonAn.cs
     │   ├── CauHinhThanhToan.cs
     │   ├── TuyChonGhiChu.cs
     │   └── TaiKhoan.cs
@@ -182,9 +187,12 @@ QuanLyQuanAn/
 BanAn 1 ─── n HoaDon 1 ─── n ChiTietHoaDon
 MonAn 1 ─── n ChiTietHoaDon   (không đặt FK – tên món/đơn giá là dữ liệu snapshot)
 KhuyenMai 1 ─── n HoaDon      (khuyến mãi áp dụng cho hóa đơn)
+KhuyenMai 1 ─── n KhuyenMaiMonAn n ─── 1 MonAn   (món được giảm / thành phần combo)
+KhuyenMai 1 ─── n ChiTietHoaDon                    (khuyến mãi áp dụng cho dòng món)
 
 TaiKhoan          (độc lập – xác thực và phân quyền đăng nhập)
 CauHinhThanhToan  (độc lập – tài khoản ngân hàng nhận chuyển khoản)
+TuyChonGhiChu     (độc lập – gợi ý ghi chú nhanh khi gọi món)
 ```
 
 | Bảng | Vai trò |
@@ -192,10 +200,12 @@ CauHinhThanhToan  (độc lập – tài khoản ngân hàng nhận chuyển kho
 | `BanAn` | Danh sách bàn, khu vực, số chỗ, trạng thái |
 | `MonAn` | Thực đơn: tên, loại, đơn giá, đơn vị, đang bán |
 | `HoaDon` | Hóa đơn theo bàn, thời gian mở/thanh toán, giảm giá, khuyến mãi, VAT, hình thức thanh toán, trạng thái |
-| `ChiTietHoaDon` | Dòng món trong hóa đơn (snapshot tên + giá) |
+| `ChiTietHoaDon` | Dòng món trong hóa đơn (snapshot tên + giá đã giảm), `KhuyenMaiId` và `ComboChiTiet` cho món/combo có khuyến mãi |
 | `TaiKhoan` | Tài khoản đăng nhập (mật khẩu SHA-256), vai trò |
-| `KhuyenMai` | Khuyến mãi theo % hoặc số tiền, khoảng ngày, bật/tắt |
+| `KhuyenMai` | Khuyến mãi theo % hoặc số tiền, `LoaiApDung` = `HoaDon` / `MonAn` / `Combo`, khoảng ngày, bật/tắt, số người tối thiểu; với combo `GiaTri` là giá bán cố định |
+| `KhuyenMaiMonAn` | Món được áp dụng khuyến mãi hoặc thành phần combo (kèm số lượng) |
 | `CauHinhThanhToan` | Ngân hàng, mã BIN, số tài khoản, chủ tài khoản để tạo QR |
+| `TuyChonGhiChu` | Tùy chọn ghi chú nhanh dùng ở màn hình gọi món |
 
 Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](database/README.md).
 
@@ -214,9 +224,11 @@ Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](da
 Làm theo hướng dẫn trong [`database/README.md`](database/README.md):
 
 ```text
-database\QuanLyQuanAn.sql   → tạo database + 4 bảng + dữ liệu mẫu
+database\QuanLyQuanAn.sql   → tạo database + 8 bảng + dữ liệu mẫu
 database\TaiKhoan.sql       → tạo bảng TaiKhoan + 2 tài khoản mẫu
 ```
+
+> Nếu đang có database cũ và muốn giữ dữ liệu, chạy `NangCap.sql` → `NangCap2.sql` → `NangCap3.sql` → `NangCap4.sql` (mỗi script an toàn khi chạy lại). `NangCap3.sql` thêm cột `KhuyenMai.LoaiApDung` và bảng `KhuyenMaiMonAn`; `NangCap4.sql` thêm `ChiTietHoaDon.KhuyenMaiId` và `ChiTietHoaDon.ComboChiTiet`.
 
 ### 2. Kiểm tra chuỗi kết nối
 
@@ -272,6 +284,9 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 - [x] Best seller: làm nổi bật món bán chạy nhất trong màn hình thống kê.
 - [x] Thực đơn mặc định sắp theo mã tăng dần; sắp xếp theo doanh thu và hiển thị doanh thu từng món.
 - [x] Quản lý khuyến mãi: giảm %, giảm số tiền, khoảng ngày, bật/tắt; áp dụng khi thanh toán.
+- [x] Khuyến mãi theo **toàn hóa đơn / theo món / theo combo**; chọn món cho khuyến mãi và thành phần combo (kèm số lượng).
+- [x] Màn hình gọi món hiển thị **badge khuyến mãi** trên món, giá sau giảm (giá gốc gạch ngang) và **combo** (giá cố định + thành phần + số tiền tiết kiệm); khuyến mãi theo món tự động áp dụng khi gọi.
+- [x] Combo được lưu thành một dòng order riêng (kèm thành phần), hiển thị ở bếp và trên phiếu in.
 - [x] Thanh toán chọn thu tiền mặt hoặc chuyển khoản QR VietQR.
 - [x] Quản lý cấu hình tài khoản ngân hàng nhận chuyển khoản (chỉ Quản lý).
 

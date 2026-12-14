@@ -29,6 +29,8 @@ public partial class QuanLyQuanAnContext : DbContext
 
     public virtual DbSet<TuyChonGhiChu> TuyChonGhiChus { get; set; }
 
+    public virtual DbSet<KhuyenMaiMonAn> KhuyenMaiMonAns { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.UseCollation("Vietnamese_CI_AS");
@@ -70,10 +72,17 @@ public partial class QuanLyQuanAnContext : DbContext
                 .IsRequired()
                 .HasMaxLength(20)
                 .HasDefaultValue("ChoCheBien");
+            entity.Property(e => e.ComboChiTiet)
+                .HasMaxLength(500);
 
             entity.HasOne(d => d.HoaDon).WithMany(p => p.ChiTietHoaDons)
                 .HasForeignKey(d => d.HoaDonId)
                 .HasConstraintName("FK_ChiTietHoaDon_HoaDon");
+
+            entity.HasOne(d => d.KhuyenMai).WithMany(p => p.ChiTietHoaDons)
+                .HasForeignKey(d => d.KhuyenMaiId)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("FK_ChiTietHoaDon_KhuyenMai");
         });
 
         modelBuilder.Entity<HoaDon>(entity =>
@@ -179,6 +188,30 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.NgayKetThuc).HasPrecision(0);
             entity.Property(e => e.DangHoatDong).HasDefaultValue(true);
             entity.Property(e => e.SoNguoiToiThieu).HasDefaultValue(0);
+            entity.Property(e => e.LoaiApDung)
+                .IsRequired()
+                .HasMaxLength(20)
+                .HasDefaultValue("HoaDon");
+        });
+
+        modelBuilder.Entity<KhuyenMaiMonAn>(entity =>
+        {
+            entity.ToTable("KhuyenMaiMonAn");
+
+            entity.HasIndex(e => e.MonAnId, "IX_KhuyenMaiMonAn_MonAnId");
+
+            entity.HasIndex(e => new { e.KhuyenMaiId, e.MonAnId }, "UQ_KhuyenMaiMonAn").IsUnique();
+
+            entity.Property(e => e.SoLuong).HasDefaultValue(1);
+
+            entity.HasOne(d => d.KhuyenMai).WithMany(p => p.KhuyenMaiMonAns)
+                .HasForeignKey(d => d.KhuyenMaiId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_KhuyenMaiMonAn_KhuyenMai");
+
+            entity.HasOne(d => d.MonAn).WithMany()
+                .HasForeignKey(d => d.MonAnId)
+                .HasConstraintName("FK_KhuyenMaiMonAn_MonAn");
         });
 
         modelBuilder.Entity<TuyChonGhiChu>(entity =>

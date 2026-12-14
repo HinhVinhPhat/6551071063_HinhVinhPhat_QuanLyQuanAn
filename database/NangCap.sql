@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    NangCap.sql
    Nâng cấp database QuanLyQuanAn đang có lên phiên bản mới:
    - Bảng KhuyenMai (khuyến mãi)

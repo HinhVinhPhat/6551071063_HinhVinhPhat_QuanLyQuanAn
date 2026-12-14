@@ -1,4 +1,5 @@
 using System.Globalization;
+using QuanLyQuanAn.Forms;
 using QuanLyQuanAn.Models;
 using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
@@ -15,6 +16,7 @@ public class UCQuanTri : UserControl
     private readonly DataGridView _dgvKhuyenMai = new();
     private readonly TextBox _txtTenKm = Theme.Input();
     private readonly TextBox _txtMoTaKm = Theme.Input();
+    private readonly ComboBox _cboLoaiApDung = new();
     private readonly ComboBox _cboLoaiGiam = new();
     private readonly TextBox _txtGiaTriKm = Theme.Input();
     private readonly DateTimePicker _dtpBatDau = new();
@@ -22,6 +24,15 @@ public class UCQuanTri : UserControl
     private readonly NumericUpDown _numSoNguoiToiThieu = new();
     private readonly CheckBox _chkHoatDong = new();
     private readonly Label _lblDangChonKm = Theme.Label("Khuyến mãi mới", 8.5f, Theme.Muted);
+    private readonly Label _lblGiaTri = Theme.Label("Giá trị giảm", 8.5f, Theme.Navy3, FontStyle.Bold);
+    private readonly Label _lblTietKiem = Theme.Label("", 8.5f, Theme.Muted);
+    private readonly Label _lblMonApDung = Theme.Label("Món áp dụng / thành phần combo",
+        8.5f, Theme.Navy3, FontStyle.Bold);
+    private readonly Button _btnChonMon = Theme.Secondary("Chọn món áp dụng", 36);
+    private readonly Label _lblMonDaChon = Theme.Label("", 8.5f, Theme.Muted);
+
+    private List<MonAn> _dsMonAn = new();
+    private List<(int MonAnId, int SoLuong)> _dsMonChon = new();
 
     private readonly DataGridView _dgvTuyChon = new();
     private readonly TextBox _txtTuyChon = Theme.Input();
@@ -108,8 +119,9 @@ public class UCQuanTri : UserControl
             SplitterDistance = 700,
             SplitterWidth = 10,
             BackColor = Theme.Background,
-            Panel1MinSize = 400,
-            Panel2MinSize = 300
+            Panel1MinSize = 500,
+            Panel2MinSize = 390,
+            FixedPanel = FixedPanel.Panel2
         };
 
         var pnlGrid = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
@@ -150,22 +162,34 @@ public class UCQuanTri : UserControl
             Padding = new Padding(4, 0, 4, 0)
         };
 
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmMa", HeaderText = "Mã", FillWeight = 7 });
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmTen", HeaderText = "Tên khuyến mãi", FillWeight = 30 });
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmLoai", HeaderText = "Loại", FillWeight = 12 });
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmGiaTri", HeaderText = "Giảm", FillWeight = 13 });
+        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmTen", HeaderText = "Tên khuyến mãi", FillWeight = 23 });
+        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmApDung", HeaderText = "Áp dụng", FillWeight = 13 });
+        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmGiaTri", HeaderText = "Giá trị", FillWeight = 12 });
         _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmSoNguoi", HeaderText = "Số người", FillWeight = 12 });
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmTu", HeaderText = "Từ ngày", FillWeight = 12 });
-        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmDen", HeaderText = "Đến ngày", FillWeight = 12 });
+        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmTu", HeaderText = "Từ ngày", FillWeight = 13 });
+        _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmDen", HeaderText = "Đến ngày", FillWeight = 13 });
         _dgvKhuyenMai.Columns.Add(new DataGridViewTextBoxColumn { Name = "colKmTrangThai", HeaderText = "Trạng thái", FillWeight = 14 });
 
         _dgvKhuyenMai.Padding = new Padding(0);
         _dgvKhuyenMai.SelectionChanged += DgvKhuyenMai_SelectionChanged;
+        _dgvKhuyenMai.CellFormatting += (_, e) =>
+        {
+            if (e.RowIndex < 0) return;
+
+            var o = _dgvKhuyenMai.Rows[e.RowIndex].Cells[e.ColumnIndex];
+            o.ToolTipText = o.Value?.ToString() ?? "";
+        };
 
         pnlGrid.Controls.Add(_dgvKhuyenMai);
         pnlGrid.Controls.Add(pnlGridTitle);
 
-        var pnlForm = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16) };
+        var pnlForm = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            Padding = new Padding(16),
+            AutoScroll = true
+        };
 
         var lblFormTitle = Theme.Label("Thông tin khuyến mãi", 11f, Theme.TextColor, FontStyle.Bold);
         lblFormTitle.Location = new Point(16, 12);
@@ -173,82 +197,106 @@ public class UCQuanTri : UserControl
         _lblDangChonKm.Location = new Point(16, 38);
 
         var lblTen = Theme.Label("Tên khuyến mãi", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblTen.Location = new Point(16, 68);
-        _txtTenKm.Location = new Point(16, 88);
+        lblTen.Location = new Point(16, 64);
+        _txtTenKm.Location = new Point(16, 82);
         _txtTenKm.Size = new Size(360, 28);
-        _txtTenKm.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _txtTenKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
 
         var lblMoTa = Theme.Label("Mô tả", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblMoTa.Location = new Point(16, 126);
-        _txtMoTaKm.Location = new Point(16, 146);
+        lblMoTa.Location = new Point(16, 118);
+        _txtMoTaKm.Location = new Point(16, 136);
         _txtMoTaKm.Size = new Size(360, 28);
-        _txtMoTaKm.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _txtMoTaKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+        var lblLoaiApDung = Theme.Label("Loại áp dụng", 8.5f, Theme.Navy3, FontStyle.Bold);
+        lblLoaiApDung.Location = new Point(16, 172);
+        _cboLoaiApDung.Location = new Point(16, 190);
+        _cboLoaiApDung.Size = new Size(170, 30);
+        _cboLoaiApDung.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboLoaiApDung.Font = Theme.F(9.5f);
+        _cboLoaiApDung.Items.AddRange(new object[] { "Toàn hóa đơn", "Theo món", "Theo combo" });
+        _cboLoaiApDung.SelectedIndexChanged += (_, _) => CapNhatTheoLoaiApDung();
 
         var lblLoai = Theme.Label("Loại giảm", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblLoai.Location = new Point(16, 184);
-        _cboLoaiGiam.Location = new Point(16, 204);
+        lblLoai.Location = new Point(206, 172);
+        _cboLoaiGiam.Location = new Point(206, 190);
         _cboLoaiGiam.Size = new Size(170, 30);
         _cboLoaiGiam.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboLoaiGiam.Font = Theme.F(10f);
+        _cboLoaiGiam.Font = Theme.F(9.5f);
         _cboLoaiGiam.Items.AddRange(new object[] { "Giảm theo %", "Giảm số tiền" });
 
-        var lblGiaTri = Theme.Label("Giá trị giảm", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblGiaTri.Location = new Point(206, 184);
-        _txtGiaTriKm.Location = new Point(206, 204);
+        _lblGiaTri.Location = new Point(16, 228);
+        _txtGiaTriKm.Location = new Point(16, 246);
         _txtGiaTriKm.Size = new Size(170, 28);
-        _txtGiaTriKm.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _txtGiaTriKm.TextAlign = HorizontalAlignment.Right;
+        _txtGiaTriKm.TextChanged += (_, _) => CapNhatTietKiemCombo();
+
+        _lblTietKiem.Location = new Point(196, 248);
+        _lblTietKiem.MaximumSize = new Size(180, 44);
 
         var lblTu = Theme.Label("Từ ngày", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblTu.Location = new Point(16, 242);
-        _dtpBatDau.Location = new Point(16, 262);
+        lblTu.Location = new Point(16, 284);
+        _dtpBatDau.Location = new Point(16, 302);
         _dtpBatDau.Size = new Size(170, 28);
         _dtpBatDau.Format = DateTimePickerFormat.Custom;
         _dtpBatDau.CustomFormat = "dd/MM/yyyy";
 
         var lblDen = Theme.Label("Đến ngày", 8.5f, Theme.Navy3, FontStyle.Bold);
-        lblDen.Location = new Point(206, 242);
-        _dtpKetThuc.Location = new Point(206, 262);
+        lblDen.Location = new Point(206, 284);
+        _dtpKetThuc.Location = new Point(206, 302);
         _dtpKetThuc.Size = new Size(170, 28);
-        _dtpKetThuc.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _dtpKetThuc.Anchor = AnchorStyles.Top | AnchorStyles.Left;
         _dtpKetThuc.Format = DateTimePickerFormat.Custom;
         _dtpKetThuc.CustomFormat = "dd/MM/yyyy";
-
-        _chkHoatDong.Text = "Đang hoạt động";
-        _chkHoatDong.Location = new Point(16, 302);
-        _chkHoatDong.AutoSize = true;
-        _chkHoatDong.Font = Theme.F(9.5f);
 
         var lblSoNguoi = Theme.Label("Số người tối thiểu (0 = không giới hạn)",
             8.5f, Theme.Navy3, FontStyle.Bold);
         lblSoNguoi.Location = new Point(16, 340);
 
-        _numSoNguoiToiThieu.Location = new Point(16, 360);
+        _numSoNguoiToiThieu.Location = new Point(16, 358);
         _numSoNguoiToiThieu.Size = new Size(120, 28);
         _numSoNguoiToiThieu.Minimum = 0;
         _numSoNguoiToiThieu.Maximum = 99;
         _numSoNguoiToiThieu.Font = Theme.F(9.5f);
 
+        _chkHoatDong.Text = "Đang hoạt động";
+        _chkHoatDong.Location = new Point(206, 360);
+        _chkHoatDong.AutoSize = true;
+        _chkHoatDong.Font = Theme.F(9.5f);
+
+        var lblMonApDung = _lblMonApDung;
+        lblMonApDung.Location = new Point(16, 398);
+
+        _btnChonMon.Location = new Point(16, 416);
+        _btnChonMon.Size = new Size(210, 34);
+        _btnChonMon.Click += BtnChonMon_Click;
+
+        _lblMonDaChon.Location = new Point(16, 456);
+        _lblMonDaChon.MaximumSize = new Size(360, 36);
+
         var btnLuu = Theme.Primary("Lưu khuyến mãi", 42);
-        btnLuu.Location = new Point(16, 404);
+        btnLuu.Location = new Point(16, 500);
         btnLuu.Size = new Size(360, 42);
         btnLuu.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         btnLuu.Click += BtnLuuKm_Click;
 
         var lblNote = Theme.Label(
-            "Khuyến mãi đang hoạt động và trong khoảng ngày sẽ hiện trong hộp thoại thanh toán. " +
-            "Đặt số người tối thiểu để chỉ áp dụng cho bàn đông khách. " +
+            "Khuyến mãi toàn hóa đơn hiện trong hộp thoại thanh toán. " +
+            "Khuyến mãi theo món hiện badge trên thẻ món khi gọi món. " +
+            "Combo hiện thành mục riêng ở màn hình gọi món. " +
             "Khuyến mãi đã dùng trong hóa đơn không thể xóa, chỉ có thể tắt.",
             8.5f, Theme.Muted);
-        lblNote.Location = new Point(16, 458);
+        lblNote.Location = new Point(16, 552);
         lblNote.MaximumSize = new Size(360, 100);
 
         pnlForm.Controls.AddRange(new Control[]
         {
             lblFormTitle, _lblDangChonKm, lblTen, _txtTenKm, lblMoTa, _txtMoTaKm,
-            lblLoai, _cboLoaiGiam, lblGiaTri, _txtGiaTriKm, lblTu, _dtpBatDau,
-            lblDen, _dtpKetThuc, _chkHoatDong, lblSoNguoi, _numSoNguoiToiThieu,
-            btnLuu, lblNote
+            lblLoaiApDung, _cboLoaiApDung, lblLoai, _cboLoaiGiam,
+            _lblGiaTri, _txtGiaTriKm, lblTu, _dtpBatDau,
+            lblDen, _dtpKetThuc, lblSoNguoi, _numSoNguoiToiThieu,
+            _chkHoatDong, lblMonApDung, _btnChonMon, _lblMonDaChon,
+            _lblTietKiem, btnLuu, lblNote
         });
 
         split.Panel1.Controls.Add(pnlGrid);
@@ -264,14 +312,108 @@ public class UCQuanTri : UserControl
         _lblDangChonKm.Text = "Khuyến mãi mới";
         _txtTenKm.Clear();
         _txtMoTaKm.Clear();
+        _cboLoaiApDung.SelectedIndex = 0;
         _cboLoaiGiam.SelectedIndex = 0;
         _txtGiaTriKm.Clear();
         _dtpBatDau.Value = DateTime.Today;
         _dtpKetThuc.Value = DateTime.Today.AddDays(30);
         _chkHoatDong.Checked = true;
         _numSoNguoiToiThieu.Value = 0;
+        _dsMonChon = new List<(int MonAnId, int SoLuong)>();
+        CapNhatTheoLoaiApDung();
         _dgvKhuyenMai.ClearSelection();
         _txtTenKm.Focus();
+    }
+
+    private void CapNhatTheoLoaiApDung()
+    {
+        var laCombo = _cboLoaiApDung.SelectedIndex == 2;
+        var laHoaDon = _cboLoaiApDung.SelectedIndex == 0;
+
+        _lblGiaTri.Text = laCombo ? "Giá combo" : "Giá trị giảm";
+        _cboLoaiGiam.Enabled = !laCombo;
+        _lblMonApDung.Visible = !laHoaDon;
+        _btnChonMon.Visible = !laHoaDon;
+        _btnChonMon.Text = laCombo ? "Chọn thành phần combo" : "Chọn món áp dụng";
+        _lblMonDaChon.Visible = !laHoaDon;
+
+        if (laHoaDon) _dsMonChon = new List<(int MonAnId, int SoLuong)>();
+
+        CapNhatLblMonDaChon();
+        CapNhatTietKiemCombo();
+    }
+
+    private void CapNhatLblMonDaChon()
+    {
+        if (_cboLoaiApDung.SelectedIndex == 0)
+        {
+            _lblMonDaChon.Text = "";
+            return;
+        }
+
+        if (_dsMonChon.Count == 0)
+        {
+            _lblMonDaChon.Text = "Chưa chọn món nào.";
+            return;
+        }
+
+        var ten = string.Join(", ", _dsMonChon.Select(m =>
+        {
+            var mon = _dsMonAn.FirstOrDefault(x => x.Id == m.MonAnId);
+            return $"{mon?.Ten ?? "?"} x{m.SoLuong}";
+        }));
+
+        if (ten.Length > 40) ten = ten.Substring(0, 37) + "...";
+
+        _lblMonDaChon.Text = $"Đã chọn {_dsMonChon.Count} món · tổng {TongGiaMonDaChon():N0}đ\n{ten}";
+    }
+
+    private decimal TongGiaMonDaChon()
+    {
+        var gia = _dsMonAn.ToDictionary(m => m.Id, m => m.DonGia);
+
+        return _dsMonChon.Sum(m =>
+            gia.TryGetValue(m.MonAnId, out var g) ? g * m.SoLuong : 0m);
+    }
+
+    private void CapNhatTietKiemCombo()
+    {
+        if (_cboLoaiApDung.SelectedIndex != 2)
+        {
+            _lblTietKiem.Text = "";
+            return;
+        }
+
+        var tong = TongGiaMonDaChon();
+        if (tong <= 0)
+        {
+            _lblTietKiem.Text = "";
+            return;
+        }
+
+        var giaCombo = decimal.TryParse(
+            _txtGiaTriKm.Text.Replace(",", ".").Trim(),
+            NumberStyles.Number, CultureInfo.InvariantCulture, out var g) ? g : 0m;
+
+        _lblTietKiem.Text =
+            $"Tổng món {tong:N0}đ\nTiết kiệm {Math.Max(0, tong - giaCombo):N0}đ";
+    }
+
+    private void BtnChonMon_Click(object? sender, EventArgs e)
+    {
+        if (!KiemTraKetNoi()) return;
+
+        var laCombo = _cboLoaiApDung.SelectedIndex == 2;
+
+        using var form = new FormChonMonKhuyenMai(
+            laCombo ? "Thành phần combo" : "Món áp dụng khuyến mãi",
+            laCombo, _dsMonAn, _dsMonChon);
+
+        if (form.ShowDialog(this) != DialogResult.OK) return;
+
+        _dsMonChon = form.MonDaChon;
+        CapNhatLblMonDaChon();
+        CapNhatTietKiemCombo();
     }
 
     private void DgvKhuyenMai_SelectionChanged(object? sender, EventArgs e)
@@ -280,21 +422,47 @@ public class UCQuanTri : UserControl
 
         var row = _dgvKhuyenMai.CurrentRow;
         var km = row.Tag as KhuyenMai;
-        _dangChonKmId = Convert.ToInt32(row.Cells["colKmMa"].Value ?? 0);
+        _dangChonKmId = km?.Id ?? 0;
         _lblDangChonKm.Text = "Đang chọn #" + _dangChonKmId;
 
         _txtTenKm.Text = row.Cells["colKmTen"].Value?.ToString();
         _txtMoTaKm.Text = km?.MoTa ?? "";
 
-        var laPhanTram = row.Cells["colKmLoai"].Value?.ToString() == "Phần trăm";
+        _cboLoaiApDung.SelectedIndex = km?.LoaiApDung switch
+        {
+            "MonAn" => 1,
+            "Combo" => 2,
+            _ => 0
+        };
+
+        var laPhanTram = km?.LoaiGiam != "SoTien";
         _cboLoaiGiam.SelectedIndex = laPhanTram ? 0 : 1;
 
-        var giaTri = row.Cells["colKmGiaTri"].Value is decimal d ? d : 0m;
+        var giaTri = km?.GiaTri ?? 0m;
         _txtGiaTriKm.Text = giaTri.ToString("0.##", CultureInfo.CurrentCulture);
         _dtpBatDau.Value = km?.NgayBatDau ?? DateTime.Today;
         _dtpKetThuc.Value = km?.NgayKetThuc ?? DateTime.Today;
         _chkHoatDong.Checked = km?.DangHoatDong ?? true;
         _numSoNguoiToiThieu.Value = Math.Clamp(km?.SoNguoiToiThieu ?? 0, 0, 99);
+
+        _dsMonChon = new List<(int MonAnId, int SoLuong)>();
+
+        if (_cboLoaiApDung.SelectedIndex > 0 && _dangChonKmId > 0)
+        {
+            try
+            {
+                _dsMonChon = _data.LayMonAnCuaKhuyenMai(_dangChonKmId)
+                    .Select(c => (c.MonAnId, c.SoLuong))
+                    .ToList();
+            }
+            catch
+            {
+                _dsMonChon = new List<(int MonAnId, int SoLuong)>();
+            }
+        }
+
+        CapNhatLblMonDaChon();
+        CapNhatTietKiemCombo();
     }
 
     private void BtnLuuKm_Click(object? sender, EventArgs e)
@@ -307,6 +475,13 @@ public class UCQuanTri : UserControl
             ? g
             : 0m;
 
+        var loaiApDung = _cboLoaiApDung.SelectedIndex switch
+        {
+            1 => "MonAn",
+            2 => "Combo",
+            _ => "HoaDon"
+        };
+
         var km = new KhuyenMai
         {
             Id = _dangChonKmId,
@@ -317,10 +492,15 @@ public class UCQuanTri : UserControl
             NgayBatDau = _dtpBatDau.Value.Date,
             NgayKetThuc = _dtpKetThuc.Value.Date,
             DangHoatDong = _chkHoatDong.Checked,
-            SoNguoiToiThieu = (int)_numSoNguoiToiThieu.Value
+            SoNguoiToiThieu = (int)_numSoNguoiToiThieu.Value,
+            LoaiApDung = loaiApDung
         };
 
-        var kq = _data.LuuKhuyenMai(km);
+        var monAns = _dsMonChon
+            .Select(m => new KhuyenMaiMonAn { MonAnId = m.MonAnId, SoLuong = m.SoLuong })
+            .ToList();
+
+        var kq = _data.LuuKhuyenMai(km, monAns);
         MessageBox.Show(kq.Loi, kq.Ok ? "Thành công" : "Không lưu được",
             MessageBoxButtons.OK, kq.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
 
@@ -545,8 +725,9 @@ public class UCQuanTri : UserControl
             SplitterDistance = 700,
             SplitterWidth = 10,
             BackColor = Theme.Background,
-            Panel1MinSize = 400,
-            Panel2MinSize = 300
+            Panel1MinSize = 500,
+            Panel2MinSize = 390,
+            FixedPanel = FixedPanel.Panel2
         };
 
         var pnlGrid = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
@@ -761,28 +942,37 @@ public class UCQuanTri : UserControl
         try
         {
             var ds = _data.LayKhuyenMai();
+            _dsMonAn = _data.LayThucDon();
 
             _dgvKhuyenMai.Rows.Clear();
 
             foreach (var km in ds)
             {
-                var loai = km.LoaiGiam == "SoTien" ? "Số tiền" : "Phần trăm";
-                var giaTri = km.LoaiGiam == "SoTien"
+                var loaiApDung = km.LoaiApDung switch
+                {
+                    "MonAn" => "Món",
+                    "Combo" => "Combo",
+                    _ => "Hóa đơn"
+                };
+
+                var giaTri = km.LoaiApDung == "Combo"
                     ? km.GiaTri.ToString("N0") + "đ"
-                    : km.GiaTri.ToString("0.##") + "%";
+                    : km.LoaiGiam == "SoTien"
+                        ? km.GiaTri.ToString("N0") + "đ"
+                        : km.GiaTri.ToString("0.##") + "%";
 
                 var trangThai = !km.DangHoatDong
                     ? "Tạm tắt"
                     : DateTime.Now < km.NgayBatDau
-                        ? "Chưa bắt đầu"
+                        ? "Sắp chạy"
                         : DateTime.Now > km.NgayKetThuc
                             ? "Hết hạn"
-                            : "Đang áp dụng";
+                            : "Đang chạy";
 
-                var chiSo = _dgvKhuyenMai.Rows.Add(km.Id, km.Ten, loai, giaTri,
+                var chiSo = _dgvKhuyenMai.Rows.Add(km.Ten, loaiApDung, giaTri,
                     km.SoNguoiToiThieu <= 0 ? "Tất cả" : $"Từ {km.SoNguoiToiThieu}",
-                    km.NgayBatDau.ToString("dd/MM/yyyy"),
-                    km.NgayKetThuc.ToString("dd/MM/yyyy"), trangThai);
+                    km.NgayBatDau.ToString("dd/MM/yy"),
+                    km.NgayKetThuc.ToString("dd/MM/yy"), trangThai);
 
                 _dgvKhuyenMai.Rows[chiSo].Tag = km;
             }

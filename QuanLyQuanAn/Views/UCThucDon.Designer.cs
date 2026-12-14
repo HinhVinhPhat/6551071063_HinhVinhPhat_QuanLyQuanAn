@@ -348,7 +348,7 @@ partial class UCThucDon
         lblNote.Name = "lblNote";
         lblNote.Size = new Size(360, 60);
         lblNote.TabIndex = 13;
-        lblNote.Text = "Món ngừng bán vẫn giữ trong thực đơn nhưng không hiện khi gọi món.";
+        lblNote.Text = "Món ngừng bán vẫn giữ trong thực đơn, không hiện khi gọi món.";
         // 
         // btnLuu
         // 
@@ -495,7 +495,7 @@ partial class UCThucDon
         // 
         // UCThucDon
         // 
-        AutoScaleDimensions = new SizeF(8F, 20F);
+        AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Theme.Background;
         Controls.Add(pnlBody);

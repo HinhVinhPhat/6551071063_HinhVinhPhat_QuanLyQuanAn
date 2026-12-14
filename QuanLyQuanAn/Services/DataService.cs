@@ -6,12 +6,42 @@ namespace QuanLyQuanAn.Services;
 /// <summary>Một dòng món cần lưu cho hóa đơn đang mở.</summary>
 public sealed record ChiTietMoi(
     int MonAnId, string TenMon, decimal DonGia, int SoLuong, string GhiChu = "",
-    string TrangThai = "ChoCheBien");
+    string TrangThai = "ChoCheBien", int? KhuyenMaiId = null, string ComboChiTiet = "");
 
 /// <summary>Một dòng món đang chờ/sẵn sàng phục vụ ở màn hình bếp.</summary>
 public sealed record MonBep(
     int ChiTietId, int BanId, string TenBan, string TenMon, int SoLuong,
-    string GhiChu, string TrangThai, DateTime ThoiGianMo);
+    string GhiChu, string TrangThai, DateTime ThoiGianMo, string ComboChiTiet = "");
+
+/// <summary>Khuyến mãi theo món đang áp dụng cho một món trong thực đơn.</summary>
+public sealed record KmMonAn(
+    int KhuyenMaiId, string TenKhuyenMai, string LoaiGiam, decimal GiaTri,
+    decimal GiaGoc, decimal GiaSauGiam)
+{
+    public string Nhan =>
+        LoaiGiam == "PhanTram"
+            ? $"Giảm {GiaTri:0.##}%"
+            : $"Giảm {GiaTri:N0}đ";
+
+    public string NhanNgan =>
+        LoaiGiam == "PhanTram"
+            ? $"-{GiaTri:0.##}%"
+            : $"-{GiaTri:N0}đ";
+}
+
+/// <summary>Một món thành phần của combo.</summary>
+public sealed record ComboMon(int MonAnId, string TenMon, int SoLuong, decimal DonGia);
+
+/// <summary>Một combo đang áp dụng, sẵn sàng gọi ở màn hình đặt món.</summary>
+public sealed record ComboDangDung(
+    int KhuyenMaiId, string Ten, string MoTa, decimal GiaCombo, decimal TongGiaMonAn,
+    IReadOnlyList<ComboMon> MonAns)
+{
+    public decimal TietKiem => Math.Max(0, TongGiaMonAn - GiaCombo);
+
+    public string ChiTietMon =>
+        string.Join(", ", MonAns.Select(m => $"{m.TenMon} x{m.SoLuong}"));
+}
 
 /// <summary>Thông tin một bàn kèm hóa đơn đang mở (nếu có).</summary>
 public sealed record BanSoDo(BanAn Ban, int SoMon, decimal TongTien)
@@ -300,6 +330,11 @@ public class DataService
             var mon = db.MonAns.FirstOrDefault(m => m.Id == monId);
             if (mon == null) return (false, "Không tìm thấy món.");
 
+            if (db.KhuyenMaiMonAns.Any(c => c.MonAnId == monId))
+                return (false,
+                    "Món đang được dùng trong khuyến mãi hoặc combo nên không thể xóa.\n" +
+                    "Hãy bỏ món khỏi khuyến mãi trước.");
+
             // ChiTietHoaDon không có khóa ngoại tới MonAn nên xóa món
             // không ảnh hưởng hóa đơn cũ.
             db.MonAns.Remove(mon);
@@ -416,7 +451,7 @@ public class DataService
             // Giữ tiến độ bếp: nếu dòng món đã được đánh dấu sẵn sàng/đã phục vụ
             // thì không reset về "chờ chế biến" khi lưu lại order.
             var trangThaiCu = hoaDon.ChiTietHoaDons
-                .GroupBy(c => (c.MonAnId, c.GhiChu ?? ""))
+                .GroupBy(c => (c.MonAnId, c.GhiChu ?? "", c.KhuyenMaiId, c.ComboChiTiet ?? ""))
                 .ToDictionary(g => g.Key, g => g.First().TrangThaiMon);
 
             if (hoaDon.Id != 0)
@@ -428,7 +463,9 @@ public class DataService
             {
                 var trangThai = ChuanHoaTrangThai(ct.TrangThai);
                 if (trangThai == "ChoCheBien" &&
-                    trangThaiCu.TryGetValue((ct.MonAnId, ct.GhiChu ?? ""), out var cu) &&
+                    trangThaiCu.TryGetValue(
+                        (ct.MonAnId, ct.GhiChu ?? "", ct.KhuyenMaiId, ct.ComboChiTiet ?? ""),
+                        out var cu) &&
                     cu != "ChoCheBien")
                 {
                     trangThai = cu;
@@ -441,7 +478,9 @@ public class DataService
                     DonGia = ct.DonGia,
                     SoLuong = ct.SoLuong,
                     GhiChu = ct.GhiChu ?? "",
-                    TrangThaiMon = trangThai
+                    TrangThaiMon = trangThai,
+                    KhuyenMaiId = ct.KhuyenMaiId,
+                    ComboChiTiet = string.IsNullOrWhiteSpace(ct.ComboChiTiet) ? null : ct.ComboChiTiet
                 });
             }
 
@@ -527,7 +566,10 @@ public class DataService
                 foreach (var ct in hoaDonNguon.ChiTietHoaDons.ToList())
                 {
                     var trung = hoaDonDich.ChiTietHoaDons.FirstOrDefault(
-                        x => x.MonAnId == ct.MonAnId && x.DonGia == ct.DonGia);
+                        x => x.MonAnId == ct.MonAnId &&
+                             x.DonGia == ct.DonGia &&
+                             x.KhuyenMaiId == ct.KhuyenMaiId &&
+                             (x.ComboChiTiet ?? "") == (ct.ComboChiTiet ?? ""));
 
                     if (trung != null)
                     {
@@ -543,7 +585,9 @@ public class DataService
                             DonGia = ct.DonGia,
                             SoLuong = ct.SoLuong,
                             GhiChu = ct.GhiChu,
-                            TrangThaiMon = ChuanHoaTrangThai(ct.TrangThaiMon)
+                            TrangThaiMon = ChuanHoaTrangThai(ct.TrangThaiMon),
+                            KhuyenMaiId = ct.KhuyenMaiId,
+                            ComboChiTiet = ct.ComboChiTiet
                         });
                     }
                 }
@@ -629,7 +673,7 @@ public class DataService
             .ToList();
     }
 
-    /// <summary>Khuyến mãi đang bật, trong thời gian hiệu lực và phù hợp số người.</summary>
+    /// <summary>Khuyến mãi hóa đơn đang bật, trong thời gian hiệu lực và phù hợp số người.</summary>
     public List<KhuyenMai> LayKhuyenMaiDangApDung(DateTime? luc = null, int soNguoi = 0)
     {
         var now = luc ?? DateTime.Now;
@@ -639,6 +683,7 @@ public class DataService
         return db.KhuyenMais
             .AsNoTracking()
             .Where(k => k.DangHoatDong &&
+                        k.LoaiApDung == "HoaDon" &&
                         k.NgayBatDau <= now &&
                         k.NgayKetThuc >= now &&
                         (soNguoi <= 0 || k.SoNguoiToiThieu <= soNguoi))
@@ -646,18 +691,145 @@ public class DataService
             .ToList();
     }
 
-    public (bool Ok, string Loi) LuuKhuyenMai(KhuyenMai km)
+    /// <summary>Giá sau khi áp khuyến mãi (làm tròn đồng).</summary>
+    public static decimal TinhGiaSauGiam(decimal gia, string loaiGiam, decimal giaTri)
+    {
+        var giam = loaiGiam == "PhanTram" ? gia * giaTri / 100m : giaTri;
+        var giaSauGiam = Math.Round(gia - giam, 0, MidpointRounding.AwayFromZero);
+        return Math.Max(0, giaSauGiam);
+    }
+
+    /// <summary>Khuyến mãi theo món đang áp dụng, gắn theo mã món (chọn mức giảm tốt nhất).</summary>
+    public Dictionary<int, KmMonAn> LayKhuyenMaiMonAnDangApDung(DateTime? luc = null, int soNguoi = 0)
+    {
+        var now = luc ?? DateTime.Now;
+
+        using var db = new QuanLyQuanAnContext();
+
+        var khuyenMais = db.KhuyenMais
+            .AsNoTracking()
+            .Include(k => k.KhuyenMaiMonAns)
+            .Where(k => k.DangHoatDong &&
+                        k.LoaiApDung == "MonAn" &&
+                        k.NgayBatDau <= now &&
+                        k.NgayKetThuc >= now &&
+                        (soNguoi <= 0 || k.SoNguoiToiThieu <= soNguoi))
+            .ToList();
+
+        var giaMon = db.MonAns.AsNoTracking().ToDictionary(m => m.Id, m => m.DonGia);
+
+        var ketQua = new Dictionary<int, KmMonAn>();
+
+        foreach (var km in khuyenMais)
+        {
+            foreach (var mon in km.KhuyenMaiMonAns)
+            {
+                if (!giaMon.TryGetValue(mon.MonAnId, out var gia)) continue;
+
+                var item = new KmMonAn(
+                    km.Id, km.Ten, km.LoaiGiam, km.GiaTri, gia,
+                    TinhGiaSauGiam(gia, km.LoaiGiam, km.GiaTri));
+
+                if (!ketQua.TryGetValue(mon.MonAnId, out var hienTai) ||
+                    item.GiaSauGiam < hienTai.GiaSauGiam)
+                {
+                    ketQua[mon.MonAnId] = item;
+                }
+            }
+        }
+
+        return ketQua;
+    }
+
+    /// <summary>Các combo đang áp dụng, kèm món thành phần và giá bán của combo.</summary>
+    public List<ComboDangDung> LayComboDangApDung(DateTime? luc = null, int soNguoi = 0)
+    {
+        var now = luc ?? DateTime.Now;
+
+        using var db = new QuanLyQuanAnContext();
+
+        var khuyenMais = db.KhuyenMais
+            .AsNoTracking()
+            .Include(k => k.KhuyenMaiMonAns).ThenInclude(c => c.MonAn)
+            .Where(k => k.DangHoatDong &&
+                        k.LoaiApDung == "Combo" &&
+                        k.NgayBatDau <= now &&
+                        k.NgayKetThuc >= now &&
+                        (soNguoi <= 0 || k.SoNguoiToiThieu <= soNguoi))
+            .ToList();
+
+        return khuyenMais
+            .Select(km =>
+            {
+                var monAns = km.KhuyenMaiMonAns
+                    .Where(c => c.MonAn != null)
+                    .Select(c => new ComboMon(c.MonAnId, c.MonAn!.Ten, c.SoLuong, c.MonAn.DonGia))
+                    .OrderBy(c => c.TenMon)
+                    .ToList();
+
+                return new ComboDangDung(
+                    km.Id, km.Ten, km.MoTa, km.GiaTri,
+                    monAns.Sum(c => c.DonGia * c.SoLuong), monAns);
+            })
+            .Where(c => c.MonAns.Count > 0)
+            .OrderBy(c => c.Ten)
+            .ToList();
+    }
+
+    /// <summary>Danh sách món (và số lượng) đã gắn cho một khuyến mãi.</summary>
+    public List<KhuyenMaiMonAn> LayMonAnCuaKhuyenMai(int khuyenMaiId)
+    {
+        using var db = new QuanLyQuanAnContext();
+
+        return db.KhuyenMaiMonAns
+            .AsNoTracking()
+            .Include(c => c.MonAn)
+            .Where(c => c.KhuyenMaiId == khuyenMaiId)
+            .OrderBy(c => c.MonAn!.Ten)
+            .ToList();
+    }
+
+    public (bool Ok, string Loi) LuuKhuyenMai(KhuyenMai km, List<KhuyenMaiMonAn>? monAns = null)
     {
         var ten = (km.Ten ?? "").Trim();
-        var loai = km.LoaiGiam == "SoTien" ? "SoTien" : "PhanTram";
+        var loaiApDung = km.LoaiApDung switch
+        {
+            "MonAn" => "MonAn",
+            "Combo" => "Combo",
+            _ => "HoaDon"
+        };
         var moTa = (km.MoTa ?? "").Trim();
 
         if (ten.Length == 0) return (false, "Tên khuyến mãi không được để trống.");
-        if (km.GiaTri < 0) return (false, "Giá trị giảm không được âm.");
-        if (loai == "PhanTram" && km.GiaTri > 100)
-            return (false, "Giảm theo % không được vượt quá 100%.");
         if (km.NgayKetThuc.Date < km.NgayBatDau.Date)
             return (false, "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.");
+
+        // Với combo, GiaTri là giá bán cố định của combo nên luôn là số tiền.
+        var loai = loaiApDung == "Combo" ? "SoTien" : km.LoaiGiam == "SoTien" ? "SoTien" : "PhanTram";
+
+        if (loaiApDung == "HoaDon" || loaiApDung == "MonAn")
+        {
+            if (km.GiaTri < 0) return (false, "Giá trị giảm không được âm.");
+            if (loai == "PhanTram" && km.GiaTri > 100)
+                return (false, "Giảm theo % không được vượt quá 100%.");
+        }
+
+        var danhSachMon = (monAns ?? new List<KhuyenMaiMonAn>())
+            .Where(m => m.MonAnId > 0 && m.SoLuong > 0)
+            .GroupBy(m => m.MonAnId)
+            .Select(g => new KhuyenMaiMonAn { MonAnId = g.Key, SoLuong = g.Sum(x => x.SoLuong) })
+            .ToList();
+
+        if (loaiApDung == "MonAn" && danhSachMon.Count == 0)
+            return (false, "Chọn ít nhất một món áp dụng cho khuyến mãi theo món.");
+
+        if (loaiApDung == "Combo")
+        {
+            if (danhSachMon.Count == 0)
+                return (false, "Chọn ít nhất một món thành phần cho combo.");
+            if (km.GiaTri <= 0)
+                return (false, "Giá combo phải lớn hơn 0.");
+        }
 
         try
         {
@@ -684,13 +856,30 @@ public class DataService
             muc.NgayKetThuc = km.NgayKetThuc.Date.AddDays(1).AddSeconds(-1);
             muc.DangHoatDong = km.DangHoatDong;
             muc.SoNguoiToiThieu = Math.Max(0, km.SoNguoiToiThieu);
+            muc.LoaiApDung = loaiApDung;
+
+            if (loaiApDung != "HoaDon")
+            {
+                var cu = db.KhuyenMaiMonAns.Where(c => c.KhuyenMaiId == muc.Id).ToList();
+                db.KhuyenMaiMonAns.RemoveRange(cu);
+
+                foreach (var mon in danhSachMon)
+                {
+                    muc.KhuyenMaiMonAns.Add(new KhuyenMaiMonAn
+                    {
+                        MonAnId = mon.MonAnId,
+                        SoLuong = mon.SoLuong
+                    });
+                }
+            }
 
             db.SaveChanges();
             return (true, km.Id == 0 ? "Đã thêm khuyến mãi." : "Đã cập nhật khuyến mãi.");
         }
         catch (Exception ex)
         {
-            return (false, "Không lưu được khuyến mãi.\n" + ex.Message);
+            var loi = ex.InnerException?.Message ?? ex.Message;
+            return (false, "Không lưu được khuyến mãi.\n" + loi);
         }
     }
 
@@ -703,11 +892,13 @@ public class DataService
             var km = db.KhuyenMais.FirstOrDefault(k => k.Id == id);
             if (km == null) return (false, "Không tìm thấy khuyến mãi.");
 
-            if (db.HoaDons.Any(h => h.KhuyenMaiId == id))
+            if (db.HoaDons.Any(h => h.KhuyenMaiId == id) ||
+                db.ChiTietHoaDons.Any(c => c.KhuyenMaiId == id))
                 return (false,
                     "Khuyến mãi đã được dùng trong hóa đơn nên không thể xóa.\n" +
                     "Hãy tắt hoạt động thay vì xóa.");
 
+            db.KhuyenMaiMonAns.RemoveRange(db.KhuyenMaiMonAns.Where(c => c.KhuyenMaiId == id));
             db.KhuyenMais.Remove(km);
             db.SaveChanges();
             return (true, "Đã xóa khuyến mãi.");
@@ -805,7 +996,8 @@ public class DataService
                 c.SoLuong,
                 c.GhiChu,
                 c.TrangThaiMon,
-                c.HoaDon.ThoiGianMo))
+                c.HoaDon.ThoiGianMo,
+                c.ComboChiTiet ?? ""))
             .ToList();
     }
 

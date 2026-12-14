@@ -8,22 +8,33 @@ namespace QuanLyQuanAn.Views;
 
 public partial class UCGoiMon : UserControl
 {
-    private sealed record Mon(int Id, string Ten, decimal Gia, string Loai);
+    private sealed record Mon(int Id, string Ten, decimal Gia, string Loai,
+        decimal GiaGoc = 0, string NhanKm = "", int? KhuyenMaiId = null);
+
+    private sealed record ComboItem(int KhuyenMaiId, string Ten, decimal Gia,
+        string ChiTietMon, decimal GiaGoc, decimal TietKiem);
 
     private sealed class DongOrder
     {
         public int MonAnId { get; init; }
         public string GhiChu { get; set; } = "";
         public string TrangThai { get; set; } = "ChoCheBien";
+        public int? KhuyenMaiId { get; init; }
+        public string ComboChiTiet { get; init; } = "";
+        public string NhanKm { get; init; } = "";
     }
 
     private static readonly string[] LoaiMon =
     {
-        "Tất cả", "Khai vị", "Món chính", "Món nước", "Đồ uống", "Tráng miệng"
+        "Tất cả", "Khai vị", "Món chính", "Món nước", "Đồ uống", "Tráng miệng", "Combo"
     };
+
+    private const string ChipCombo = "Combo";
 
     private readonly DataService _data = new();
     private List<Mon> _thucDon = new();
+    private List<ComboItem> _combos = new();
+    private Dictionary<int, KmMonAn> _kmMonAn = new();
 
     private string _loaiDangChon = "Tất cả";
     private bool _ngoaiTuyen;
@@ -45,12 +56,15 @@ public partial class UCGoiMon : UserControl
 
     public UCGoiMon()
     {
+        _dangNap = true;
         InitializeComponent();
         var vi = new CultureInfo("vi-VN");
         colDonGia.DefaultCellStyle.FormatProvider = vi;
         colThanhTien.DefaultCellStyle.FormatProvider = vi;
 
         TaoChipLoai();
+        _dangNap = false;
+
         NapThucDon();
         TaoDanhSachMon();
         NapTuyChonGhiChu();
@@ -96,11 +110,21 @@ public partial class UCGoiMon : UserControl
 
                     foreach (var ct in hoaDon.ChiTietHoaDons.OrderBy(c => c.Id))
                     {
+                        var nhanKm = "";
+                        if (!string.IsNullOrEmpty(ct.ComboChiTiet))
+                            nhanKm = "Combo";
+                        else if (ct.KhuyenMaiId != null &&
+                                 _kmMonAn.TryGetValue(ct.MonAnId, out var km))
+                            nhanKm = km.NhanNgan;
+
                         var dong = new DongOrder
                         {
                             MonAnId = ct.MonAnId,
                             GhiChu = ct.GhiChu,
-                            TrangThai = ct.TrangThaiMon
+                            TrangThai = ct.TrangThaiMon,
+                            KhuyenMaiId = ct.KhuyenMaiId,
+                            ComboChiTiet = ct.ComboChiTiet ?? "",
+                            NhanKm = nhanKm
                         };
                         var chiSo = dgvOrder.Rows.Add(ct.TenMon, ct.SoLuong,
                             ct.DonGia, ct.DonGia * ct.SoLuong, TrangThaiText(ct.TrangThaiMon));
@@ -127,8 +151,14 @@ public partial class UCGoiMon : UserControl
         {
             try
             {
+                _kmMonAn = _data.LayKhuyenMaiMonAnDangApDung();
+                NapCombos();
+
                 _thucDon = _data.LayThucDon(true)
-                    .Select(m => new Mon(m.Id, m.Ten, m.DonGia, m.Loai))
+                    .Select(m => _kmMonAn.TryGetValue(m.Id, out var km)
+                        ? new Mon(m.Id, m.Ten, km.GiaSauGiam, m.Loai, m.DonGia, km.Nhan,
+                            km.KhuyenMaiId)
+                        : new Mon(m.Id, m.Ten, m.DonGia, m.Loai))
                     .ToList();
                 _ngoaiTuyen = false;
                 return;
@@ -141,6 +171,28 @@ public partial class UCGoiMon : UserControl
 
         _ngoaiTuyen = true;
         NapThucDonMau();
+    }
+
+    /// <summary>Tải các combo đang áp dụng, lọc theo số người của bàn.</summary>
+    private void NapCombos()
+    {
+        if (_ngoaiTuyen)
+        {
+            _combos = new List<ComboItem>();
+            return;
+        }
+
+        try
+        {
+            _combos = _data.LayComboDangApDung(null, (int)numSoNguoi.Value)
+                .Select(c => new ComboItem(c.KhuyenMaiId, c.Ten, c.GiaCombo,
+                    c.ChiTietMon, c.TongGiaMonAn, c.TietKiem))
+                .ToList();
+        }
+        catch
+        {
+            _combos = new List<ComboItem>();
+        }
     }
 
     private void NapThucDonMau()
@@ -240,50 +292,156 @@ public partial class UCGoiMon : UserControl
         flpMon.Controls.Clear();
 
         foreach (var mon in _thucDon)
+            flpMon.Controls.Add(TaoTheMon(mon));
+
+        foreach (var combo in _combos)
+            flpMon.Controls.Add(TaoTheCombo(combo));
+
+        lblSoMon.Text = _loaiDangChon == ChipCombo
+            ? $"{_combos.Count} combo"
+            : $"{_thucDon.Count} món";
+
+        LocMon();
+    }
+
+    private static Label TaoNutThem(Point viTri) => new()
+    {
+        Text = "+",
+        Size = new Size(24, 24),
+        Location = viTri,
+        BackColor = Theme.OrangeSoft,
+        ForeColor = Theme.Orange,
+        Font = Theme.F(11f, FontStyle.Bold),
+        TextAlign = ContentAlignment.MiddleCenter,
+        Cursor = Cursors.Hand
+    };
+
+    /// <summary>Giá niêm yết gạch ngang, dùng cho món/combo đang có khuyến mãi.</summary>
+    private static Label TaoGiaGoc(string gia)
+    {
+        var lbl = Theme.Label(gia + "đ", 8f, Theme.Muted);
+        lbl.AutoSize = false;
+        lbl.Size = new Size(56, 16);
+        lbl.TextAlign = ContentAlignment.MiddleLeft;
+
+        lbl.Paint += (_, e) =>
         {
-            var the = new Panel
+            var chu = e.Graphics.MeasureString(lbl.Text, lbl.Font);
+            using var pen = new Pen(Theme.Muted);
+            var y = chu.Height / 2f;
+            e.Graphics.DrawLine(pen, 0, y, chu.Width, y);
+        };
+
+        return lbl;
+    }
+
+    private Panel TaoTheMon(Mon mon)
+    {
+        var coKm = mon.KhuyenMaiId != null;
+
+        var the = new Panel
+        {
+            Size = new Size(190, 88),
+            BackColor = Theme.Card,
+            Margin = new Padding(0, 0, 8, 8),
+            Cursor = Cursors.Hand,
+            Tag = mon
+        };
+
+        var lblTen = Theme.Label(mon.Ten, 9f, Theme.TextColor, FontStyle.Bold);
+        lblTen.Location = new Point(10, 6);
+        lblTen.Size = new Size(170, 32);
+        lblTen.AutoSize = false;
+        lblTen.AutoEllipsis = true;
+
+        if (coKm)
+        {
+            var lblBadge = new Label
             {
-                Size = new Size(190, 72),
-                BackColor = Theme.Card,
-                Margin = new Padding(0, 0, 8, 8),
-                Cursor = Cursors.Hand,
-                Tag = mon
+                Text = mon.NhanKm,
+                Location = new Point(10, 38),
+                Size = new Size(92, 18),
+                BackColor = Theme.RedSoft,
+                ForeColor = Theme.Red,
+                Font = Theme.F(7.5f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter
             };
-
-            var lblTen = Theme.Label(mon.Ten, 9f, Theme.TextColor, FontStyle.Bold);
-            lblTen.Location = new Point(10, 8);
-            lblTen.Size = new Size(140, 34);
-            lblTen.AutoSize = false;
-            lblTen.AutoEllipsis = true;
-
-            var lblGia = Theme.Label(mon.Gia.ToString("N0") + "đ", 9f, Theme.OrangeDark, FontStyle.Bold);
-            lblGia.Location = new Point(10, 44);
-
-            var lblThem = new Label
-            {
-                Text = "+",
-                Size = new Size(24, 24),
-                Location = new Point(158, 40),
-                BackColor = Theme.OrangeSoft,
-                ForeColor = Theme.Orange,
-                Font = Theme.F(11f, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Cursor = Cursors.Hand
-            };
-
-            the.Controls.Add(lblThem);
-            the.Controls.Add(lblGia);
-            the.Controls.Add(lblTen);
-
-            the.Click += TheMon_Click;
-            foreach (Control c in the.Controls)
-                c.Click += TheMon_Click;
-
-            flpMon.Controls.Add(the);
+            the.Controls.Add(lblBadge);
         }
 
-        lblSoMon.Text = $"{_thucDon.Count} món";
-        LocMon();
+        var lblGia = Theme.Label(mon.Gia.ToString("N0") + "đ", 10f,
+            Theme.OrangeDark, FontStyle.Bold);
+        lblGia.Location = new Point(10, coKm ? 60 : 44);
+
+        var lblThem = TaoNutThem(new Point(158, coKm ? 56 : 40));
+
+        the.Controls.Add(lblThem);
+        the.Controls.Add(lblGia);
+
+        if (coKm)
+        {
+            var lblGiaGoc = TaoGiaGoc(mon.GiaGoc.ToString("N0"));
+            lblGiaGoc.Location = new Point(100, 62);
+            the.Controls.Add(lblGiaGoc);
+        }
+
+        the.Controls.Add(lblTen);
+
+        the.Click += TheMon_Click;
+        foreach (Control c in the.Controls)
+            c.Click += TheMon_Click;
+
+        return the;
+    }
+
+    private Panel TaoTheCombo(ComboItem combo)
+    {
+        var the = new Panel
+        {
+            Size = new Size(190, 112),
+            BackColor = Theme.Card,
+            Margin = new Padding(0, 0, 8, 8),
+            Cursor = Cursors.Hand,
+            Tag = combo
+        };
+
+        var lblTen = Theme.Label(combo.Ten, 9f, Theme.TextColor, FontStyle.Bold);
+        lblTen.Location = new Point(10, 6);
+        lblTen.Size = new Size(170, 28);
+        lblTen.AutoSize = false;
+        lblTen.AutoEllipsis = true;
+
+        var lblChiTiet = Theme.Label(combo.ChiTietMon, 8f, Theme.Muted);
+        lblChiTiet.Location = new Point(10, 34);
+        lblChiTiet.Size = new Size(170, 28);
+        lblChiTiet.AutoSize = false;
+        lblChiTiet.AutoEllipsis = true;
+
+        var lblGia = Theme.Label(combo.Gia.ToString("N0") + "đ", 10f,
+            Theme.OrangeDark, FontStyle.Bold);
+        lblGia.Location = new Point(10, 68);
+
+        var lblGiaGoc = TaoGiaGoc(combo.GiaGoc.ToString("N0"));
+        lblGiaGoc.Location = new Point(95, 70);
+
+        var lblTietKiem = Theme.Label("Tiết kiệm " + combo.TietKiem.ToString("N0") + "đ",
+            8f, Theme.Green, FontStyle.Bold);
+        lblTietKiem.Location = new Point(10, 92);
+
+        var lblThem = TaoNutThem(new Point(158, 64));
+
+        the.Controls.Add(lblThem);
+        the.Controls.Add(lblTietKiem);
+        the.Controls.Add(lblGiaGoc);
+        the.Controls.Add(lblGia);
+        the.Controls.Add(lblChiTiet);
+        the.Controls.Add(lblTen);
+
+        the.Click += TheCombo_Click;
+        foreach (Control c in the.Controls)
+            c.Click += TheCombo_Click;
+
+        return the;
     }
 
     private void TheMon_Click(object? sender, EventArgs e)
@@ -307,7 +465,48 @@ public partial class UCGoiMon : UserControl
         }
 
         var chiSo = dgvOrder.Rows.Add(mon.Ten, 1, mon.Gia, mon.Gia, "Chờ chế biến");
-        dgvOrder.Rows[chiSo].Tag = new DongOrder { MonAnId = mon.Id };
+        dgvOrder.Rows[chiSo].Tag = new DongOrder
+        {
+            MonAnId = mon.Id,
+            KhuyenMaiId = mon.KhuyenMaiId,
+            NhanKm = _kmMonAn.TryGetValue(mon.Id, out var km) ? km.NhanNgan : ""
+        };
+        dgvOrder.CurrentCell = dgvOrder.Rows[chiSo].Cells["colTen"];
+
+        TinhTien();
+        LuuOrder();
+    }
+
+    private void TheCombo_Click(object? sender, EventArgs e)
+    {
+        var control = sender as Control;
+        var the = control as Panel ?? control?.Parent as Panel;
+        if (the?.Tag is not ComboItem combo) return;
+
+        foreach (DataGridViewRow row in dgvOrder.Rows)
+        {
+            if (row.IsNewRow) continue;
+
+            if (row.Tag is DongOrder dong &&
+                dong.ComboChiTiet.Length > 0 &&
+                dong.KhuyenMaiId == combo.KhuyenMaiId)
+            {
+                var sl = Convert.ToInt32(row.Cells["colSL"].Value ?? 0) + 1;
+                row.Cells["colSL"].Value = sl;
+                TinhTien();
+                LuuOrder();
+                return;
+            }
+        }
+
+        var chiSo = dgvOrder.Rows.Add(combo.Ten, 1, combo.Gia, combo.Gia, "Chờ chế biến");
+        dgvOrder.Rows[chiSo].Tag = new DongOrder
+        {
+            MonAnId = 0,
+            KhuyenMaiId = combo.KhuyenMaiId,
+            ComboChiTiet = combo.ChiTietMon,
+            NhanKm = "Combo"
+        };
         dgvOrder.CurrentCell = dgvOrder.Rows[chiSo].Cells["colTen"];
 
         TinhTien();
@@ -320,12 +519,30 @@ public partial class UCGoiMon : UserControl
 
         foreach (Panel the in flpMon.Controls)
         {
-            if (the.Tag is not Mon mon) continue;
-            var khopLoai = _loaiDangChon == "Tất cả" || mon.Loai == _loaiDangChon;
+            var ten = the.Tag switch
+            {
+                Mon mon => mon.Ten,
+                ComboItem combo => combo.Ten,
+                _ => ""
+            };
+
+            var khopLoai = the.Tag switch
+            {
+                Mon mon => _loaiDangChon != ChipCombo &&
+                           (_loaiDangChon == "Tất cả" || mon.Loai == _loaiDangChon),
+                ComboItem => _loaiDangChon == ChipCombo,
+                _ => false
+            };
+
             var khopTen = string.IsNullOrEmpty(tuKhoa) ||
-                          mon.Ten.ToLowerInvariant().Contains(tuKhoa);
+                          ten.ToLowerInvariant().Contains(tuKhoa);
+
             the.Visible = khopLoai && khopTen;
         }
+
+        lblSoMon.Text = _loaiDangChon == ChipCombo
+            ? $"{_combos.Count} combo"
+            : $"{_thucDon.Count} món";
     }
 
     private void txtTimMon_TextChanged(object? sender, EventArgs e) => LocMon();
@@ -449,6 +666,9 @@ public partial class UCGoiMon : UserControl
     private void numSoNguoi_ValueChanged(object? sender, EventArgs e)
     {
         if (_dangNap) return;
+
+        NapCombos();
+        TaoDanhSachMon();
         TinhTien();
         LuuOrder();
     }
@@ -461,7 +681,21 @@ public partial class UCGoiMon : UserControl
 
     private void dgvOrder_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
-        if (e.RowIndex < 0 || dgvOrder.Columns[e.ColumnIndex].Name != "colTrangThai") return;
+        if (e.RowIndex < 0) return;
+
+        var tenCot = dgvOrder.Columns[e.ColumnIndex].Name;
+
+        if (tenCot == "colTen")
+        {
+            var dong = dgvOrder.Rows[e.RowIndex].Tag as DongOrder;
+            if (dong == null || dong.NhanKm.Length == 0) return;
+
+            e.Value = $"{dgvOrder.Rows[e.RowIndex].Cells["colTen"].Value} ({dong.NhanKm})";
+            if (e.CellStyle != null) e.CellStyle.ForeColor = Theme.OrangeDark;
+            return;
+        }
+
+        if (tenCot != "colTrangThai") return;
 
         var trangThai = (dgvOrder.Rows[e.RowIndex].Tag as DongOrder)?.TrangThai ?? "ChoCheBien";
         e.Value = TrangThaiText(trangThai);
@@ -496,7 +730,9 @@ public partial class UCGoiMon : UserControl
                 donGia,
                 soLuong,
                 dong?.GhiChu ?? "",
-                dong?.TrangThai ?? "ChoCheBien"));
+                dong?.TrangThai ?? "ChoCheBien",
+                dong?.KhuyenMaiId,
+                dong?.ComboChiTiet ?? ""));
         }
 
         return ds;
@@ -527,7 +763,8 @@ public partial class UCGoiMon : UserControl
             DateTime.Now,
             string.IsNullOrWhiteSpace(Session.HoTen) ? "Nhân viên" : Session.HoTen,
             DocOrder()
-                .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia))
+                .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia,
+                    c.ComboChiTiet))
                 .ToList(),
             DocPhanTram(txtGiamGia.Text),
             DocPhanTram(txtVat.Text),
@@ -693,7 +930,8 @@ public partial class UCGoiMon : UserControl
                 hoaDon.ThoiGianThanhToan ?? DateTime.Now,
                 string.IsNullOrWhiteSpace(Session.HoTen) ? "Nhân viên" : Session.HoTen,
                 hoaDon.ChiTietHoaDons
-                    .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia))
+                    .Select(c => new HoaDonPrinter.DongIn(c.TenMon, c.SoLuong, c.DonGia,
+                        c.ComboChiTiet ?? ""))
                     .ToList(),
                 hoaDon.GiamGiaPhanTram,
                 hoaDon.VatphanTram,

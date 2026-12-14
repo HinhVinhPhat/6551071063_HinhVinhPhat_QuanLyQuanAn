@@ -46,6 +46,7 @@ partial class UCThongKe
         colDoanhThu = new DataGridViewTextBoxColumn();
         lblTopTitle = new Label();
         pnlNote = new Panel();
+        flpNote = new FlowLayoutPanel();
         lblNote4 = new Label();
         lblNote3 = new Label();
         lblNote2 = new Label();
@@ -61,6 +62,7 @@ partial class UCThongKe
         pnlTopMon.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvTop).BeginInit();
         pnlNote.SuspendLayout();
+        flpNote.SuspendLayout();
         SuspendLayout();
         // 
         // pnlFilter
@@ -381,11 +383,7 @@ partial class UCThongKe
         // pnlNote
         // 
         pnlNote.BackColor = Color.White;
-        pnlNote.Controls.Add(lblNote4);
-        pnlNote.Controls.Add(lblNote3);
-        pnlNote.Controls.Add(lblNote2);
-        pnlNote.Controls.Add(lblNote1);
-        pnlNote.Controls.Add(lblNoteTitle);
+        pnlNote.Controls.Add(flpNote);
         pnlNote.Dock = DockStyle.Fill;
         pnlNote.Location = new Point(660, 0);
         pnlNote.Margin = new Padding(0);
@@ -393,43 +391,65 @@ partial class UCThongKe
         pnlNote.Size = new Size(440, 254);
         pnlNote.TabIndex = 1;
         // 
+        // flpNote
+        // 
+        flpNote.AutoScroll = true;
+        flpNote.BackColor = Color.White;
+        flpNote.Controls.Add(lblNoteTitle);
+        flpNote.Controls.Add(lblNote1);
+        flpNote.Controls.Add(lblNote2);
+        flpNote.Controls.Add(lblNote3);
+        flpNote.Controls.Add(lblNote4);
+        flpNote.Dock = DockStyle.Fill;
+        flpNote.FlowDirection = FlowDirection.TopDown;
+        flpNote.Location = new Point(0, 0);
+        flpNote.Name = "flpNote";
+        flpNote.Padding = new Padding(14, 12, 14, 12);
+        flpNote.Size = new Size(440, 254);
+        flpNote.TabIndex = 0;
+        flpNote.WrapContents = false;
+        // 
         // lblNote4
         // 
+        lblNote4.AutoSize = true;
         lblNote4.Font = new Font("Segoe UI", 8.5F);
         lblNote4.ForeColor = Color.FromArgb(100, 116, 139);
-        lblNote4.Location = new Point(16, 142);
+        lblNote4.Margin = new Padding(0, 0, 0, 6);
+        lblNote4.MaximumSize = new Size(382, 0);
         lblNote4.Name = "lblNote4";
-        lblNote4.Size = new Size(404, 40);
         lblNote4.TabIndex = 4;
         lblNote4.Text = "• Chỉ thống kê các hóa đơn đã thanh toán trong khoảng ngày đã chọn.";
         // 
         // lblNote3
         // 
+        lblNote3.AutoSize = true;
         lblNote3.Font = new Font("Segoe UI", 8.5F);
         lblNote3.ForeColor = Color.FromArgb(100, 116, 139);
-        lblNote3.Location = new Point(16, 110);
+        lblNote3.Margin = new Padding(0, 0, 0, 6);
+        lblNote3.MaximumSize = new Size(382, 0);
         lblNote3.Name = "lblNote3";
-        lblNote3.Size = new Size(404, 40);
         lblNote3.TabIndex = 3;
         lblNote3.Text = "• Số món bán ra = tổng số lượng trong chi tiết hóa đơn.";
         // 
         // lblNote2
         // 
+        lblNote2.AutoSize = true;
         lblNote2.Font = new Font("Segoe UI", 8.5F);
         lblNote2.ForeColor = Color.FromArgb(100, 116, 139);
-        lblNote2.Location = new Point(16, 78);
+        lblNote2.Margin = new Padding(0, 0, 0, 6);
+        lblNote2.MaximumSize = new Size(382, 0);
         lblNote2.Name = "lblNote2";
-        lblNote2.Size = new Size(404, 40);
         lblNote2.TabIndex = 2;
         lblNote2.Text = "• Doanh thu = Tạm tính − Giảm giá − Khuyến mãi + VAT.";
         // 
         // lblNote1
         // 
+        lblNote1.AutoSize = true;
         lblNote1.Font = new Font("Segoe UI", 8.5F);
         lblNote1.ForeColor = Color.FromArgb(100, 116, 139);
-        lblNote1.Location = new Point(16, 46);
+        lblNote1.Margin = new Padding(0, 0, 0, 6);
+        lblNote1.MaximumSize = new Size(382, 0);
         lblNote1.Name = "lblNote1";
-        lblNote1.Size = new Size(404, 40);
         lblNote1.TabIndex = 1;
         lblNote1.Text = "• Biểu đồ và top món cập nhật theo khoảng ngày đã chọn.";
         // 
@@ -437,15 +457,14 @@ partial class UCThongKe
         // 
         lblNoteTitle.AutoSize = true;
         lblNoteTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        lblNoteTitle.Location = new Point(14, 12);
+        lblNoteTitle.Margin = new Padding(0, 0, 0, 10);
         lblNoteTitle.Name = "lblNoteTitle";
-        lblNoteTitle.Size = new Size(70, 23);
         lblNoteTitle.TabIndex = 0;
         lblNoteTitle.Text = "Ghi chú";
         // 
         // UCThongKe
         // 
-        AutoScaleDimensions = new SizeF(8F, 20F);
+        AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(241, 245, 249);
         Controls.Add(pnlBottom);
@@ -469,6 +488,8 @@ partial class UCThongKe
         ((System.ComponentModel.ISupportInitialize)dgvTop).EndInit();
         pnlNote.ResumeLayout(false);
         pnlNote.PerformLayout();
+        flpNote.ResumeLayout(false);
+        flpNote.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -499,6 +520,7 @@ partial class UCThongKe
     private DataGridViewTextBoxColumn colDoanhThu;
     private Label lblTopTitle;
     private Panel pnlNote;
+    private FlowLayoutPanel flpNote;
     private Label lblNote4;
     private Label lblNote3;
     private Label lblNote2;
