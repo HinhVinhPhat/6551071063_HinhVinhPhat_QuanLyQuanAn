@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 
@@ -7,122 +8,43 @@ namespace QuanLyQuanAn.Views;
 /// Màn hình bếp: hiển thị các món của bàn đang chờ chế biến và cho phép
 /// chuyển sang trạng thái "Sẵn sàng" để nhân viên mang lên.
 /// </summary>
-public class UCBep : UserControl
+public partial class UCBep : UserControl
 {
     private readonly DataService _data = new();
-    private readonly DataGridView _dgv = new();
-    private readonly Label _lblThongKe = Theme.Label("", 9f, Theme.Muted);
-    private readonly ComboBox _cboLoc = new();
-    private readonly System.Windows.Forms.Timer _timer = new();
     private bool _chiChoCheBien = true;
 
     public UCBep()
     {
-        Dock = DockStyle.Fill;
-        BackColor = Theme.Background;
-        Padding = new Padding(20);
+        InitializeComponent();
+        GanSuKien();
 
-        var pnlTop = new Panel { Dock = DockStyle.Top, Height = 118, BackColor = Theme.Background };
+        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || DesignMode)
+            return;
 
-        var lblTitle = Theme.Label("Bếp · Món đang chế biến", 15f, Theme.TextColor, FontStyle.Bold);
-        lblTitle.Location = new Point(2, 4);
+        _timer.Start();
+        NapDuLieu();
+    }
 
-        _lblThongKe.Location = new Point(2, 40);
-
-        _cboLoc.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboLoc.Font = Theme.F(9.5f);
-        _cboLoc.Location = new Point(0, 72);
-        _cboLoc.Size = new Size(180, 30);
-        _cboLoc.Items.AddRange(new object[] { "Chờ chế biến", "Tất cả món" });
-        _cboLoc.SelectedIndex = 0;
+    /// <summary>Gắn sự kiện cho các control đã tạo trong Designer.</summary>
+    private void GanSuKien()
+    {
         _cboLoc.SelectedIndexChanged += (_, _) =>
         {
             _chiChoCheBien = _cboLoc.SelectedIndex == 0;
             NapDuLieu();
         };
 
-        var btnSanSang = Theme.Primary("Đánh dấu sẵn sàng", 38);
-        btnSanSang.Location = new Point(190, 68);
-        btnSanSang.Size = new Size(180, 38);
-        btnSanSang.Click += (_, _) => DoiTrangThai("SanSang");
-
-        var btnDaPhucVu = Theme.Secondary("Đã phục vụ", 38);
-        btnDaPhucVu.Location = new Point(380, 68);
-        btnDaPhucVu.Size = new Size(130, 38);
-        btnDaPhucVu.Click += (_, _) => DoiTrangThai("DaPhucVu");
-
-        var btnNap = Theme.Secondary("Tải lại", 38);
-        btnNap.Location = new Point(520, 68);
-        btnNap.Size = new Size(100, 38);
-        btnNap.Click += (_, _) => NapDuLieu();
-
-        pnlTop.Controls.AddRange(new Control[]
-        {
-            lblTitle, _lblThongKe, _cboLoc, btnSanSang, btnDaPhucVu, btnNap
-        });
-
-        DungLuoi();
-
-        Controls.Add(_dgv);
-        Controls.Add(pnlTop);
-
-        _timer.Interval = 10000;
-        _timer.Tick += (_, _) => { if (Visible) NapDuLieu(); };
-        _timer.Start();
-
-        NapDuLieu();
-    }
-
-    private void DungLuoi()
-    {
-        _dgv.Dock = DockStyle.Fill;
-        _dgv.AllowUserToAddRows = false;
-        _dgv.AllowUserToDeleteRows = false;
-        _dgv.AllowUserToResizeRows = false;
-        _dgv.ReadOnly = true;
-        _dgv.MultiSelect = false;
-        _dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _dgv.RowHeadersVisible = false;
-        _dgv.BackgroundColor = Color.White;
-        _dgv.BorderStyle = BorderStyle.None;
-        _dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-        _dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-        _dgv.EnableHeadersVisualStyles = false;
-        _dgv.GridColor = Theme.Line;
-        _dgv.ColumnHeadersHeight = 38;
-        _dgv.RowTemplate.Height = 38;
-        _dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
-        {
-            BackColor = Color.FromArgb(248, 250, 252),
-            ForeColor = Theme.Muted,
-            Font = Theme.F(8.5f, FontStyle.Bold)
-        };
-        _dgv.DefaultCellStyle = new DataGridViewCellStyle
-        {
-            Font = Theme.F(9.5f),
-            ForeColor = Theme.TextColor,
-            SelectionBackColor = Theme.OrangeSoft,
-            SelectionForeColor = Theme.TextColor,
-            Padding = new Padding(6, 0, 6, 0)
-        };
-
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colBan", HeaderText = "Bàn", FillWeight = 14 });
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colMon", HeaderText = "Món", FillWeight = 32 });
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colSl", HeaderText = "SL", FillWeight = 8 });
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colGhiChu", HeaderText = "Ghi chú", FillWeight = 24 });
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colGio", HeaderText = "Giờ gọi", FillWeight = 10 });
-        _dgv.Columns.Add(new DataGridViewTextBoxColumn { Name = "colTrangThai", HeaderText = "Trạng thái", FillWeight = 14 });
-
-        _dgv.Columns["colSl"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        _dgv.Columns["colGio"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        _dgv.Columns["colTrangThai"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        _btnSanSang.Click += (_, _) => DoiTrangThai("SanSang");
+        _btnDaPhucVu.Click += (_, _) => DoiTrangThai("DaPhucVu");
+        _btnNap.Click += (_, _) => NapDuLieu();
 
         _dgv.CellFormatting += Dgv_CellFormatting;
         _dgv.CellDoubleClick += (_, e) =>
         {
             if (e.RowIndex >= 0) DoiTrangThai("SanSang");
         };
+
+        _timer.Tick += (_, _) => { if (Visible) NapDuLieu(); };
     }
 
     private void Dgv_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -224,16 +146,5 @@ public class UCBep : UserControl
             MessageBox.Show("Không tải được danh sách món cho bếp.\n" + ex.Message,
                 "Lỗi dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _timer.Stop();
-            _timer.Dispose();
-        }
-
-        base.Dispose(disposing);
     }
 }

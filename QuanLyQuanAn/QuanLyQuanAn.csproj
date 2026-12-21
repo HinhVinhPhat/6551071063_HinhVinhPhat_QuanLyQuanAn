@@ -11,6 +11,27 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="Views\UCQuanTri.Designer.cs">
+      <DependentUpon>UCQuanTri.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Views\UCBep.Designer.cs">
+      <DependentUpon>UCBep.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FormBan.Designer.cs">
+      <DependentUpon>FormBan.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FormChonBan.Designer.cs">
+      <DependentUpon>FormChonBan.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FormChonMonKhuyenMai.Designer.cs">
+      <DependentUpon>FormChonMonKhuyenMai.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FormThanhToan.Designer.cs">
+      <DependentUpon>FormThanhToan.cs</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.34" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.34">
       <PrivateAssets>all</PrivateAssets>
