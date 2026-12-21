@@ -7,7 +7,7 @@ namespace QuanLyQuanAn.Services;
 
 /// <summary>
 /// Xác thực đăng nhập / đăng ký dựa trên bảng TaiKhoan.
-/// Nếu chưa kết nối được cơ sở dữ liệu, cho phép đăng nhập bằng tài khoản mẫu
+/// Nếu chưa kết nối được SQL Server, cho phép đăng nhập bằng tài khoản mẫu
 /// để vẫn mở được giao diện chính khi demo.
 /// </summary>
 public static class AuthService
@@ -43,12 +43,17 @@ public static class AuthService
             if (!string.Equals(tk.MatKhauHash, hash, StringComparison.OrdinalIgnoreCase))
                 return new(false, "Mật khẩu không đúng.");
 
+            if (tk.TrangThai == "ChoDuyet")
+                return new(false, "Tài khoản đang chờ quản lý xác nhận.");
+            if (tk.TrangThai == "Khoa")
+                return new(false, "Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.");
+
             return new(true, "Đăng nhập thành công.",
                 tk.HoTen, tk.TenDangNhap, tk.VaiTro);
         }
         catch (Exception)
         {
-            // Không kết nối được cơ sở dữ liệu -> dùng tài khoản mẫu để xem giao diện.
+            // Không kết nối được SQL Server -> dùng tài khoản mẫu để xem giao diện.
             return DangNhapNgoaiTuyen(tenDangNhap, matKhau);
         }
     }
@@ -57,7 +62,7 @@ public static class AuthService
     {
         if (matKhau != "123456")
             return new(false,
-                "Không kết nối được cơ sở dữ liệu.\nTài khoản mẫu dùng mật khẩu 123456.");
+                "Không kết nối được SQL Server.\nTài khoản mẫu dùng mật khẩu 123456.");
 
         return tenDangNhap switch
         {
@@ -66,7 +71,7 @@ public static class AuthService
             "nhanvien" => new(true, "Đăng nhập ngoại tuyến (tài khoản mẫu).",
                 "Nhân viên quán", "nhanvien", "Nhân viên", true),
             _ => new(false,
-                "Không kết nối được cơ sở dữ liệu.\nChỉ đăng nhập được admin / nhanvien (mật khẩu 123456).")
+                "Không kết nối được SQL Server.\nChỉ đăng nhập được admin / nhanvien (mật khẩu 123456).")
         };
     }
 
@@ -89,11 +94,12 @@ public static class AuthService
                 TenDangNhap = tenDangNhap,
                 MatKhauHash = BamMatKhau(matKhau),
                 VaiTro = "Nhân viên",
+                TrangThai = "ChoDuyet",
                 NgayTao = DateTime.Now
             });
             db.SaveChanges();
 
-            return (true, "Đăng ký thành công. Bạn có thể đăng nhập ngay.");
+            return (true, "Đăng ký thành công. Vui lòng chờ quản lý xác nhận trước khi đăng nhập.");
         }
         catch (Exception ex)
         {

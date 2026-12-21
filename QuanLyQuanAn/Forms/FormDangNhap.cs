@@ -70,7 +70,7 @@ public partial class FormDangNhap : Form
         if (ketQua.NgoaiTuyen)
         {
             MessageBox.Show(
-                "Không kết nối được cơ sở dữ liệu nên đang dùng tài khoản mẫu.\n" +
+                "Không kết nối được SQL Server nên đang dùng tài khoản mẫu.\n" +
                 "Giao diện vẫn mở bình thường để xem trước.",
                 "Chế độ ngoại tuyến", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

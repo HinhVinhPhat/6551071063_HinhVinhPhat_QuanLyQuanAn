@@ -30,6 +30,17 @@ public static class ThongKePrinter
         var xongBangTop = false;
         var xongGhiChu = false;
 
+        // Xem trước và in thật dùng chung tài liệu: phải đặt lại từ đầu mỗi lần in.
+        taiLieu.BeginPrint += (_, _) =>
+        {
+            soTrang = 0;
+            dongTheoNgay = 0;
+            dongTop = 0;
+            xongBangNgay = false;
+            xongBangTop = false;
+            xongGhiChu = false;
+        };
+
         taiLieu.PrintPage += (_, e) =>
         {
             // Không dùng ClearType khi in để nét chữ tiếng Việt ổn định trên máy in.
@@ -53,14 +64,14 @@ public static class ThongKePrinter
             void VeChu(string text, Font font, float x, float yVe,
                 StringAlignment canh = StringAlignment.Near)
             {
-                var kichThuoc = g.MeasureString(text, font);
+                var kichThuoc = ChuIn.Do(g, text, font);
                 var xVe = canh switch
                 {
-                    StringAlignment.Far => phai - kichThuoc.Width,
+                    StringAlignment.Far => x - kichThuoc.Width,
                     StringAlignment.Center => trai + (phai - trai - kichThuoc.Width) / 2,
                     _ => x
                 };
-                g.DrawString(text, font, but, xVe, yVe);
+                ChuIn.Ve(g, text, font, but, xVe, yVe);
             }
 
             void VeChanTrang()
@@ -337,12 +348,12 @@ public static class ThongKePrinter
 
     private static string CatChu(Graphics g, string text, Font font, float maxWidth)
     {
-        if (string.IsNullOrEmpty(text) || g.MeasureString(text, font).Width <= maxWidth)
+        if (string.IsNullOrEmpty(text) || ChuIn.Do(g, text, font).Width <= maxWidth)
             return text;
 
         const string ellipsis = "...";
         var cat = text;
-        while (cat.Length > 1 && g.MeasureString(cat + ellipsis, font).Width > maxWidth)
+        while (cat.Length > 1 && ChuIn.Do(g, cat + ellipsis, font).Width > maxWidth)
             cat = cat[..^1];
 
         return cat.TrimEnd() + ellipsis;

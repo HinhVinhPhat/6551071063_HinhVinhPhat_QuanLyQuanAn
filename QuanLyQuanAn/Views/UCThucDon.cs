@@ -46,7 +46,7 @@ public partial class UCThucDon : UserControl
         NapDuLieu();
     }
 
-    /// <summary>Tải lại thực đơn từ cơ sở dữ liệu.</summary>
+    /// <summary>Tải lại thực đơn từ SQL Server.</summary>
     public void NapDuLieu()
     {
         dgvMon.Rows.Clear();
@@ -200,7 +200,7 @@ public partial class UCThucDon : UserControl
 
         if (_ngoaiTuyen)
         {
-            MessageBox.Show("Cần kết nối cơ sở dữ liệu để lưu món.",
+            MessageBox.Show("Cần kết nối SQL Server để lưu món.",
                 "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -254,7 +254,7 @@ public partial class UCThucDon : UserControl
 
         if (_ngoaiTuyen)
         {
-            MessageBox.Show("Cần kết nối cơ sở dữ liệu để xóa món.",
+            MessageBox.Show("Cần kết nối SQL Server để xóa món.",
                 "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -286,7 +286,7 @@ public partial class UCThucDon : UserControl
 
         if (_ngoaiTuyen)
         {
-            MessageBox.Show("Cần kết nối cơ sở dữ liệu để đổi trạng thái món.",
+            MessageBox.Show("Cần kết nối SQL Server để đổi trạng thái món.",
                 "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }

@@ -46,6 +46,9 @@ public static class HoaDonPrinter
 
             var dongHienTai = 0;
 
+            // Xem trước và in thật dùng chung tài liệu: phải đặt lại từ đầu mỗi lần in.
+            taiLieu.BeginPrint += (_, _) => dongHienTai = 0;
+
             taiLieu.PrintPage += (_, e) =>
             {
                 // Không dùng ClearType khi in: một số máy in/driver làm nét chữ tiếng Việt
@@ -68,15 +71,27 @@ public static class HoaDonPrinter
                 void VeChu(string text, Font font, float x, float yVe,
                     StringAlignment canh = StringAlignment.Near)
                 {
-                    var kichThuoc = e.Graphics.MeasureString(text, font);
+                    var kichThuoc = ChuIn.Do(e.Graphics, text, font);
                     var xVe = canh switch
                     {
-                        StringAlignment.Far => phai - kichThuoc.Width,
+                        StringAlignment.Far => x - kichThuoc.Width,
                         StringAlignment.Center => trai + (phai - trai - kichThuoc.Width) / 2,
                         _ => x
                     };
-                    e.Graphics.DrawString(text, font, but, xVe, yVe);
+                    ChuIn.Ve(e.Graphics, text, font, but, xVe, yVe);
                 }
+
+                // Vẽ đoạn chữ dài, tự xuống dòng để không đè cột khác hoặc tràn lề.
+                void VeDoan(string text, Font font, float x, float rong, float caoDong)
+                {
+                    foreach (var d in ChuIn.NgatDong(e.Graphics, text, font, rong))
+                    {
+                        VeChu(d, font, x, y);
+                        y += caoDong;
+                    }
+                }
+
+                e.HasMorePages = false;
 
                 if (dongHienTai == 0)
                 {
@@ -121,7 +136,6 @@ public static class HoaDonPrinter
                     }
 
                     var dong = duLieu.ChiTiet[dongHienTai];
-                    VeChu(dong.TenMon, fontThuong, trai, y);
                     VeChu(dong.SoLuong.ToString(), fontThuong, trai + 300, y,
                         StringAlignment.Far);
                     VeChu(dong.DonGia.ToString("N0"), fontThuong, trai + 400, y,
@@ -129,15 +143,20 @@ public static class HoaDonPrinter
                     VeChu(dong.ThanhTien.ToString("N0"), fontThuong, phai, y,
                         StringAlignment.Far);
 
-                    y += 22;
+                    VeDoan(dong.TenMon, fontThuong, trai, 260, 18);
+                    y += 4;
 
                     if (!string.IsNullOrWhiteSpace(dong.ComboChiTiet))
-                    {
-                        VeChu("   " + dong.ComboChiTiet, fontNho, trai, y);
-                        y += 18;
-                    }
+                        VeDoan(dong.ComboChiTiet, fontNho, trai + 12, phai - trai - 12, 18);
 
                     dongHienTai++;
+                }
+
+                // Phần tổng tiền không đủ chỗ thì chuyển sang trang sau.
+                if (y > duoi - 230)
+                {
+                    e.HasMorePages = true;
+                    return;
                 }
 
                 e.Graphics.DrawLine(Pens.Black, trai, y, phai, y);
@@ -179,8 +198,7 @@ public static class HoaDonPrinter
 
                 if (!string.IsNullOrWhiteSpace(duLieu.GhiChu))
                 {
-                    VeChu("Ghi chú: " + duLieu.GhiChu, fontNho, trai, y);
-                    y += 20;
+                    VeDoan("Ghi chú: " + duLieu.GhiChu, fontNho, trai, phai - trai, 18);
                 }
 
                 VeChu("Cảm ơn quý khách và hẹn gặp lại!", fontNho, trai, y,

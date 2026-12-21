@@ -18,4 +18,6 @@ public partial class TaiKhoan
     public string VaiTro { get; set; }
 
     public DateTime NgayTao { get; set; }
+
+    public string TrangThai { get; set; }
 }

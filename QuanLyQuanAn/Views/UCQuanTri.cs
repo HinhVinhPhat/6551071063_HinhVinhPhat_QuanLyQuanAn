@@ -18,6 +18,8 @@ public partial class UCQuanTri : UserControl
     private List<(int MonAnId, int SoLuong)> _dsMonChon = new();
     private List<(int MonAnId, int SoLuong)> _dsThanhPhanCombo = new();
 
+    private readonly UCTaiKhoan _taiKhoan = new();
+    private readonly TabPage _tabTaiKhoan = new("Tài khoản nhân viên");
     private int _dangChonKmId;
     private int _dangChonComboId;
     private int _dangChonTuyChonId;
@@ -27,6 +29,11 @@ public partial class UCQuanTri : UserControl
         InitializeComponent();
         CauHinhLuoi();
         GanSuKien();
+
+        _tabTaiKhoan.Controls.Add(_taiKhoan);
+        _tabs.TabPages.Add(_tabTaiKhoan);
+        _taiKhoan.SoChoDuyetThayDoi += so => _tabTaiKhoan.Text =
+            so > 0 ? $"Tài khoản nhân viên ({so} chờ duyệt)" : "Tài khoản nhân viên";
 
         if (LicenseManager.UsageMode != LicenseUsageMode.Designtime && !DesignMode)
             NapDuLieu();
@@ -706,7 +713,7 @@ public partial class UCQuanTri : UserControl
         MessageBox.Show(kq.Loi, kq.Ok ? "Thành công" : "Không lưu được",
             MessageBoxButtons.OK, kq.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
 
-        if (kq.Ok) NapCombo();
+        if (kq.Ok) NapDuLieu();
     }
 
     private void BtnXoaCombo_Click(object? sender, EventArgs e)
@@ -727,7 +734,7 @@ public partial class UCQuanTri : UserControl
         MessageBox.Show(kq.Loi, kq.Ok ? "Thành công" : "Không xóa được",
             MessageBoxButtons.OK, kq.Ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
 
-        if (kq.Ok) NapCombo();
+        if (kq.Ok) NapDuLieu();
     }
 
     private void BtnBatTatCombo_Click(object? sender, EventArgs e)
@@ -917,6 +924,8 @@ public partial class UCQuanTri : UserControl
     /// <summary>Tải lại danh sách khuyến mãi và cấu hình thanh toán.</summary>
     public void NapDuLieu()
     {
+        _taiKhoan.NapDuLieu();
+
         if (!DataService.CoKetNoi())
         {
             _dgvKhuyenMai.Rows.Clear();
@@ -984,7 +993,7 @@ public partial class UCQuanTri : UserControl
     {
         if (DataService.CoKetNoi()) return true;
 
-        MessageBox.Show("Cần kết nối cơ sở dữ liệu để dùng chức năng này.",
+        MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
             "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }

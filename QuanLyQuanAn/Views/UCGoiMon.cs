@@ -62,6 +62,12 @@ public partial class UCGoiMon : UserControl
         colDonGia.DefaultCellStyle.FormatProvider = vi;
         colThanhTien.DefaultCellStyle.FormatProvider = vi;
 
+        // Giảm giá và VAT chỉ hiển thị, không cho sửa khi gọi món.
+        txtGiamGia.ReadOnly = true;
+        txtVat.ReadOnly = true;
+        txtGiamGia.TabStop = false;
+        txtVat.TabStop = false;
+
         TaoChipLoai();
         _dangNap = false;
 
@@ -73,10 +79,7 @@ public partial class UCGoiMon : UserControl
         dgvOrder.SelectionChanged += DgvOrder_SelectionChanged;
         txtGhiChu.TextChanged += TxtGhiChu_TextChanged;
         txtGhiChu.Leave += (_, _) => LuuOrder();
-        txtGiamGia.Leave += (_, _) => LuuOrder();
-        txtVat.Leave += (_, _) => LuuOrder();
     }
-
     public void NapBan(int banId, string tenBan, string khuVuc, int soCho, bool coKhach)
     {
         _banId = banId;
@@ -953,7 +956,7 @@ public partial class UCGoiMon : UserControl
     {
         if (!_ngoaiTuyen) return true;
 
-        MessageBox.Show("Cần kết nối cơ sở dữ liệu để dùng chức năng này.",
+        MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
             "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }

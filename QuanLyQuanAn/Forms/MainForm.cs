@@ -115,7 +115,7 @@ public partial class MainForm : Form
     {
         _quanTri.NapDuLieu();
         MoManHinh(_quanTri, btnQuanTri, "Quản trị",
-            "Khuyến mãi và tài khoản nhận chuyển khoản");
+            "Khuyến mãi, chuyển khoản và tài khoản nhân viên");
     }
 
     private void SoDoBan_BanDuocChon(object? sender, BanCard card)
