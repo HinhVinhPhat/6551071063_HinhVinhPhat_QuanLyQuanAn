@@ -130,13 +130,9 @@ partial class UCQuanTri
 
     private void InitializeComponent()
     {
+        System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UCQuanTri));
         _tabs = new TabControl();
         _tabKm = new TabPage();
-        _pnlKmToolbar = new Panel();
-        _btnThemKm = new Button();
-        _btnXoaKm = new Button();
-        _btnBatTatKm = new Button();
-        _btnNapKm = new Button();
         _splitKm = new SplitContainer();
         _pnlKmGrid = new Panel();
         _dgvKhuyenMai = new DataGridView();
@@ -155,7 +151,6 @@ partial class UCQuanTri
         _cboLoaiGiam = new ComboBox();
         _lblGiaTri = new Label();
         _txtGiaTriKm = new TextBox();
-        _lblTietKiem = new Label();
         _lblTuKm = new Label();
         _dtpBatDau = new DateTimePicker();
         _lblDenKm = new Label();
@@ -166,14 +161,15 @@ partial class UCQuanTri
         _lblMonApDung = new Label();
         _btnChonMon = new Button();
         _txtMonDaChon = new TextBox();
+        _lblTietKiem = new Label();
         _btnLuuKm = new Button();
         _lblGhiChuKm = new Label();
+        _pnlKmToolbar = new Panel();
+        _btnThemKm = new Button();
+        _btnXoaKm = new Button();
+        _btnBatTatKm = new Button();
+        _btnNapKm = new Button();
         _tabCombo = new TabPage();
-        _pnlComboToolbar = new Panel();
-        _btnThemCombo = new Button();
-        _btnXoaCombo = new Button();
-        _btnBatTatCombo = new Button();
-        _btnNapCombo = new Button();
         _splitCombo = new SplitContainer();
         _pnlComboGrid = new Panel();
         _dgvCombo = new DataGridView();
@@ -201,6 +197,11 @@ partial class UCQuanTri
         _lblComboTomTat = new Label();
         _btnLuuCombo = new Button();
         _lblGhiChuCombo = new Label();
+        _pnlComboToolbar = new Panel();
+        _btnThemCombo = new Button();
+        _btnXoaCombo = new Button();
+        _btnBatTatCombo = new Button();
+        _btnNapCombo = new Button();
         _tabThanhToan = new TabPage();
         _pnlThanhToan = new Panel();
         _lblTtTitle = new Label();
@@ -221,10 +222,6 @@ partial class UCQuanTri
         _lblQrTrangThai = new Label();
         _btnXemQr = new Button();
         _tabGhiChu = new TabPage();
-        _pnlTuyChonToolbar = new Panel();
-        _btnThemTuyChon = new Button();
-        _btnXoaTuyChon = new Button();
-        _btnNapTuyChon = new Button();
         _splitTuyChon = new SplitContainer();
         _pnlTuyChonGrid = new Panel();
         _dgvTuyChon = new DataGridView();
@@ -240,10 +237,12 @@ partial class UCQuanTri
         _chkDangDung = new CheckBox();
         _btnLuuTuyChon = new Button();
         _lblGhiChuTuyChon = new Label();
-
+        _pnlTuyChonToolbar = new Panel();
+        _btnThemTuyChon = new Button();
+        _btnXoaTuyChon = new Button();
+        _btnNapTuyChon = new Button();
         _tabs.SuspendLayout();
         _tabKm.SuspendLayout();
-        _pnlKmToolbar.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_splitKm).BeginInit();
         _splitKm.Panel1.SuspendLayout();
         _splitKm.Panel2.SuspendLayout();
@@ -253,8 +252,8 @@ partial class UCQuanTri
         _pnlKmGridTitle.SuspendLayout();
         _pnlKmForm.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_numSoNguoiToiThieu).BeginInit();
+        _pnlKmToolbar.SuspendLayout();
         _tabCombo.SuspendLayout();
-        _pnlComboToolbar.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_splitCombo).BeginInit();
         _splitCombo.Panel1.SuspendLayout();
         _splitCombo.Panel2.SuspendLayout();
@@ -264,12 +263,12 @@ partial class UCQuanTri
         _pnlComboGridTitle.SuspendLayout();
         _pnlComboForm.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_numSoNguoiCombo).BeginInit();
+        _pnlComboToolbar.SuspendLayout();
         _tabThanhToan.SuspendLayout();
         _pnlThanhToan.SuspendLayout();
         _pnlQr.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_picQr).BeginInit();
         _tabGhiChu.SuspendLayout();
-        _pnlTuyChonToolbar.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_splitTuyChon).BeginInit();
         _splitTuyChon.Panel1.SuspendLayout();
         _splitTuyChon.Panel2.SuspendLayout();
@@ -279,326 +278,111 @@ partial class UCQuanTri
         _pnlTuyChonGridTitle.SuspendLayout();
         _pnlTuyChonForm.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)_numThuTu).BeginInit();
+        _pnlTuyChonToolbar.SuspendLayout();
         SuspendLayout();
-
-        // ===== TAB KHUYẾN MÃI – TOOLBAR =====
-        _pnlKmToolbar.Dock = DockStyle.Top;
-        _pnlKmToolbar.Height = 46;
-        _pnlKmToolbar.Name = "_pnlKmToolbar";
-
-        _btnThemKm.BackColor = Color.FromArgb(249, 115, 22);
-        _btnThemKm.Cursor = Cursors.Hand;
-        _btnThemKm.FlatAppearance.BorderSize = 0;
-        _btnThemKm.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnThemKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnThemKm.FlatStyle = FlatStyle.Flat;
-        _btnThemKm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnThemKm.ForeColor = Color.White;
-        _btnThemKm.Location = new Point(0, 0);
-        _btnThemKm.Name = "_btnThemKm";
-        _btnThemKm.Size = new Size(175, 38);
-        _btnThemKm.Text = "+ Thêm khuyến mãi";
-        _btnThemKm.UseVisualStyleBackColor = false;
-
-        _btnXoaKm.BackColor = Color.White;
-        _btnXoaKm.Cursor = Cursors.Hand;
-        _btnXoaKm.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
-        _btnXoaKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
-        _btnXoaKm.FlatStyle = FlatStyle.Flat;
-        _btnXoaKm.Font = new Font("Segoe UI", 9.5F);
-        _btnXoaKm.ForeColor = Color.FromArgb(239, 68, 68);
-        _btnXoaKm.Location = new Point(185, 0);
-        _btnXoaKm.Name = "_btnXoaKm";
-        _btnXoaKm.Size = new Size(90, 38);
-        _btnXoaKm.Text = "Xóa";
-
-        _btnBatTatKm.BackColor = Color.White;
-        _btnBatTatKm.Cursor = Cursors.Hand;
-        _btnBatTatKm.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnBatTatKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnBatTatKm.FlatStyle = FlatStyle.Flat;
-        _btnBatTatKm.Font = new Font("Segoe UI", 9.5F);
-        _btnBatTatKm.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnBatTatKm.Location = new Point(285, 0);
-        _btnBatTatKm.Name = "_btnBatTatKm";
-        _btnBatTatKm.Size = new Size(110, 38);
-        _btnBatTatKm.Text = "Bật / tắt";
-
-        _btnNapKm.BackColor = Color.White;
-        _btnNapKm.Cursor = Cursors.Hand;
-        _btnNapKm.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnNapKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnNapKm.FlatStyle = FlatStyle.Flat;
-        _btnNapKm.Font = new Font("Segoe UI", 9.5F);
-        _btnNapKm.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnNapKm.Location = new Point(405, 0);
-        _btnNapKm.Name = "_btnNapKm";
-        _btnNapKm.Size = new Size(100, 38);
-        _btnNapKm.Text = "Tải lại";
-
-        _pnlKmToolbar.Controls.Add(_btnThemKm);
-        _pnlKmToolbar.Controls.Add(_btnXoaKm);
-        _pnlKmToolbar.Controls.Add(_btnBatTatKm);
-        _pnlKmToolbar.Controls.Add(_btnNapKm);
-
-        // ===== TAB KHUYẾN MÃI – SPLIT =====
+        //
+        // _tabs
+        //
+        _tabs.Controls.Add(_tabKm);
+        _tabs.Controls.Add(_tabCombo);
+        _tabs.Controls.Add(_tabThanhToan);
+        _tabs.Controls.Add(_tabGhiChu);
+        _tabs.Dock = DockStyle.Fill;
+        _tabs.Font = new Font("Segoe UI", 10F);
+        _tabs.Location = new Point(23, 27);
+        _tabs.Margin = new Padding(3, 4, 3, 4);
+        _tabs.Name = "_tabs";
+        _tabs.Padding = new Point(16, 6);
+        _tabs.SelectedIndex = 0;
+        _tabs.Size = new Size(1380, 495);
+        _tabs.TabIndex = 0;
+        //
+        // _tabKm
+        //
+        _tabKm.BackColor = Color.FromArgb(241, 245, 249);
+        _tabKm.Controls.Add(_splitKm);
+        _tabKm.Controls.Add(_pnlKmToolbar);
+        _tabKm.Location = new Point(4, 38);
+        _tabKm.Margin = new Padding(3, 4, 3, 4);
+        _tabKm.Name = "_tabKm";
+        _tabKm.Padding = new Padding(14, 16, 14, 16);
+        _tabKm.Size = new Size(1372, 453);
+        _tabKm.TabIndex = 0;
+        _tabKm.Text = "Khuyến mãi";
+        //
+        // _splitKm
+        //
         _splitKm.BackColor = Color.FromArgb(241, 245, 249);
         _splitKm.Dock = DockStyle.Fill;
         _splitKm.FixedPanel = FixedPanel.Panel2;
-        _splitKm.Location = new Point(12, 58);
+        _splitKm.Location = new Point(14, 77);
+        _splitKm.Margin = new Padding(3, 4, 3, 4);
         _splitKm.Name = "_splitKm";
-        _splitKm.Orientation = Orientation.Vertical;
+        //
+        // _splitKm.Panel1
+        //
+        _splitKm.Panel1.Controls.Add(_pnlKmGrid);
         _splitKm.Panel1MinSize = 500;
+        //
+        // _splitKm.Panel2
+        //
+        _splitKm.Panel2.Controls.Add(_pnlKmForm);
         _splitKm.Panel2MinSize = 390;
-        _splitKm.Size = new Size(1100, 640);
-        _splitKm.SplitterDistance = 700;
-        _splitKm.SplitterWidth = 10;
+        _splitKm.Size = new Size(1344, 360);
+        _splitKm.SplitterDistance = 880;
+        _splitKm.SplitterWidth = 11;
         _splitKm.TabIndex = 1;
-
+        //
+        // _pnlKmGrid
+        //
         _pnlKmGrid.BackColor = Color.White;
-        _pnlKmGrid.Dock = DockStyle.Fill;
-        _pnlKmGrid.Name = "_pnlKmGrid";
-
-        _dgvKhuyenMai.Dock = DockStyle.Fill;
-        _dgvKhuyenMai.Name = "_dgvKhuyenMai";
         _pnlKmGrid.Controls.Add(_dgvKhuyenMai);
-
+        _pnlKmGrid.Controls.Add(_pnlKmGridTitle);
+        _pnlKmGrid.Dock = DockStyle.Fill;
+        _pnlKmGrid.Location = new Point(0, 0);
+        _pnlKmGrid.Margin = new Padding(3, 4, 3, 4);
+        _pnlKmGrid.Name = "_pnlKmGrid";
+        _pnlKmGrid.Size = new Size(880, 360);
+        _pnlKmGrid.TabIndex = 0;
+        //
+        // _dgvKhuyenMai
+        //
+        _dgvKhuyenMai.ColumnHeadersHeight = 29;
+        _dgvKhuyenMai.Dock = DockStyle.Fill;
+        _dgvKhuyenMai.Location = new Point(0, 59);
+        _dgvKhuyenMai.Margin = new Padding(3, 4, 3, 4);
+        _dgvKhuyenMai.Name = "_dgvKhuyenMai";
+        _dgvKhuyenMai.RowHeadersWidth = 51;
+        _dgvKhuyenMai.Size = new Size(880, 301);
+        _dgvKhuyenMai.TabIndex = 0;
+        //
+        // _pnlKmGridTitle
+        //
         _pnlKmGridTitle.BackColor = Color.White;
+        _pnlKmGridTitle.Controls.Add(_lblKmGridTitle);
         _pnlKmGridTitle.Dock = DockStyle.Top;
-        _pnlKmGridTitle.Height = 44;
+        _pnlKmGridTitle.Location = new Point(0, 0);
+        _pnlKmGridTitle.Margin = new Padding(3, 4, 3, 4);
         _pnlKmGridTitle.Name = "_pnlKmGridTitle";
-
+        _pnlKmGridTitle.Size = new Size(880, 59);
+        _pnlKmGridTitle.TabIndex = 1;
+        //
+        // _lblKmGridTitle
+        //
         _lblKmGridTitle.AutoSize = true;
         _lblKmGridTitle.BackColor = Color.Transparent;
         _lblKmGridTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         _lblKmGridTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblKmGridTitle.Location = new Point(14, 12);
+        _lblKmGridTitle.Location = new Point(16, 16);
         _lblKmGridTitle.Name = "_lblKmGridTitle";
+        _lblKmGridTitle.Size = new Size(210, 25);
+        _lblKmGridTitle.TabIndex = 0;
         _lblKmGridTitle.Text = "Danh sách khuyến mãi";
-        _pnlKmGridTitle.Controls.Add(_lblKmGridTitle);
-
-        _pnlKmGrid.Controls.Add(_pnlKmGridTitle);
-        _splitKm.Panel1.Controls.Add(_pnlKmGrid);
-
-        // ===== TAB KHUYẾN MÃI – FORM =====
+        //
+        // _pnlKmForm
+        //
         _pnlKmForm.AutoScroll = true;
         _pnlKmForm.BackColor = Color.White;
-        _pnlKmForm.Dock = DockStyle.Fill;
-        _pnlKmForm.Name = "_pnlKmForm";
-        _pnlKmForm.Padding = new Padding(16);
-
-        _lblKmFormTitle.AutoSize = true;
-        _lblKmFormTitle.BackColor = Color.Transparent;
-        _lblKmFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        _lblKmFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblKmFormTitle.Location = new Point(16, 12);
-        _lblKmFormTitle.Name = "_lblKmFormTitle";
-        _lblKmFormTitle.Text = "Thông tin khuyến mãi";
-
-        _lblDangChonKm.AutoSize = true;
-        _lblDangChonKm.BackColor = Color.Transparent;
-        _lblDangChonKm.Font = new Font("Segoe UI", 8.5F);
-        _lblDangChonKm.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblDangChonKm.Location = new Point(16, 38);
-        _lblDangChonKm.Name = "_lblDangChonKm";
-        _lblDangChonKm.Text = "Khuyến mãi mới";
-
-        _lblTenKm.AutoSize = true;
-        _lblTenKm.BackColor = Color.Transparent;
-        _lblTenKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblTenKm.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblTenKm.Location = new Point(16, 64);
-        _lblTenKm.Name = "_lblTenKm";
-        _lblTenKm.Text = "Tên khuyến mãi";
-
-        _txtTenKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _txtTenKm.BackColor = Color.White;
-        _txtTenKm.BorderStyle = BorderStyle.FixedSingle;
-        _txtTenKm.Font = new Font("Segoe UI", 10F);
-        _txtTenKm.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtTenKm.Location = new Point(16, 82);
-        _txtTenKm.Name = "_txtTenKm";
-        _txtTenKm.Size = new Size(360, 28);
-
-        _lblMoTaKm.AutoSize = true;
-        _lblMoTaKm.BackColor = Color.Transparent;
-        _lblMoTaKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblMoTaKm.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblMoTaKm.Location = new Point(16, 118);
-        _lblMoTaKm.Name = "_lblMoTaKm";
-        _lblMoTaKm.Text = "Mô tả";
-
-        _txtMoTaKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _txtMoTaKm.BackColor = Color.White;
-        _txtMoTaKm.BorderStyle = BorderStyle.FixedSingle;
-        _txtMoTaKm.Font = new Font("Segoe UI", 10F);
-        _txtMoTaKm.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtMoTaKm.Location = new Point(16, 136);
-        _txtMoTaKm.Name = "_txtMoTaKm";
-        _txtMoTaKm.Size = new Size(360, 28);
-
-        _lblLoaiApDung.AutoSize = true;
-        _lblLoaiApDung.BackColor = Color.Transparent;
-        _lblLoaiApDung.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblLoaiApDung.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblLoaiApDung.Location = new Point(16, 172);
-        _lblLoaiApDung.Name = "_lblLoaiApDung";
-        _lblLoaiApDung.Text = "Loại áp dụng";
-
-        _cboLoaiApDung.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboLoaiApDung.Font = new Font("Segoe UI", 9.5F);
-        _cboLoaiApDung.Items.AddRange(new object[] { "Toàn hóa đơn", "Theo món", "Theo combo" });
-        _cboLoaiApDung.Location = new Point(16, 190);
-        _cboLoaiApDung.Name = "_cboLoaiApDung";
-        _cboLoaiApDung.Size = new Size(170, 30);
-
-        _lblLoaiGiam.AutoSize = true;
-        _lblLoaiGiam.BackColor = Color.Transparent;
-        _lblLoaiGiam.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblLoaiGiam.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblLoaiGiam.Location = new Point(206, 172);
-        _lblLoaiGiam.Name = "_lblLoaiGiam";
-        _lblLoaiGiam.Text = "Loại giảm";
-
-        _cboLoaiGiam.DropDownStyle = ComboBoxStyle.DropDownList;
-        _cboLoaiGiam.Font = new Font("Segoe UI", 9.5F);
-        _cboLoaiGiam.Items.AddRange(new object[] { "Giảm theo %", "Giảm số tiền" });
-        _cboLoaiGiam.Location = new Point(206, 190);
-        _cboLoaiGiam.Name = "_cboLoaiGiam";
-        _cboLoaiGiam.Size = new Size(170, 30);
-
-        _lblGiaTri.AutoSize = true;
-        _lblGiaTri.BackColor = Color.Transparent;
-        _lblGiaTri.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblGiaTri.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblGiaTri.Location = new Point(16, 228);
-        _lblGiaTri.Name = "_lblGiaTri";
-        _lblGiaTri.Text = "Giá trị giảm";
-
-        _txtGiaTriKm.BackColor = Color.White;
-        _txtGiaTriKm.BorderStyle = BorderStyle.FixedSingle;
-        _txtGiaTriKm.Font = new Font("Segoe UI", 10F);
-        _txtGiaTriKm.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtGiaTriKm.Location = new Point(16, 246);
-        _txtGiaTriKm.Name = "_txtGiaTriKm";
-        _txtGiaTriKm.Size = new Size(170, 28);
-        _txtGiaTriKm.TextAlign = HorizontalAlignment.Right;
-
-        _lblTietKiem.AutoSize = true;
-        _lblTietKiem.BackColor = Color.Transparent;
-        _lblTietKiem.Font = new Font("Segoe UI", 8.5F);
-        _lblTietKiem.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblTietKiem.Location = new Point(196, 248);
-        _lblTietKiem.MaximumSize = new Size(180, 44);
-        _lblTietKiem.Name = "_lblTietKiem";
-
-        _lblTuKm.AutoSize = true;
-        _lblTuKm.BackColor = Color.Transparent;
-        _lblTuKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblTuKm.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblTuKm.Location = new Point(16, 284);
-        _lblTuKm.Name = "_lblTuKm";
-        _lblTuKm.Text = "Từ ngày";
-
-        _dtpBatDau.CustomFormat = "dd/MM/yyyy";
-        _dtpBatDau.Format = DateTimePickerFormat.Custom;
-        _dtpBatDau.Location = new Point(16, 302);
-        _dtpBatDau.Name = "_dtpBatDau";
-        _dtpBatDau.Size = new Size(170, 28);
-
-        _lblDenKm.AutoSize = true;
-        _lblDenKm.BackColor = Color.Transparent;
-        _lblDenKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblDenKm.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblDenKm.Location = new Point(206, 284);
-        _lblDenKm.Name = "_lblDenKm";
-        _lblDenKm.Text = "Đến ngày";
-
-        _dtpKetThuc.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _dtpKetThuc.CustomFormat = "dd/MM/yyyy";
-        _dtpKetThuc.Format = DateTimePickerFormat.Custom;
-        _dtpKetThuc.Location = new Point(206, 302);
-        _dtpKetThuc.Name = "_dtpKetThuc";
-        _dtpKetThuc.Size = new Size(170, 28);
-
-        _lblSoNguoiToiThieu.AutoSize = true;
-        _lblSoNguoiToiThieu.BackColor = Color.Transparent;
-        _lblSoNguoiToiThieu.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblSoNguoiToiThieu.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblSoNguoiToiThieu.Location = new Point(16, 340);
-        _lblSoNguoiToiThieu.Name = "_lblSoNguoiToiThieu";
-        _lblSoNguoiToiThieu.Text = "Số người tối thiểu (0 = không giới hạn)";
-
-        _numSoNguoiToiThieu.Font = new Font("Segoe UI", 9.5F);
-        _numSoNguoiToiThieu.Location = new Point(16, 358);
-        _numSoNguoiToiThieu.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
-        _numSoNguoiToiThieu.Name = "_numSoNguoiToiThieu";
-        _numSoNguoiToiThieu.Size = new Size(120, 28);
-
-        _chkHoatDong.AutoSize = true;
-        _chkHoatDong.Font = new Font("Segoe UI", 9.5F);
-        _chkHoatDong.Location = new Point(206, 360);
-        _chkHoatDong.Name = "_chkHoatDong";
-        _chkHoatDong.Text = "Đang hoạt động";
-
-        _lblMonApDung.AutoSize = true;
-        _lblMonApDung.BackColor = Color.Transparent;
-        _lblMonApDung.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblMonApDung.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblMonApDung.Location = new Point(16, 398);
-        _lblMonApDung.Name = "_lblMonApDung";
-        _lblMonApDung.Text = "Món áp dụng / thành phần combo";
-
-        _btnChonMon.BackColor = Color.White;
-        _btnChonMon.Cursor = Cursors.Hand;
-        _btnChonMon.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnChonMon.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnChonMon.FlatStyle = FlatStyle.Flat;
-        _btnChonMon.Font = new Font("Segoe UI", 9.5F);
-        _btnChonMon.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnChonMon.Location = new Point(16, 416);
-        _btnChonMon.Name = "_btnChonMon";
-        _btnChonMon.Size = new Size(210, 34);
-        _btnChonMon.Text = "Chọn món áp dụng";
-
-        _txtMonDaChon.BackColor = Color.FromArgb(248, 250, 252);
-        _txtMonDaChon.BorderStyle = BorderStyle.FixedSingle;
-        _txtMonDaChon.Font = new Font("Segoe UI", 9F);
-        _txtMonDaChon.ForeColor = Color.FromArgb(51, 65, 85);
-        _txtMonDaChon.Location = new Point(16, 456);
-        _txtMonDaChon.Multiline = true;
-        _txtMonDaChon.Name = "_txtMonDaChon";
-        _txtMonDaChon.ReadOnly = true;
-        _txtMonDaChon.ScrollBars = ScrollBars.Vertical;
-        _txtMonDaChon.Size = new Size(360, 64);
-        _txtMonDaChon.TabStop = false;
-        _txtMonDaChon.Text = "Chưa chọn món nào.";
-        _txtMonDaChon.WordWrap = true;
-
-        _btnLuuKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _btnLuuKm.BackColor = Color.FromArgb(249, 115, 22);
-        _btnLuuKm.Cursor = Cursors.Hand;
-        _btnLuuKm.FlatAppearance.BorderSize = 0;
-        _btnLuuKm.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnLuuKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnLuuKm.FlatStyle = FlatStyle.Flat;
-        _btnLuuKm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnLuuKm.ForeColor = Color.White;
-        _btnLuuKm.Location = new Point(16, 532);
-        _btnLuuKm.Name = "_btnLuuKm";
-        _btnLuuKm.Size = new Size(360, 42);
-        _btnLuuKm.Text = "Lưu khuyến mãi";
-        _btnLuuKm.UseVisualStyleBackColor = false;
-
-        _lblGhiChuKm.AutoSize = true;
-        _lblGhiChuKm.BackColor = Color.Transparent;
-        _lblGhiChuKm.Font = new Font("Segoe UI", 8.5F);
-        _lblGhiChuKm.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblGhiChuKm.Location = new Point(16, 584);
-        _lblGhiChuKm.MaximumSize = new Size(360, 100);
-        _lblGhiChuKm.Name = "_lblGhiChuKm";
-        _lblGhiChuKm.Text = "Khuyến mãi toàn hóa đơn hiện trong hộp thoại thanh toán. Khuyến mãi theo món hiện badge trên thẻ món khi gọi món. Combo hiện thành mục riêng ở màn hình gọi món. Khuyến mãi đã dùng trong hóa đơn vẫn có thể xóa; hệ thống chỉ ẩn khỏi danh sách và giữ lại lịch sử hóa đơn.";
-
         _pnlKmForm.Controls.Add(_lblKmFormTitle);
         _pnlKmForm.Controls.Add(_lblDangChonKm);
         _pnlKmForm.Controls.Add(_lblTenKm);
@@ -624,306 +408,490 @@ partial class UCQuanTri
         _pnlKmForm.Controls.Add(_lblTietKiem);
         _pnlKmForm.Controls.Add(_btnLuuKm);
         _pnlKmForm.Controls.Add(_lblGhiChuKm);
-        _splitKm.Panel2.Controls.Add(_pnlKmForm);
-
-        _tabKm.BackColor = Color.FromArgb(241, 245, 249);
-        _tabKm.Controls.Add(_splitKm);
-        _tabKm.Controls.Add(_pnlKmToolbar);
-        _tabKm.Location = new Point(4, 28);
-        _tabKm.Name = "_tabKm";
-        _tabKm.Padding = new Padding(12);
-        _tabKm.Size = new Size(1124, 710);
-        _tabKm.TabIndex = 0;
-        _tabKm.Text = "Khuyến mãi";
-
-        // ===== TAB COMBO – TOOLBAR =====
-        _pnlComboToolbar.Dock = DockStyle.Top;
-        _pnlComboToolbar.Height = 46;
-        _pnlComboToolbar.Name = "_pnlComboToolbar";
-
-        _btnThemCombo.BackColor = Color.FromArgb(249, 115, 22);
-        _btnThemCombo.Cursor = Cursors.Hand;
-        _btnThemCombo.FlatAppearance.BorderSize = 0;
-        _btnThemCombo.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnThemCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnThemCombo.FlatStyle = FlatStyle.Flat;
-        _btnThemCombo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnThemCombo.ForeColor = Color.White;
-        _btnThemCombo.Location = new Point(0, 0);
-        _btnThemCombo.Name = "_btnThemCombo";
-        _btnThemCombo.Size = new Size(150, 38);
-        _btnThemCombo.Text = "+ Thêm combo";
-        _btnThemCombo.UseVisualStyleBackColor = false;
-
-        _btnXoaCombo.BackColor = Color.White;
-        _btnXoaCombo.Cursor = Cursors.Hand;
-        _btnXoaCombo.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
-        _btnXoaCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
-        _btnXoaCombo.FlatStyle = FlatStyle.Flat;
-        _btnXoaCombo.Font = new Font("Segoe UI", 9.5F);
-        _btnXoaCombo.ForeColor = Color.FromArgb(239, 68, 68);
-        _btnXoaCombo.Location = new Point(160, 0);
-        _btnXoaCombo.Name = "_btnXoaCombo";
-        _btnXoaCombo.Size = new Size(90, 38);
-        _btnXoaCombo.Text = "Xóa";
-
-        _btnBatTatCombo.BackColor = Color.White;
-        _btnBatTatCombo.Cursor = Cursors.Hand;
-        _btnBatTatCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnBatTatCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnBatTatCombo.FlatStyle = FlatStyle.Flat;
-        _btnBatTatCombo.Font = new Font("Segoe UI", 9.5F);
-        _btnBatTatCombo.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnBatTatCombo.Location = new Point(260, 0);
-        _btnBatTatCombo.Name = "_btnBatTatCombo";
-        _btnBatTatCombo.Size = new Size(110, 38);
-        _btnBatTatCombo.Text = "Bật / tắt";
-
-        _btnNapCombo.BackColor = Color.White;
-        _btnNapCombo.Cursor = Cursors.Hand;
-        _btnNapCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnNapCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnNapCombo.FlatStyle = FlatStyle.Flat;
-        _btnNapCombo.Font = new Font("Segoe UI", 9.5F);
-        _btnNapCombo.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnNapCombo.Location = new Point(380, 0);
-        _btnNapCombo.Name = "_btnNapCombo";
-        _btnNapCombo.Size = new Size(100, 38);
-        _btnNapCombo.Text = "Tải lại";
-
-        _pnlComboToolbar.Controls.Add(_btnThemCombo);
-        _pnlComboToolbar.Controls.Add(_btnXoaCombo);
-        _pnlComboToolbar.Controls.Add(_btnBatTatCombo);
-        _pnlComboToolbar.Controls.Add(_btnNapCombo);
-
-        // ===== TAB COMBO – SPLIT =====
+        _pnlKmForm.Dock = DockStyle.Fill;
+        _pnlKmForm.Location = new Point(0, 0);
+        _pnlKmForm.Margin = new Padding(3, 4, 3, 4);
+        _pnlKmForm.Name = "_pnlKmForm";
+        _pnlKmForm.Padding = new Padding(18, 21, 18, 21);
+        _pnlKmForm.Size = new Size(453, 360);
+        _pnlKmForm.TabIndex = 0;
+        //
+        // _lblKmFormTitle
+        //
+        _lblKmFormTitle.AutoSize = true;
+        _lblKmFormTitle.BackColor = Color.Transparent;
+        _lblKmFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        _lblKmFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+        _lblKmFormTitle.Location = new Point(18, 16);
+        _lblKmFormTitle.Name = "_lblKmFormTitle";
+        _lblKmFormTitle.Size = new Size(207, 25);
+        _lblKmFormTitle.TabIndex = 0;
+        _lblKmFormTitle.Text = "Thông tin khuyến mãi";
+        //
+        // _lblDangChonKm
+        //
+        _lblDangChonKm.AutoSize = true;
+        _lblDangChonKm.BackColor = Color.Transparent;
+        _lblDangChonKm.Font = new Font("Segoe UI", 8.5F);
+        _lblDangChonKm.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblDangChonKm.Location = new Point(18, 51);
+        _lblDangChonKm.Name = "_lblDangChonKm";
+        _lblDangChonKm.Size = new Size(116, 20);
+        _lblDangChonKm.TabIndex = 1;
+        _lblDangChonKm.Text = "Khuyến mãi mới";
+        //
+        // _lblTenKm
+        //
+        _lblTenKm.AutoSize = true;
+        _lblTenKm.BackColor = Color.Transparent;
+        _lblTenKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblTenKm.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblTenKm.Location = new Point(18, 85);
+        _lblTenKm.Name = "_lblTenKm";
+        _lblTenKm.Size = new Size(119, 20);
+        _lblTenKm.TabIndex = 2;
+        _lblTenKm.Text = "Tên khuyến mãi";
+        //
+        // _txtTenKm
+        //
+        _txtTenKm.BackColor = Color.White;
+        _txtTenKm.BorderStyle = BorderStyle.FixedSingle;
+        _txtTenKm.Font = new Font("Segoe UI", 10F);
+        _txtTenKm.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtTenKm.Location = new Point(18, 109);
+        _txtTenKm.Margin = new Padding(3, 4, 3, 4);
+        _txtTenKm.Name = "_txtTenKm";
+        _txtTenKm.Size = new Size(411, 30);
+        _txtTenKm.TabIndex = 3;
+        //
+        // _lblMoTaKm
+        //
+        _lblMoTaKm.AutoSize = true;
+        _lblMoTaKm.BackColor = Color.Transparent;
+        _lblMoTaKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblMoTaKm.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblMoTaKm.Location = new Point(18, 157);
+        _lblMoTaKm.Name = "_lblMoTaKm";
+        _lblMoTaKm.Size = new Size(50, 20);
+        _lblMoTaKm.TabIndex = 4;
+        _lblMoTaKm.Text = "Mô tả";
+        //
+        // _txtMoTaKm
+        //
+        _txtMoTaKm.BackColor = Color.White;
+        _txtMoTaKm.BorderStyle = BorderStyle.FixedSingle;
+        _txtMoTaKm.Font = new Font("Segoe UI", 10F);
+        _txtMoTaKm.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtMoTaKm.Location = new Point(18, 181);
+        _txtMoTaKm.Margin = new Padding(3, 4, 3, 4);
+        _txtMoTaKm.Name = "_txtMoTaKm";
+        _txtMoTaKm.Size = new Size(411, 30);
+        _txtMoTaKm.TabIndex = 5;
+        //
+        // _lblLoaiApDung
+        //
+        _lblLoaiApDung.AutoSize = true;
+        _lblLoaiApDung.BackColor = Color.Transparent;
+        _lblLoaiApDung.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblLoaiApDung.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblLoaiApDung.Location = new Point(18, 229);
+        _lblLoaiApDung.Name = "_lblLoaiApDung";
+        _lblLoaiApDung.Size = new Size(99, 20);
+        _lblLoaiApDung.TabIndex = 6;
+        _lblLoaiApDung.Text = "Loại áp dụng";
+        //
+        // _cboLoaiApDung
+        //
+        _cboLoaiApDung.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboLoaiApDung.Font = new Font("Segoe UI", 9.5F);
+        _cboLoaiApDung.Items.AddRange(new object[] { "Toàn hóa đơn", "Theo món", "Theo combo" });
+        _cboLoaiApDung.Location = new Point(18, 253);
+        _cboLoaiApDung.Margin = new Padding(3, 4, 3, 4);
+        _cboLoaiApDung.Name = "_cboLoaiApDung";
+        _cboLoaiApDung.Size = new Size(194, 29);
+        _cboLoaiApDung.TabIndex = 7;
+        //
+        // _lblLoaiGiam
+        //
+        _lblLoaiGiam.AutoSize = true;
+        _lblLoaiGiam.BackColor = Color.Transparent;
+        _lblLoaiGiam.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblLoaiGiam.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblLoaiGiam.Location = new Point(235, 229);
+        _lblLoaiGiam.Name = "_lblLoaiGiam";
+        _lblLoaiGiam.Size = new Size(77, 20);
+        _lblLoaiGiam.TabIndex = 8;
+        _lblLoaiGiam.Text = "Loại giảm";
+        //
+        // _cboLoaiGiam
+        //
+        _cboLoaiGiam.DropDownStyle = ComboBoxStyle.DropDownList;
+        _cboLoaiGiam.Font = new Font("Segoe UI", 9.5F);
+        _cboLoaiGiam.Items.AddRange(new object[] { "Giảm theo %", "Giảm số tiền" });
+        _cboLoaiGiam.Location = new Point(235, 253);
+        _cboLoaiGiam.Margin = new Padding(3, 4, 3, 4);
+        _cboLoaiGiam.Name = "_cboLoaiGiam";
+        _cboLoaiGiam.Size = new Size(194, 29);
+        _cboLoaiGiam.TabIndex = 9;
+        //
+        // _lblGiaTri
+        //
+        _lblGiaTri.AutoSize = true;
+        _lblGiaTri.BackColor = Color.Transparent;
+        _lblGiaTri.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblGiaTri.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblGiaTri.Location = new Point(18, 304);
+        _lblGiaTri.Name = "_lblGiaTri";
+        _lblGiaTri.Size = new Size(91, 20);
+        _lblGiaTri.TabIndex = 10;
+        _lblGiaTri.Text = "Giá trị giảm";
+        //
+        // _txtGiaTriKm
+        //
+        _txtGiaTriKm.BackColor = Color.White;
+        _txtGiaTriKm.BorderStyle = BorderStyle.FixedSingle;
+        _txtGiaTriKm.Font = new Font("Segoe UI", 10F);
+        _txtGiaTriKm.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtGiaTriKm.Location = new Point(18, 328);
+        _txtGiaTriKm.Margin = new Padding(3, 4, 3, 4);
+        _txtGiaTriKm.Name = "_txtGiaTriKm";
+        _txtGiaTriKm.Size = new Size(194, 30);
+        _txtGiaTriKm.TabIndex = 11;
+        _txtGiaTriKm.TextAlign = HorizontalAlignment.Right;
+        //
+        // _lblTuKm
+        //
+        _lblTuKm.AutoSize = true;
+        _lblTuKm.BackColor = Color.Transparent;
+        _lblTuKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblTuKm.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblTuKm.Location = new Point(18, 379);
+        _lblTuKm.Name = "_lblTuKm";
+        _lblTuKm.Size = new Size(66, 20);
+        _lblTuKm.TabIndex = 12;
+        _lblTuKm.Text = "Từ ngày";
+        //
+        // _dtpBatDau
+        //
+        _dtpBatDau.CustomFormat = "dd/MM/yyyy";
+        _dtpBatDau.Format = DateTimePickerFormat.Custom;
+        _dtpBatDau.Location = new Point(18, 403);
+        _dtpBatDau.Margin = new Padding(3, 4, 3, 4);
+        _dtpBatDau.Name = "_dtpBatDau";
+        _dtpBatDau.Size = new Size(194, 30);
+        _dtpBatDau.TabIndex = 13;
+        //
+        // _lblDenKm
+        //
+        _lblDenKm.AutoSize = true;
+        _lblDenKm.BackColor = Color.Transparent;
+        _lblDenKm.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblDenKm.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblDenKm.Location = new Point(235, 379);
+        _lblDenKm.Name = "_lblDenKm";
+        _lblDenKm.Size = new Size(75, 20);
+        _lblDenKm.TabIndex = 14;
+        _lblDenKm.Text = "Đến ngày";
+        //
+        // _dtpKetThuc
+        //
+        _dtpKetThuc.CustomFormat = "dd/MM/yyyy";
+        _dtpKetThuc.Format = DateTimePickerFormat.Custom;
+        _dtpKetThuc.Location = new Point(235, 403);
+        _dtpKetThuc.Margin = new Padding(3, 4, 3, 4);
+        _dtpKetThuc.Name = "_dtpKetThuc";
+        _dtpKetThuc.Size = new Size(194, 30);
+        _dtpKetThuc.TabIndex = 15;
+        //
+        // _lblSoNguoiToiThieu
+        //
+        _lblSoNguoiToiThieu.AutoSize = true;
+        _lblSoNguoiToiThieu.BackColor = Color.Transparent;
+        _lblSoNguoiToiThieu.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblSoNguoiToiThieu.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblSoNguoiToiThieu.Location = new Point(18, 453);
+        _lblSoNguoiToiThieu.Name = "_lblSoNguoiToiThieu";
+        _lblSoNguoiToiThieu.Size = new Size(282, 20);
+        _lblSoNguoiToiThieu.TabIndex = 16;
+        _lblSoNguoiToiThieu.Text = "Số người tối thiểu (0 = không giới hạn)";
+        //
+        // _numSoNguoiToiThieu
+        //
+        _numSoNguoiToiThieu.Font = new Font("Segoe UI", 9.5F);
+        _numSoNguoiToiThieu.Location = new Point(18, 477);
+        _numSoNguoiToiThieu.Margin = new Padding(3, 4, 3, 4);
+        _numSoNguoiToiThieu.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
+        _numSoNguoiToiThieu.Name = "_numSoNguoiToiThieu";
+        _numSoNguoiToiThieu.Size = new Size(137, 29);
+        _numSoNguoiToiThieu.TabIndex = 17;
+        //
+        // _chkHoatDong
+        //
+        _chkHoatDong.AutoSize = true;
+        _chkHoatDong.Font = new Font("Segoe UI", 9.5F);
+        _chkHoatDong.Location = new Point(235, 480);
+        _chkHoatDong.Margin = new Padding(3, 4, 3, 4);
+        _chkHoatDong.Name = "_chkHoatDong";
+        _chkHoatDong.Size = new Size(144, 25);
+        _chkHoatDong.TabIndex = 18;
+        _chkHoatDong.Text = "Đang hoạt động";
+        //
+        // _lblMonApDung
+        //
+        _lblMonApDung.AutoSize = true;
+        _lblMonApDung.BackColor = Color.Transparent;
+        _lblMonApDung.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblMonApDung.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblMonApDung.Location = new Point(18, 531);
+        _lblMonApDung.Name = "_lblMonApDung";
+        _lblMonApDung.Size = new Size(249, 20);
+        _lblMonApDung.TabIndex = 19;
+        _lblMonApDung.Text = "Món áp dụng / thành phần combo";
+        //
+        // _btnChonMon
+        //
+        _btnChonMon.BackColor = Color.White;
+        _btnChonMon.Cursor = Cursors.Hand;
+        _btnChonMon.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnChonMon.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnChonMon.FlatStyle = FlatStyle.Flat;
+        _btnChonMon.Font = new Font("Segoe UI", 9.5F);
+        _btnChonMon.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnChonMon.Location = new Point(18, 555);
+        _btnChonMon.Margin = new Padding(3, 4, 3, 4);
+        _btnChonMon.Name = "_btnChonMon";
+        _btnChonMon.Size = new Size(240, 45);
+        _btnChonMon.TabIndex = 20;
+        _btnChonMon.Text = "Chọn món áp dụng";
+        _btnChonMon.UseVisualStyleBackColor = false;
+        //
+        // _txtMonDaChon
+        //
+        _txtMonDaChon.BackColor = Color.FromArgb(248, 250, 252);
+        _txtMonDaChon.BorderStyle = BorderStyle.FixedSingle;
+        _txtMonDaChon.Font = new Font("Segoe UI", 9F);
+        _txtMonDaChon.ForeColor = Color.FromArgb(51, 65, 85);
+        _txtMonDaChon.Location = new Point(18, 608);
+        _txtMonDaChon.Margin = new Padding(3, 4, 3, 4);
+        _txtMonDaChon.Multiline = true;
+        _txtMonDaChon.Name = "_txtMonDaChon";
+        _txtMonDaChon.ReadOnly = true;
+        _txtMonDaChon.ScrollBars = ScrollBars.Vertical;
+        _txtMonDaChon.Size = new Size(411, 85);
+        _txtMonDaChon.TabIndex = 21;
+        _txtMonDaChon.TabStop = false;
+        _txtMonDaChon.Text = "Chưa chọn món nào.";
+        //
+        // _lblTietKiem
+        //
+        _lblTietKiem.AutoSize = true;
+        _lblTietKiem.BackColor = Color.Transparent;
+        _lblTietKiem.Font = new Font("Segoe UI", 8.5F);
+        _lblTietKiem.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblTietKiem.Location = new Point(224, 331);
+        _lblTietKiem.MaximumSize = new Size(206, 59);
+        _lblTietKiem.Name = "_lblTietKiem";
+        _lblTietKiem.Size = new Size(0, 20);
+        _lblTietKiem.TabIndex = 22;
+        //
+        // _btnLuuKm
+        //
+        _btnLuuKm.BackColor = Color.FromArgb(249, 115, 22);
+        _btnLuuKm.Cursor = Cursors.Hand;
+        _btnLuuKm.FlatAppearance.BorderSize = 0;
+        _btnLuuKm.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnLuuKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnLuuKm.FlatStyle = FlatStyle.Flat;
+        _btnLuuKm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnLuuKm.ForeColor = Color.White;
+        _btnLuuKm.Location = new Point(18, 709);
+        _btnLuuKm.Margin = new Padding(3, 4, 3, 4);
+        _btnLuuKm.Name = "_btnLuuKm";
+        _btnLuuKm.Size = new Size(411, 56);
+        _btnLuuKm.TabIndex = 23;
+        _btnLuuKm.Text = "Lưu khuyến mãi";
+        _btnLuuKm.UseVisualStyleBackColor = false;
+        //
+        // _lblGhiChuKm
+        //
+        _lblGhiChuKm.AutoSize = true;
+        _lblGhiChuKm.BackColor = Color.Transparent;
+        _lblGhiChuKm.Font = new Font("Segoe UI", 8.5F);
+        _lblGhiChuKm.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblGhiChuKm.Location = new Point(18, 779);
+        _lblGhiChuKm.MaximumSize = new Size(411, 133);
+        _lblGhiChuKm.Name = "_lblGhiChuKm";
+        _lblGhiChuKm.Size = new Size(408, 100);
+        _lblGhiChuKm.TabIndex = 24;
+        _lblGhiChuKm.Text = resources.GetString("_lblGhiChuKm.Text");
+        //
+        // _pnlKmToolbar
+        //
+        _pnlKmToolbar.Controls.Add(_btnThemKm);
+        _pnlKmToolbar.Controls.Add(_btnXoaKm);
+        _pnlKmToolbar.Controls.Add(_btnBatTatKm);
+        _pnlKmToolbar.Controls.Add(_btnNapKm);
+        _pnlKmToolbar.Dock = DockStyle.Top;
+        _pnlKmToolbar.Location = new Point(14, 16);
+        _pnlKmToolbar.Margin = new Padding(3, 4, 3, 4);
+        _pnlKmToolbar.Name = "_pnlKmToolbar";
+        _pnlKmToolbar.Size = new Size(1344, 61);
+        _pnlKmToolbar.TabIndex = 2;
+        //
+        // _btnThemKm
+        //
+        _btnThemKm.BackColor = Color.FromArgb(249, 115, 22);
+        _btnThemKm.Cursor = Cursors.Hand;
+        _btnThemKm.FlatAppearance.BorderSize = 0;
+        _btnThemKm.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnThemKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnThemKm.FlatStyle = FlatStyle.Flat;
+        _btnThemKm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnThemKm.ForeColor = Color.White;
+        _btnThemKm.Location = new Point(0, 0);
+        _btnThemKm.Margin = new Padding(3, 4, 3, 4);
+        _btnThemKm.Name = "_btnThemKm";
+        _btnThemKm.Size = new Size(200, 51);
+        _btnThemKm.TabIndex = 0;
+        _btnThemKm.Text = "+ Thêm khuyến mãi";
+        _btnThemKm.UseVisualStyleBackColor = false;
+        //
+        // _btnXoaKm
+        //
+        _btnXoaKm.BackColor = Color.White;
+        _btnXoaKm.Cursor = Cursors.Hand;
+        _btnXoaKm.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+        _btnXoaKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
+        _btnXoaKm.FlatStyle = FlatStyle.Flat;
+        _btnXoaKm.Font = new Font("Segoe UI", 9.5F);
+        _btnXoaKm.ForeColor = Color.FromArgb(239, 68, 68);
+        _btnXoaKm.Location = new Point(211, 0);
+        _btnXoaKm.Margin = new Padding(3, 4, 3, 4);
+        _btnXoaKm.Name = "_btnXoaKm";
+        _btnXoaKm.Size = new Size(103, 51);
+        _btnXoaKm.TabIndex = 1;
+        _btnXoaKm.Text = "Xóa";
+        _btnXoaKm.UseVisualStyleBackColor = false;
+        //
+        // _btnBatTatKm
+        //
+        _btnBatTatKm.BackColor = Color.White;
+        _btnBatTatKm.Cursor = Cursors.Hand;
+        _btnBatTatKm.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnBatTatKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnBatTatKm.FlatStyle = FlatStyle.Flat;
+        _btnBatTatKm.Font = new Font("Segoe UI", 9.5F);
+        _btnBatTatKm.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnBatTatKm.Location = new Point(326, 0);
+        _btnBatTatKm.Margin = new Padding(3, 4, 3, 4);
+        _btnBatTatKm.Name = "_btnBatTatKm";
+        _btnBatTatKm.Size = new Size(126, 51);
+        _btnBatTatKm.TabIndex = 2;
+        _btnBatTatKm.Text = "Bật / tắt";
+        _btnBatTatKm.UseVisualStyleBackColor = false;
+        //
+        // _btnNapKm
+        //
+        _btnNapKm.BackColor = Color.White;
+        _btnNapKm.Cursor = Cursors.Hand;
+        _btnNapKm.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnNapKm.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnNapKm.FlatStyle = FlatStyle.Flat;
+        _btnNapKm.Font = new Font("Segoe UI", 9.5F);
+        _btnNapKm.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnNapKm.Location = new Point(463, 0);
+        _btnNapKm.Margin = new Padding(3, 4, 3, 4);
+        _btnNapKm.Name = "_btnNapKm";
+        _btnNapKm.Size = new Size(114, 51);
+        _btnNapKm.TabIndex = 3;
+        _btnNapKm.Text = "Tải lại";
+        _btnNapKm.UseVisualStyleBackColor = false;
+        //
+        // _tabCombo
+        //
+        _tabCombo.BackColor = Color.FromArgb(241, 245, 249);
+        _tabCombo.Controls.Add(_splitCombo);
+        _tabCombo.Controls.Add(_pnlComboToolbar);
+        _tabCombo.Location = new Point(4, 38);
+        _tabCombo.Margin = new Padding(3, 4, 3, 4);
+        _tabCombo.Name = "_tabCombo";
+        _tabCombo.Padding = new Padding(14, 16, 14, 16);
+        _tabCombo.Size = new Size(1322, 958);
+        _tabCombo.TabIndex = 1;
+        _tabCombo.Text = "Combo";
+        //
+        // _splitCombo
+        //
         _splitCombo.BackColor = Color.FromArgb(241, 245, 249);
         _splitCombo.Dock = DockStyle.Fill;
-        _splitCombo.Location = new Point(12, 58);
+        _splitCombo.Location = new Point(14, 77);
+        _splitCombo.Margin = new Padding(3, 4, 3, 4);
         _splitCombo.Name = "_splitCombo";
-        _splitCombo.Orientation = Orientation.Vertical;
+        //
+        // _splitCombo.Panel1
+        //
+        _splitCombo.Panel1.Controls.Add(_pnlComboGrid);
         _splitCombo.Panel1MinSize = 400;
+        //
+        // _splitCombo.Panel2
+        //
+        _splitCombo.Panel2.Controls.Add(_pnlComboForm);
         _splitCombo.Panel2MinSize = 300;
-        _splitCombo.Size = new Size(1100, 640);
-        _splitCombo.SplitterDistance = 700;
-        _splitCombo.SplitterWidth = 10;
+        _splitCombo.Size = new Size(1294, 865);
+        _splitCombo.SplitterDistance = 823;
+        _splitCombo.SplitterWidth = 11;
         _splitCombo.TabIndex = 1;
-
+        //
+        // _pnlComboGrid
+        //
         _pnlComboGrid.BackColor = Color.White;
-        _pnlComboGrid.Dock = DockStyle.Fill;
-        _pnlComboGrid.Name = "_pnlComboGrid";
-
-        _dgvCombo.Dock = DockStyle.Fill;
-        _dgvCombo.Name = "_dgvCombo";
         _pnlComboGrid.Controls.Add(_dgvCombo);
-
+        _pnlComboGrid.Controls.Add(_pnlComboGridTitle);
+        _pnlComboGrid.Dock = DockStyle.Fill;
+        _pnlComboGrid.Location = new Point(0, 0);
+        _pnlComboGrid.Margin = new Padding(3, 4, 3, 4);
+        _pnlComboGrid.Name = "_pnlComboGrid";
+        _pnlComboGrid.Size = new Size(823, 865);
+        _pnlComboGrid.TabIndex = 0;
+        //
+        // _dgvCombo
+        //
+        _dgvCombo.ColumnHeadersHeight = 29;
+        _dgvCombo.Dock = DockStyle.Fill;
+        _dgvCombo.Location = new Point(0, 59);
+        _dgvCombo.Margin = new Padding(3, 4, 3, 4);
+        _dgvCombo.Name = "_dgvCombo";
+        _dgvCombo.RowHeadersWidth = 51;
+        _dgvCombo.Size = new Size(823, 806);
+        _dgvCombo.TabIndex = 0;
+        //
+        // _pnlComboGridTitle
+        //
         _pnlComboGridTitle.BackColor = Color.White;
+        _pnlComboGridTitle.Controls.Add(_lblComboGridTitle);
         _pnlComboGridTitle.Dock = DockStyle.Top;
-        _pnlComboGridTitle.Height = 44;
+        _pnlComboGridTitle.Location = new Point(0, 0);
+        _pnlComboGridTitle.Margin = new Padding(3, 4, 3, 4);
         _pnlComboGridTitle.Name = "_pnlComboGridTitle";
-
+        _pnlComboGridTitle.Size = new Size(823, 59);
+        _pnlComboGridTitle.TabIndex = 1;
+        //
+        // _lblComboGridTitle
+        //
         _lblComboGridTitle.AutoSize = true;
         _lblComboGridTitle.BackColor = Color.Transparent;
         _lblComboGridTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         _lblComboGridTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblComboGridTitle.Location = new Point(14, 12);
+        _lblComboGridTitle.Location = new Point(16, 16);
         _lblComboGridTitle.Name = "_lblComboGridTitle";
+        _lblComboGridTitle.Size = new Size(169, 25);
+        _lblComboGridTitle.TabIndex = 0;
         _lblComboGridTitle.Text = "Danh sách combo";
-        _pnlComboGridTitle.Controls.Add(_lblComboGridTitle);
-
-        _pnlComboGrid.Controls.Add(_pnlComboGridTitle);
-        _splitCombo.Panel1.Controls.Add(_pnlComboGrid);
-
-        // ===== TAB COMBO – FORM =====
+        //
+        // _pnlComboForm
+        //
         _pnlComboForm.AutoScroll = true;
         _pnlComboForm.BackColor = Color.White;
-        _pnlComboForm.Dock = DockStyle.Fill;
-        _pnlComboForm.Name = "_pnlComboForm";
-        _pnlComboForm.Padding = new Padding(16);
-
-        _lblComboFormTitle.AutoSize = true;
-        _lblComboFormTitle.BackColor = Color.Transparent;
-        _lblComboFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        _lblComboFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblComboFormTitle.Location = new Point(16, 12);
-        _lblComboFormTitle.Name = "_lblComboFormTitle";
-        _lblComboFormTitle.Text = "Thông tin combo";
-
-        _lblDangChonCombo.AutoSize = true;
-        _lblDangChonCombo.BackColor = Color.Transparent;
-        _lblDangChonCombo.Font = new Font("Segoe UI", 8.5F);
-        _lblDangChonCombo.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblDangChonCombo.Location = new Point(16, 38);
-        _lblDangChonCombo.Name = "_lblDangChonCombo";
-        _lblDangChonCombo.Text = "Combo mới";
-
-        _lblTenCombo.AutoSize = true;
-        _lblTenCombo.BackColor = Color.Transparent;
-        _lblTenCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblTenCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblTenCombo.Location = new Point(16, 64);
-        _lblTenCombo.Name = "_lblTenCombo";
-        _lblTenCombo.Text = "Tên combo";
-
-        _txtTenCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _txtTenCombo.BackColor = Color.White;
-        _txtTenCombo.BorderStyle = BorderStyle.FixedSingle;
-        _txtTenCombo.Font = new Font("Segoe UI", 10F);
-        _txtTenCombo.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtTenCombo.Location = new Point(16, 82);
-        _txtTenCombo.Name = "_txtTenCombo";
-        _txtTenCombo.Size = new Size(360, 28);
-
-        _lblMoTaCombo.AutoSize = true;
-        _lblMoTaCombo.BackColor = Color.Transparent;
-        _lblMoTaCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblMoTaCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblMoTaCombo.Location = new Point(16, 118);
-        _lblMoTaCombo.Name = "_lblMoTaCombo";
-        _lblMoTaCombo.Text = "Mô tả";
-
-        _txtMoTaCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _txtMoTaCombo.BackColor = Color.White;
-        _txtMoTaCombo.BorderStyle = BorderStyle.FixedSingle;
-        _txtMoTaCombo.Font = new Font("Segoe UI", 10F);
-        _txtMoTaCombo.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtMoTaCombo.Location = new Point(16, 136);
-        _txtMoTaCombo.Name = "_txtMoTaCombo";
-        _txtMoTaCombo.Size = new Size(360, 28);
-
-        _lblGiaCombo.AutoSize = true;
-        _lblGiaCombo.BackColor = Color.Transparent;
-        _lblGiaCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblGiaCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblGiaCombo.Location = new Point(16, 172);
-        _lblGiaCombo.Name = "_lblGiaCombo";
-        _lblGiaCombo.Text = "Giá combo (VNĐ)";
-
-        _txtGiaCombo.BackColor = Color.White;
-        _txtGiaCombo.BorderStyle = BorderStyle.FixedSingle;
-        _txtGiaCombo.Font = new Font("Segoe UI", 10F);
-        _txtGiaCombo.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtGiaCombo.Location = new Point(16, 190);
-        _txtGiaCombo.Name = "_txtGiaCombo";
-        _txtGiaCombo.Size = new Size(170, 28);
-        _txtGiaCombo.TextAlign = HorizontalAlignment.Right;
-
-        _lblSoNguoiCombo.AutoSize = true;
-        _lblSoNguoiCombo.BackColor = Color.Transparent;
-        _lblSoNguoiCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblSoNguoiCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblSoNguoiCombo.Location = new Point(206, 172);
-        _lblSoNguoiCombo.Name = "_lblSoNguoiCombo";
-        _lblSoNguoiCombo.Text = "Số người tối thiểu";
-
-        _numSoNguoiCombo.Font = new Font("Segoe UI", 9.5F);
-        _numSoNguoiCombo.Location = new Point(206, 190);
-        _numSoNguoiCombo.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
-        _numSoNguoiCombo.Name = "_numSoNguoiCombo";
-        _numSoNguoiCombo.Size = new Size(120, 28);
-
-        _lblTuCombo.AutoSize = true;
-        _lblTuCombo.BackColor = Color.Transparent;
-        _lblTuCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblTuCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblTuCombo.Location = new Point(16, 228);
-        _lblTuCombo.Name = "_lblTuCombo";
-        _lblTuCombo.Text = "Từ ngày";
-
-        _dtpComboTu.CustomFormat = "dd/MM/yyyy";
-        _dtpComboTu.Format = DateTimePickerFormat.Custom;
-        _dtpComboTu.Location = new Point(16, 246);
-        _dtpComboTu.Name = "_dtpComboTu";
-        _dtpComboTu.Size = new Size(170, 28);
-
-        _lblDenCombo.AutoSize = true;
-        _lblDenCombo.BackColor = Color.Transparent;
-        _lblDenCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblDenCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblDenCombo.Location = new Point(206, 228);
-        _lblDenCombo.Name = "_lblDenCombo";
-        _lblDenCombo.Text = "Đến ngày";
-
-        _dtpComboDen.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _dtpComboDen.CustomFormat = "dd/MM/yyyy";
-        _dtpComboDen.Format = DateTimePickerFormat.Custom;
-        _dtpComboDen.Location = new Point(206, 246);
-        _dtpComboDen.Name = "_dtpComboDen";
-        _dtpComboDen.Size = new Size(170, 28);
-
-        _chkComboHoatDong.AutoSize = true;
-        _chkComboHoatDong.Font = new Font("Segoe UI", 9.5F);
-        _chkComboHoatDong.Location = new Point(16, 286);
-        _chkComboHoatDong.Name = "_chkComboHoatDong";
-        _chkComboHoatDong.Text = "Đang bán";
-
-        _lblThanhPhan.AutoSize = true;
-        _lblThanhPhan.BackColor = Color.Transparent;
-        _lblThanhPhan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblThanhPhan.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblThanhPhan.Location = new Point(16, 324);
-        _lblThanhPhan.Name = "_lblThanhPhan";
-        _lblThanhPhan.Text = "Thành phần combo";
-
-        _btnThanhPhanCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _btnThanhPhanCombo.BackColor = Color.White;
-        _btnThanhPhanCombo.Cursor = Cursors.Hand;
-        _btnThanhPhanCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnThanhPhanCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnThanhPhanCombo.FlatStyle = FlatStyle.Flat;
-        _btnThanhPhanCombo.Font = new Font("Segoe UI", 9.5F);
-        _btnThanhPhanCombo.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnThanhPhanCombo.Location = new Point(16, 344);
-        _btnThanhPhanCombo.Name = "_btnThanhPhanCombo";
-        _btnThanhPhanCombo.Size = new Size(360, 34);
-        _btnThanhPhanCombo.Text = "Chọn thành phần combo";
-
-        _txtThanhPhanCombo.BackColor = Color.FromArgb(248, 250, 252);
-        _txtThanhPhanCombo.BorderStyle = BorderStyle.FixedSingle;
-        _txtThanhPhanCombo.Font = new Font("Segoe UI", 9F);
-        _txtThanhPhanCombo.ForeColor = Color.FromArgb(51, 65, 85);
-        _txtThanhPhanCombo.Location = new Point(16, 386);
-        _txtThanhPhanCombo.Multiline = true;
-        _txtThanhPhanCombo.Name = "_txtThanhPhanCombo";
-        _txtThanhPhanCombo.ReadOnly = true;
-        _txtThanhPhanCombo.ScrollBars = ScrollBars.Vertical;
-        _txtThanhPhanCombo.Size = new Size(360, 88);
-        _txtThanhPhanCombo.TabStop = false;
-        _txtThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
-        _txtThanhPhanCombo.WordWrap = true;
-
-        _lblComboTomTat.AutoSize = true;
-        _lblComboTomTat.BackColor = Color.Transparent;
-        _lblComboTomTat.Font = new Font("Segoe UI", 8.5F);
-        _lblComboTomTat.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblComboTomTat.Location = new Point(16, 478);
-        _lblComboTomTat.MaximumSize = new Size(360, 44);
-        _lblComboTomTat.Name = "_lblComboTomTat";
-
-        _btnLuuCombo.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        _btnLuuCombo.BackColor = Color.FromArgb(249, 115, 22);
-        _btnLuuCombo.Cursor = Cursors.Hand;
-        _btnLuuCombo.FlatAppearance.BorderSize = 0;
-        _btnLuuCombo.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnLuuCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnLuuCombo.FlatStyle = FlatStyle.Flat;
-        _btnLuuCombo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnLuuCombo.ForeColor = Color.White;
-        _btnLuuCombo.Location = new Point(16, 530);
-        _btnLuuCombo.Name = "_btnLuuCombo";
-        _btnLuuCombo.Size = new Size(360, 42);
-        _btnLuuCombo.Text = "Lưu combo";
-        _btnLuuCombo.UseVisualStyleBackColor = false;
-
-        _lblGhiChuCombo.AutoSize = true;
-        _lblGhiChuCombo.BackColor = Color.Transparent;
-        _lblGhiChuCombo.Font = new Font("Segoe UI", 8.5F);
-        _lblGhiChuCombo.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblGhiChuCombo.Location = new Point(16, 584);
-        _lblGhiChuCombo.MaximumSize = new Size(360, 100);
-        _lblGhiChuCombo.Name = "_lblGhiChuCombo";
-        _lblGhiChuCombo.Text = "Combo đang bán sẽ hiện thành mục riêng ở màn hình gọi món. Khi khách gọi combo, các món thành phần được thêm vào order để bếp chế biến, giá combo được chia theo từng món. Combo đã dùng trong hóa đơn vẫn có thể xóa; hệ thống chỉ ẩn khỏi danh sách và giữ lại lịch sử hóa đơn.";
-
         _pnlComboForm.Controls.Add(_lblComboFormTitle);
         _pnlComboForm.Controls.Add(_lblDangChonCombo);
         _pnlComboForm.Controls.Add(_lblTenCombo);
@@ -945,175 +913,374 @@ partial class UCQuanTri
         _pnlComboForm.Controls.Add(_lblComboTomTat);
         _pnlComboForm.Controls.Add(_btnLuuCombo);
         _pnlComboForm.Controls.Add(_lblGhiChuCombo);
-        _splitCombo.Panel2.Controls.Add(_pnlComboForm);
-
-        _tabCombo.BackColor = Color.FromArgb(241, 245, 249);
-        _tabCombo.Controls.Add(_splitCombo);
-        _tabCombo.Controls.Add(_pnlComboToolbar);
-        _tabCombo.Location = new Point(4, 28);
-        _tabCombo.Name = "_tabCombo";
-        _tabCombo.Padding = new Padding(12);
-        _tabCombo.Size = new Size(1124, 710);
-        _tabCombo.TabIndex = 1;
-        _tabCombo.Text = "Combo";
-
-        // ===== TAB TÀI KHOẢN NHẬN CHUYỂN KHOẢN =====
+        _pnlComboForm.Dock = DockStyle.Fill;
+        _pnlComboForm.Location = new Point(0, 0);
+        _pnlComboForm.Margin = new Padding(3, 4, 3, 4);
+        _pnlComboForm.Name = "_pnlComboForm";
+        _pnlComboForm.Padding = new Padding(18, 21, 18, 21);
+        _pnlComboForm.Size = new Size(460, 865);
+        _pnlComboForm.TabIndex = 0;
+        //
+        // _lblComboFormTitle
+        //
+        _lblComboFormTitle.AutoSize = true;
+        _lblComboFormTitle.BackColor = Color.Transparent;
+        _lblComboFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        _lblComboFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+        _lblComboFormTitle.Location = new Point(18, 16);
+        _lblComboFormTitle.Name = "_lblComboFormTitle";
+        _lblComboFormTitle.Size = new Size(166, 25);
+        _lblComboFormTitle.TabIndex = 0;
+        _lblComboFormTitle.Text = "Thông tin combo";
+        //
+        // _lblDangChonCombo
+        //
+        _lblDangChonCombo.AutoSize = true;
+        _lblDangChonCombo.BackColor = Color.Transparent;
+        _lblDangChonCombo.Font = new Font("Segoe UI", 8.5F);
+        _lblDangChonCombo.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblDangChonCombo.Location = new Point(18, 51);
+        _lblDangChonCombo.Name = "_lblDangChonCombo";
+        _lblDangChonCombo.Size = new Size(88, 20);
+        _lblDangChonCombo.TabIndex = 1;
+        _lblDangChonCombo.Text = "Combo mới";
+        //
+        // _lblTenCombo
+        //
+        _lblTenCombo.AutoSize = true;
+        _lblTenCombo.BackColor = Color.Transparent;
+        _lblTenCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblTenCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblTenCombo.Location = new Point(18, 85);
+        _lblTenCombo.Name = "_lblTenCombo";
+        _lblTenCombo.Size = new Size(86, 20);
+        _lblTenCombo.TabIndex = 2;
+        _lblTenCombo.Text = "Tên combo";
+        //
+        // _txtTenCombo
+        //
+        _txtTenCombo.BackColor = Color.White;
+        _txtTenCombo.BorderStyle = BorderStyle.FixedSingle;
+        _txtTenCombo.Font = new Font("Segoe UI", 10F);
+        _txtTenCombo.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtTenCombo.Location = new Point(18, 109);
+        _txtTenCombo.Margin = new Padding(3, 4, 3, 4);
+        _txtTenCombo.Name = "_txtTenCombo";
+        _txtTenCombo.Size = new Size(411, 30);
+        _txtTenCombo.TabIndex = 3;
+        //
+        // _lblMoTaCombo
+        //
+        _lblMoTaCombo.AutoSize = true;
+        _lblMoTaCombo.BackColor = Color.Transparent;
+        _lblMoTaCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblMoTaCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblMoTaCombo.Location = new Point(18, 157);
+        _lblMoTaCombo.Name = "_lblMoTaCombo";
+        _lblMoTaCombo.Size = new Size(50, 20);
+        _lblMoTaCombo.TabIndex = 4;
+        _lblMoTaCombo.Text = "Mô tả";
+        //
+        // _txtMoTaCombo
+        //
+        _txtMoTaCombo.BackColor = Color.White;
+        _txtMoTaCombo.BorderStyle = BorderStyle.FixedSingle;
+        _txtMoTaCombo.Font = new Font("Segoe UI", 10F);
+        _txtMoTaCombo.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtMoTaCombo.Location = new Point(18, 181);
+        _txtMoTaCombo.Margin = new Padding(3, 4, 3, 4);
+        _txtMoTaCombo.Name = "_txtMoTaCombo";
+        _txtMoTaCombo.Size = new Size(411, 30);
+        _txtMoTaCombo.TabIndex = 5;
+        //
+        // _lblGiaCombo
+        //
+        _lblGiaCombo.AutoSize = true;
+        _lblGiaCombo.BackColor = Color.Transparent;
+        _lblGiaCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblGiaCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblGiaCombo.Location = new Point(18, 229);
+        _lblGiaCombo.Name = "_lblGiaCombo";
+        _lblGiaCombo.Size = new Size(133, 20);
+        _lblGiaCombo.TabIndex = 6;
+        _lblGiaCombo.Text = "Giá combo (VNĐ)";
+        //
+        // _txtGiaCombo
+        //
+        _txtGiaCombo.BackColor = Color.White;
+        _txtGiaCombo.BorderStyle = BorderStyle.FixedSingle;
+        _txtGiaCombo.Font = new Font("Segoe UI", 10F);
+        _txtGiaCombo.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtGiaCombo.Location = new Point(18, 253);
+        _txtGiaCombo.Margin = new Padding(3, 4, 3, 4);
+        _txtGiaCombo.Name = "_txtGiaCombo";
+        _txtGiaCombo.Size = new Size(194, 30);
+        _txtGiaCombo.TabIndex = 7;
+        _txtGiaCombo.TextAlign = HorizontalAlignment.Right;
+        //
+        // _lblSoNguoiCombo
+        //
+        _lblSoNguoiCombo.AutoSize = true;
+        _lblSoNguoiCombo.BackColor = Color.Transparent;
+        _lblSoNguoiCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblSoNguoiCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblSoNguoiCombo.Location = new Point(235, 229);
+        _lblSoNguoiCombo.Name = "_lblSoNguoiCombo";
+        _lblSoNguoiCombo.Size = new Size(134, 20);
+        _lblSoNguoiCombo.TabIndex = 8;
+        _lblSoNguoiCombo.Text = "Số người tối thiểu";
+        //
+        // _numSoNguoiCombo
+        //
+        _numSoNguoiCombo.Font = new Font("Segoe UI", 9.5F);
+        _numSoNguoiCombo.Location = new Point(235, 253);
+        _numSoNguoiCombo.Margin = new Padding(3, 4, 3, 4);
+        _numSoNguoiCombo.Maximum = new decimal(new int[] { 99, 0, 0, 0 });
+        _numSoNguoiCombo.Name = "_numSoNguoiCombo";
+        _numSoNguoiCombo.Size = new Size(137, 29);
+        _numSoNguoiCombo.TabIndex = 9;
+        //
+        // _lblTuCombo
+        //
+        _lblTuCombo.AutoSize = true;
+        _lblTuCombo.BackColor = Color.Transparent;
+        _lblTuCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblTuCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblTuCombo.Location = new Point(18, 304);
+        _lblTuCombo.Name = "_lblTuCombo";
+        _lblTuCombo.Size = new Size(66, 20);
+        _lblTuCombo.TabIndex = 10;
+        _lblTuCombo.Text = "Từ ngày";
+        //
+        // _dtpComboTu
+        //
+        _dtpComboTu.CustomFormat = "dd/MM/yyyy";
+        _dtpComboTu.Format = DateTimePickerFormat.Custom;
+        _dtpComboTu.Location = new Point(18, 328);
+        _dtpComboTu.Margin = new Padding(3, 4, 3, 4);
+        _dtpComboTu.Name = "_dtpComboTu";
+        _dtpComboTu.Size = new Size(194, 30);
+        _dtpComboTu.TabIndex = 11;
+        //
+        // _lblDenCombo
+        //
+        _lblDenCombo.AutoSize = true;
+        _lblDenCombo.BackColor = Color.Transparent;
+        _lblDenCombo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblDenCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblDenCombo.Location = new Point(235, 304);
+        _lblDenCombo.Name = "_lblDenCombo";
+        _lblDenCombo.Size = new Size(75, 20);
+        _lblDenCombo.TabIndex = 12;
+        _lblDenCombo.Text = "Đến ngày";
+        //
+        // _dtpComboDen
+        //
+        _dtpComboDen.CustomFormat = "dd/MM/yyyy";
+        _dtpComboDen.Format = DateTimePickerFormat.Custom;
+        _dtpComboDen.Location = new Point(235, 328);
+        _dtpComboDen.Margin = new Padding(3, 4, 3, 4);
+        _dtpComboDen.Name = "_dtpComboDen";
+        _dtpComboDen.Size = new Size(194, 30);
+        _dtpComboDen.TabIndex = 13;
+        //
+        // _chkComboHoatDong
+        //
+        _chkComboHoatDong.AutoSize = true;
+        _chkComboHoatDong.Font = new Font("Segoe UI", 9.5F);
+        _chkComboHoatDong.Location = new Point(18, 381);
+        _chkComboHoatDong.Margin = new Padding(3, 4, 3, 4);
+        _chkComboHoatDong.Name = "_chkComboHoatDong";
+        _chkComboHoatDong.Size = new Size(99, 25);
+        _chkComboHoatDong.TabIndex = 14;
+        _chkComboHoatDong.Text = "Đang bán";
+        //
+        // _lblThanhPhan
+        //
+        _lblThanhPhan.AutoSize = true;
+        _lblThanhPhan.BackColor = Color.Transparent;
+        _lblThanhPhan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblThanhPhan.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblThanhPhan.Location = new Point(18, 432);
+        _lblThanhPhan.Name = "_lblThanhPhan";
+        _lblThanhPhan.Size = new Size(144, 20);
+        _lblThanhPhan.TabIndex = 15;
+        _lblThanhPhan.Text = "Thành phần combo";
+        //
+        // _btnThanhPhanCombo
+        //
+        _btnThanhPhanCombo.BackColor = Color.White;
+        _btnThanhPhanCombo.Cursor = Cursors.Hand;
+        _btnThanhPhanCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnThanhPhanCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnThanhPhanCombo.FlatStyle = FlatStyle.Flat;
+        _btnThanhPhanCombo.Font = new Font("Segoe UI", 9.5F);
+        _btnThanhPhanCombo.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnThanhPhanCombo.Location = new Point(18, 459);
+        _btnThanhPhanCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnThanhPhanCombo.Name = "_btnThanhPhanCombo";
+        _btnThanhPhanCombo.Size = new Size(411, 45);
+        _btnThanhPhanCombo.TabIndex = 16;
+        _btnThanhPhanCombo.Text = "Chọn thành phần combo";
+        _btnThanhPhanCombo.UseVisualStyleBackColor = false;
+        //
+        // _txtThanhPhanCombo
+        //
+        _txtThanhPhanCombo.BackColor = Color.FromArgb(248, 250, 252);
+        _txtThanhPhanCombo.BorderStyle = BorderStyle.FixedSingle;
+        _txtThanhPhanCombo.Font = new Font("Segoe UI", 9F);
+        _txtThanhPhanCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _txtThanhPhanCombo.Location = new Point(18, 515);
+        _txtThanhPhanCombo.Margin = new Padding(3, 4, 3, 4);
+        _txtThanhPhanCombo.Multiline = true;
+        _txtThanhPhanCombo.Name = "_txtThanhPhanCombo";
+        _txtThanhPhanCombo.ReadOnly = true;
+        _txtThanhPhanCombo.ScrollBars = ScrollBars.Vertical;
+        _txtThanhPhanCombo.Size = new Size(411, 117);
+        _txtThanhPhanCombo.TabIndex = 17;
+        _txtThanhPhanCombo.TabStop = false;
+        _txtThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
+        //
+        // _lblComboTomTat
+        //
+        _lblComboTomTat.AutoSize = true;
+        _lblComboTomTat.BackColor = Color.Transparent;
+        _lblComboTomTat.Font = new Font("Segoe UI", 8.5F);
+        _lblComboTomTat.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblComboTomTat.Location = new Point(18, 637);
+        _lblComboTomTat.MaximumSize = new Size(411, 59);
+        _lblComboTomTat.Name = "_lblComboTomTat";
+        _lblComboTomTat.Size = new Size(0, 20);
+        _lblComboTomTat.TabIndex = 18;
+        //
+        // _btnLuuCombo
+        //
+        _btnLuuCombo.BackColor = Color.FromArgb(249, 115, 22);
+        _btnLuuCombo.Cursor = Cursors.Hand;
+        _btnLuuCombo.FlatAppearance.BorderSize = 0;
+        _btnLuuCombo.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnLuuCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnLuuCombo.FlatStyle = FlatStyle.Flat;
+        _btnLuuCombo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnLuuCombo.ForeColor = Color.White;
+        _btnLuuCombo.Location = new Point(18, 707);
+        _btnLuuCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnLuuCombo.Name = "_btnLuuCombo";
+        _btnLuuCombo.Size = new Size(411, 56);
+        _btnLuuCombo.TabIndex = 19;
+        _btnLuuCombo.Text = "Lưu combo";
+        _btnLuuCombo.UseVisualStyleBackColor = false;
+        //
+        // _lblGhiChuCombo
+        //
+        _lblGhiChuCombo.AutoSize = true;
+        _lblGhiChuCombo.BackColor = Color.Transparent;
+        _lblGhiChuCombo.Font = new Font("Segoe UI", 8.5F);
+        _lblGhiChuCombo.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblGhiChuCombo.Location = new Point(18, 779);
+        _lblGhiChuCombo.MaximumSize = new Size(411, 133);
+        _lblGhiChuCombo.Name = "_lblGhiChuCombo";
+        _lblGhiChuCombo.Size = new Size(407, 100);
+        _lblGhiChuCombo.TabIndex = 20;
+        _lblGhiChuCombo.Text = resources.GetString("_lblGhiChuCombo.Text");
+        //
+        // _pnlComboToolbar
+        //
+        _pnlComboToolbar.Controls.Add(_btnThemCombo);
+        _pnlComboToolbar.Controls.Add(_btnXoaCombo);
+        _pnlComboToolbar.Controls.Add(_btnBatTatCombo);
+        _pnlComboToolbar.Controls.Add(_btnNapCombo);
+        _pnlComboToolbar.Dock = DockStyle.Top;
+        _pnlComboToolbar.Location = new Point(14, 16);
+        _pnlComboToolbar.Margin = new Padding(3, 4, 3, 4);
+        _pnlComboToolbar.Name = "_pnlComboToolbar";
+        _pnlComboToolbar.Size = new Size(1294, 61);
+        _pnlComboToolbar.TabIndex = 2;
+        //
+        // _btnThemCombo
+        //
+        _btnThemCombo.BackColor = Color.FromArgb(249, 115, 22);
+        _btnThemCombo.Cursor = Cursors.Hand;
+        _btnThemCombo.FlatAppearance.BorderSize = 0;
+        _btnThemCombo.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnThemCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnThemCombo.FlatStyle = FlatStyle.Flat;
+        _btnThemCombo.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnThemCombo.ForeColor = Color.White;
+        _btnThemCombo.Location = new Point(0, 0);
+        _btnThemCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnThemCombo.Name = "_btnThemCombo";
+        _btnThemCombo.Size = new Size(171, 51);
+        _btnThemCombo.TabIndex = 0;
+        _btnThemCombo.Text = "+ Thêm combo";
+        _btnThemCombo.UseVisualStyleBackColor = false;
+        //
+        // _btnXoaCombo
+        //
+        _btnXoaCombo.BackColor = Color.White;
+        _btnXoaCombo.Cursor = Cursors.Hand;
+        _btnXoaCombo.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+        _btnXoaCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
+        _btnXoaCombo.FlatStyle = FlatStyle.Flat;
+        _btnXoaCombo.Font = new Font("Segoe UI", 9.5F);
+        _btnXoaCombo.ForeColor = Color.FromArgb(239, 68, 68);
+        _btnXoaCombo.Location = new Point(183, 0);
+        _btnXoaCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnXoaCombo.Name = "_btnXoaCombo";
+        _btnXoaCombo.Size = new Size(103, 51);
+        _btnXoaCombo.TabIndex = 1;
+        _btnXoaCombo.Text = "Xóa";
+        _btnXoaCombo.UseVisualStyleBackColor = false;
+        //
+        // _btnBatTatCombo
+        //
+        _btnBatTatCombo.BackColor = Color.White;
+        _btnBatTatCombo.Cursor = Cursors.Hand;
+        _btnBatTatCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnBatTatCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnBatTatCombo.FlatStyle = FlatStyle.Flat;
+        _btnBatTatCombo.Font = new Font("Segoe UI", 9.5F);
+        _btnBatTatCombo.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnBatTatCombo.Location = new Point(297, 0);
+        _btnBatTatCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnBatTatCombo.Name = "_btnBatTatCombo";
+        _btnBatTatCombo.Size = new Size(126, 51);
+        _btnBatTatCombo.TabIndex = 2;
+        _btnBatTatCombo.Text = "Bật / tắt";
+        _btnBatTatCombo.UseVisualStyleBackColor = false;
+        //
+        // _btnNapCombo
+        //
+        _btnNapCombo.BackColor = Color.White;
+        _btnNapCombo.Cursor = Cursors.Hand;
+        _btnNapCombo.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnNapCombo.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnNapCombo.FlatStyle = FlatStyle.Flat;
+        _btnNapCombo.Font = new Font("Segoe UI", 9.5F);
+        _btnNapCombo.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnNapCombo.Location = new Point(434, 0);
+        _btnNapCombo.Margin = new Padding(3, 4, 3, 4);
+        _btnNapCombo.Name = "_btnNapCombo";
+        _btnNapCombo.Size = new Size(114, 51);
+        _btnNapCombo.TabIndex = 3;
+        _btnNapCombo.Text = "Tải lại";
+        _btnNapCombo.UseVisualStyleBackColor = false;
+        //
+        // _tabThanhToan
+        //
+        _tabThanhToan.BackColor = Color.FromArgb(241, 245, 249);
+        _tabThanhToan.Controls.Add(_pnlThanhToan);
+        _tabThanhToan.Location = new Point(4, 38);
+        _tabThanhToan.Margin = new Padding(3, 4, 3, 4);
+        _tabThanhToan.Name = "_tabThanhToan";
+        _tabThanhToan.Padding = new Padding(14, 16, 14, 16);
+        _tabThanhToan.Size = new Size(1322, 958);
+        _tabThanhToan.TabIndex = 2;
+        _tabThanhToan.Text = "Tài khoản nhận chuyển khoản";
+        //
+        // _pnlThanhToan
+        //
         _pnlThanhToan.BackColor = Color.White;
-        _pnlThanhToan.Dock = DockStyle.Fill;
-        _pnlThanhToan.Name = "_pnlThanhToan";
-        _pnlThanhToan.Padding = new Padding(16);
-
-        _lblTtTitle.AutoSize = true;
-        _lblTtTitle.BackColor = Color.Transparent;
-        _lblTtTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-        _lblTtTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblTtTitle.Location = new Point(20, 18);
-        _lblTtTitle.Name = "_lblTtTitle";
-        _lblTtTitle.Text = "Tài khoản ngân hàng nhận chuyển khoản";
-
-        _lblTtSub.AutoSize = true;
-        _lblTtSub.BackColor = Color.Transparent;
-        _lblTtSub.Font = new Font("Segoe UI", 8.5F);
-        _lblTtSub.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblTtSub.Location = new Point(20, 48);
-        _lblTtSub.MaximumSize = new Size(560, 44);
-        _lblTtSub.Name = "_lblTtSub";
-        _lblTtSub.Text = "Thông tin này dùng để tạo mã QR VietQR khi thu tiền bằng chuyển khoản. Chỉ quản lý cài đặt.";
-
-        _lblTenNganHang.AutoSize = true;
-        _lblTenNganHang.BackColor = Color.Transparent;
-        _lblTenNganHang.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblTenNganHang.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblTenNganHang.Location = new Point(20, 96);
-        _lblTenNganHang.Name = "_lblTenNganHang";
-        _lblTenNganHang.Text = "Tên ngân hàng";
-
-        _txtTenNganHang.BackColor = Color.White;
-        _txtTenNganHang.BorderStyle = BorderStyle.FixedSingle;
-        _txtTenNganHang.Font = new Font("Segoe UI", 10F);
-        _txtTenNganHang.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtTenNganHang.Location = new Point(20, 116);
-        _txtTenNganHang.Name = "_txtTenNganHang";
-        _txtTenNganHang.Size = new Size(360, 28);
-
-        _lblMaNganHang.AutoSize = true;
-        _lblMaNganHang.BackColor = Color.Transparent;
-        _lblMaNganHang.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblMaNganHang.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblMaNganHang.Location = new Point(20, 154);
-        _lblMaNganHang.Name = "_lblMaNganHang";
-        _lblMaNganHang.Text = "Mã BIN ngân hàng";
-
-        _txtMaNganHang.BackColor = Color.White;
-        _txtMaNganHang.BorderStyle = BorderStyle.FixedSingle;
-        _txtMaNganHang.Font = new Font("Segoe UI", 10F);
-        _txtMaNganHang.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtMaNganHang.Location = new Point(20, 174);
-        _txtMaNganHang.Name = "_txtMaNganHang";
-        _txtMaNganHang.Size = new Size(360, 28);
-
-        _lblSoTaiKhoan.AutoSize = true;
-        _lblSoTaiKhoan.BackColor = Color.Transparent;
-        _lblSoTaiKhoan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblSoTaiKhoan.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblSoTaiKhoan.Location = new Point(20, 212);
-        _lblSoTaiKhoan.Name = "_lblSoTaiKhoan";
-        _lblSoTaiKhoan.Text = "Số tài khoản";
-
-        _txtSoTaiKhoan.BackColor = Color.White;
-        _txtSoTaiKhoan.BorderStyle = BorderStyle.FixedSingle;
-        _txtSoTaiKhoan.Font = new Font("Segoe UI", 10F);
-        _txtSoTaiKhoan.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtSoTaiKhoan.Location = new Point(20, 232);
-        _txtSoTaiKhoan.Name = "_txtSoTaiKhoan";
-        _txtSoTaiKhoan.Size = new Size(360, 28);
-
-        _lblChuTaiKhoan.AutoSize = true;
-        _lblChuTaiKhoan.BackColor = Color.Transparent;
-        _lblChuTaiKhoan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblChuTaiKhoan.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblChuTaiKhoan.Location = new Point(20, 270);
-        _lblChuTaiKhoan.Name = "_lblChuTaiKhoan";
-        _lblChuTaiKhoan.Text = "Chủ tài khoản";
-
-        _txtChuTaiKhoan.BackColor = Color.White;
-        _txtChuTaiKhoan.BorderStyle = BorderStyle.FixedSingle;
-        _txtChuTaiKhoan.Font = new Font("Segoe UI", 10F);
-        _txtChuTaiKhoan.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtChuTaiKhoan.Location = new Point(20, 290);
-        _txtChuTaiKhoan.Name = "_txtChuTaiKhoan";
-        _txtChuTaiKhoan.Size = new Size(360, 28);
-
-        _btnLuuCauHinh.BackColor = Color.FromArgb(249, 115, 22);
-        _btnLuuCauHinh.Cursor = Cursors.Hand;
-        _btnLuuCauHinh.FlatAppearance.BorderSize = 0;
-        _btnLuuCauHinh.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnLuuCauHinh.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnLuuCauHinh.FlatStyle = FlatStyle.Flat;
-        _btnLuuCauHinh.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnLuuCauHinh.ForeColor = Color.White;
-        _btnLuuCauHinh.Location = new Point(20, 338);
-        _btnLuuCauHinh.Name = "_btnLuuCauHinh";
-        _btnLuuCauHinh.Size = new Size(360, 42);
-        _btnLuuCauHinh.Text = "Lưu cấu hình";
-        _btnLuuCauHinh.UseVisualStyleBackColor = false;
-
-        _lblGoiYBin.AutoSize = true;
-        _lblGoiYBin.BackColor = Color.Transparent;
-        _lblGoiYBin.Font = new Font("Segoe UI", 8.5F);
-        _lblGoiYBin.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblGoiYBin.Location = new Point(20, 394);
-        _lblGoiYBin.MaximumSize = new Size(360, 80);
-        _lblGoiYBin.Name = "_lblGoiYBin";
-        _lblGoiYBin.Text = "Gợi ý mã BIN: Vietcombank 970436 · BIDV 970418 · Techcombank 970407 · MB Bank 970422 · ACB 970416 · Sacombank 970403.";
-
-        _pnlQr.BackColor = Color.FromArgb(248, 250, 252);
-        _pnlQr.Location = new Point(420, 96);
-        _pnlQr.Name = "_pnlQr";
-        _pnlQr.Size = new Size(300, 384);
-
-        _lblQrTitle.AutoSize = true;
-        _lblQrTitle.BackColor = Color.Transparent;
-        _lblQrTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _lblQrTitle.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblQrTitle.Location = new Point(16, 14);
-        _lblQrTitle.Name = "_lblQrTitle";
-        _lblQrTitle.Text = "Xem trước mã QR";
-
-        _picQr.BackColor = Color.White;
-        _picQr.Location = new Point(50, 44);
-        _picQr.Name = "_picQr";
-        _picQr.Size = new Size(200, 200);
-        _picQr.SizeMode = PictureBoxSizeMode.Zoom;
-        _picQr.TabStop = false;
-
-        _lblQrTrangThai.AutoSize = false;
-        _lblQrTrangThai.BackColor = Color.Transparent;
-        _lblQrTrangThai.Font = new Font("Segoe UI", 8.5F);
-        _lblQrTrangThai.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblQrTrangThai.Location = new Point(16, 254);
-        _lblQrTrangThai.Name = "_lblQrTrangThai";
-        _lblQrTrangThai.Size = new Size(268, 74);
-        _lblQrTrangThai.TabIndex = 1;
-
-        _btnXemQr.BackColor = Color.White;
-        _btnXemQr.Cursor = Cursors.Hand;
-        _btnXemQr.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnXemQr.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnXemQr.FlatStyle = FlatStyle.Flat;
-        _btnXemQr.Font = new Font("Segoe UI", 9.5F);
-        _btnXemQr.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnXemQr.Location = new Point(16, 338);
-        _btnXemQr.Name = "_btnXemQr";
-        _btnXemQr.Size = new Size(268, 34);
-        _btnXemQr.TabIndex = 2;
-        _btnXemQr.Text = "Cập nhật QR";
-
-        _pnlQr.Controls.Add(_lblQrTitle);
-        _pnlQr.Controls.Add(_picQr);
-        _pnlQr.Controls.Add(_lblQrTrangThai);
-        _pnlQr.Controls.Add(_btnXemQr);
-
         _pnlThanhToan.Controls.Add(_lblTtTitle);
         _pnlThanhToan.Controls.Add(_lblTtSub);
         _pnlThanhToan.Controls.Add(_lblTenNganHang);
@@ -1127,183 +1294,314 @@ partial class UCQuanTri
         _pnlThanhToan.Controls.Add(_btnLuuCauHinh);
         _pnlThanhToan.Controls.Add(_lblGoiYBin);
         _pnlThanhToan.Controls.Add(_pnlQr);
-
-        _tabThanhToan.BackColor = Color.FromArgb(241, 245, 249);
-        _tabThanhToan.Controls.Add(_pnlThanhToan);
-        _tabThanhToan.Location = new Point(4, 28);
-        _tabThanhToan.Name = "_tabThanhToan";
-        _tabThanhToan.Padding = new Padding(12);
-        _tabThanhToan.Size = new Size(1124, 710);
-        _tabThanhToan.TabIndex = 2;
-        _tabThanhToan.Text = "Tài khoản nhận chuyển khoản";
-
-        // ===== TAB TÙY CHỌN GHI CHÚ =====
-        _pnlTuyChonToolbar.Dock = DockStyle.Top;
-        _pnlTuyChonToolbar.Height = 46;
-        _pnlTuyChonToolbar.Name = "_pnlTuyChonToolbar";
-
-        _btnThemTuyChon.BackColor = Color.FromArgb(249, 115, 22);
-        _btnThemTuyChon.Cursor = Cursors.Hand;
-        _btnThemTuyChon.FlatAppearance.BorderSize = 0;
-        _btnThemTuyChon.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnThemTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnThemTuyChon.FlatStyle = FlatStyle.Flat;
-        _btnThemTuyChon.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnThemTuyChon.ForeColor = Color.White;
-        _btnThemTuyChon.Location = new Point(0, 0);
-        _btnThemTuyChon.Name = "_btnThemTuyChon";
-        _btnThemTuyChon.Size = new Size(160, 38);
-        _btnThemTuyChon.Text = "+ Thêm tùy chọn";
-        _btnThemTuyChon.UseVisualStyleBackColor = false;
-
-        _btnXoaTuyChon.BackColor = Color.White;
-        _btnXoaTuyChon.Cursor = Cursors.Hand;
-        _btnXoaTuyChon.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
-        _btnXoaTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
-        _btnXoaTuyChon.FlatStyle = FlatStyle.Flat;
-        _btnXoaTuyChon.Font = new Font("Segoe UI", 9.5F);
-        _btnXoaTuyChon.ForeColor = Color.FromArgb(239, 68, 68);
-        _btnXoaTuyChon.Location = new Point(170, 0);
-        _btnXoaTuyChon.Name = "_btnXoaTuyChon";
-        _btnXoaTuyChon.Size = new Size(90, 38);
-        _btnXoaTuyChon.Text = "Xóa";
-
-        _btnNapTuyChon.BackColor = Color.White;
-        _btnNapTuyChon.Cursor = Cursors.Hand;
-        _btnNapTuyChon.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
-        _btnNapTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-        _btnNapTuyChon.FlatStyle = FlatStyle.Flat;
-        _btnNapTuyChon.Font = new Font("Segoe UI", 9.5F);
-        _btnNapTuyChon.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnNapTuyChon.Location = new Point(270, 0);
-        _btnNapTuyChon.Name = "_btnNapTuyChon";
-        _btnNapTuyChon.Size = new Size(100, 38);
-        _btnNapTuyChon.Text = "Tải lại";
-
-        _pnlTuyChonToolbar.Controls.Add(_btnThemTuyChon);
-        _pnlTuyChonToolbar.Controls.Add(_btnXoaTuyChon);
-        _pnlTuyChonToolbar.Controls.Add(_btnNapTuyChon);
-
+        _pnlThanhToan.Dock = DockStyle.Fill;
+        _pnlThanhToan.Location = new Point(14, 16);
+        _pnlThanhToan.Margin = new Padding(3, 4, 3, 4);
+        _pnlThanhToan.Name = "_pnlThanhToan";
+        _pnlThanhToan.Padding = new Padding(18, 21, 18, 21);
+        _pnlThanhToan.Size = new Size(1294, 926);
+        _pnlThanhToan.TabIndex = 0;
+        //
+        // _lblTtTitle
+        //
+        _lblTtTitle.AutoSize = true;
+        _lblTtTitle.BackColor = Color.Transparent;
+        _lblTtTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+        _lblTtTitle.ForeColor = Color.FromArgb(15, 23, 42);
+        _lblTtTitle.Location = new Point(23, 24);
+        _lblTtTitle.Name = "_lblTtTitle";
+        _lblTtTitle.Size = new Size(400, 28);
+        _lblTtTitle.TabIndex = 0;
+        _lblTtTitle.Text = "Tài khoản ngân hàng nhận chuyển khoản";
+        //
+        // _lblTtSub
+        //
+        _lblTtSub.AutoSize = true;
+        _lblTtSub.BackColor = Color.Transparent;
+        _lblTtSub.Font = new Font("Segoe UI", 8.5F);
+        _lblTtSub.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblTtSub.Location = new Point(23, 64);
+        _lblTtSub.MaximumSize = new Size(640, 59);
+        _lblTtSub.Name = "_lblTtSub";
+        _lblTtSub.Size = new Size(624, 20);
+        _lblTtSub.TabIndex = 1;
+        _lblTtSub.Text = "Thông tin này dùng để tạo mã QR VietQR khi thu tiền bằng chuyển khoản. Chỉ quản lý cài đặt.";
+        //
+        // _lblTenNganHang
+        //
+        _lblTenNganHang.AutoSize = true;
+        _lblTenNganHang.BackColor = Color.Transparent;
+        _lblTenNganHang.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblTenNganHang.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblTenNganHang.Location = new Point(23, 128);
+        _lblTenNganHang.Name = "_lblTenNganHang";
+        _lblTenNganHang.Size = new Size(112, 20);
+        _lblTenNganHang.TabIndex = 2;
+        _lblTenNganHang.Text = "Tên ngân hàng";
+        //
+        // _txtTenNganHang
+        //
+        _txtTenNganHang.BackColor = Color.White;
+        _txtTenNganHang.BorderStyle = BorderStyle.FixedSingle;
+        _txtTenNganHang.Font = new Font("Segoe UI", 10F);
+        _txtTenNganHang.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtTenNganHang.Location = new Point(23, 155);
+        _txtTenNganHang.Margin = new Padding(3, 4, 3, 4);
+        _txtTenNganHang.Name = "_txtTenNganHang";
+        _txtTenNganHang.Size = new Size(411, 30);
+        _txtTenNganHang.TabIndex = 3;
+        //
+        // _lblMaNganHang
+        //
+        _lblMaNganHang.AutoSize = true;
+        _lblMaNganHang.BackColor = Color.Transparent;
+        _lblMaNganHang.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblMaNganHang.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblMaNganHang.Location = new Point(23, 205);
+        _lblMaNganHang.Name = "_lblMaNganHang";
+        _lblMaNganHang.Size = new Size(140, 20);
+        _lblMaNganHang.TabIndex = 4;
+        _lblMaNganHang.Text = "Mã BIN ngân hàng";
+        //
+        // _txtMaNganHang
+        //
+        _txtMaNganHang.BackColor = Color.White;
+        _txtMaNganHang.BorderStyle = BorderStyle.FixedSingle;
+        _txtMaNganHang.Font = new Font("Segoe UI", 10F);
+        _txtMaNganHang.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtMaNganHang.Location = new Point(23, 232);
+        _txtMaNganHang.Margin = new Padding(3, 4, 3, 4);
+        _txtMaNganHang.Name = "_txtMaNganHang";
+        _txtMaNganHang.Size = new Size(411, 30);
+        _txtMaNganHang.TabIndex = 5;
+        //
+        // _lblSoTaiKhoan
+        //
+        _lblSoTaiKhoan.AutoSize = true;
+        _lblSoTaiKhoan.BackColor = Color.Transparent;
+        _lblSoTaiKhoan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblSoTaiKhoan.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblSoTaiKhoan.Location = new Point(23, 283);
+        _lblSoTaiKhoan.Name = "_lblSoTaiKhoan";
+        _lblSoTaiKhoan.Size = new Size(95, 20);
+        _lblSoTaiKhoan.TabIndex = 6;
+        _lblSoTaiKhoan.Text = "Số tài khoản";
+        //
+        // _txtSoTaiKhoan
+        //
+        _txtSoTaiKhoan.BackColor = Color.White;
+        _txtSoTaiKhoan.BorderStyle = BorderStyle.FixedSingle;
+        _txtSoTaiKhoan.Font = new Font("Segoe UI", 10F);
+        _txtSoTaiKhoan.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtSoTaiKhoan.Location = new Point(23, 309);
+        _txtSoTaiKhoan.Margin = new Padding(3, 4, 3, 4);
+        _txtSoTaiKhoan.Name = "_txtSoTaiKhoan";
+        _txtSoTaiKhoan.Size = new Size(411, 30);
+        _txtSoTaiKhoan.TabIndex = 7;
+        //
+        // _lblChuTaiKhoan
+        //
+        _lblChuTaiKhoan.AutoSize = true;
+        _lblChuTaiKhoan.BackColor = Color.Transparent;
+        _lblChuTaiKhoan.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblChuTaiKhoan.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblChuTaiKhoan.Location = new Point(23, 360);
+        _lblChuTaiKhoan.Name = "_lblChuTaiKhoan";
+        _lblChuTaiKhoan.Size = new Size(105, 20);
+        _lblChuTaiKhoan.TabIndex = 8;
+        _lblChuTaiKhoan.Text = "Chủ tài khoản";
+        //
+        // _txtChuTaiKhoan
+        //
+        _txtChuTaiKhoan.BackColor = Color.White;
+        _txtChuTaiKhoan.BorderStyle = BorderStyle.FixedSingle;
+        _txtChuTaiKhoan.Font = new Font("Segoe UI", 10F);
+        _txtChuTaiKhoan.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtChuTaiKhoan.Location = new Point(23, 387);
+        _txtChuTaiKhoan.Margin = new Padding(3, 4, 3, 4);
+        _txtChuTaiKhoan.Name = "_txtChuTaiKhoan";
+        _txtChuTaiKhoan.Size = new Size(411, 30);
+        _txtChuTaiKhoan.TabIndex = 9;
+        //
+        // _btnLuuCauHinh
+        //
+        _btnLuuCauHinh.BackColor = Color.FromArgb(249, 115, 22);
+        _btnLuuCauHinh.Cursor = Cursors.Hand;
+        _btnLuuCauHinh.FlatAppearance.BorderSize = 0;
+        _btnLuuCauHinh.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnLuuCauHinh.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnLuuCauHinh.FlatStyle = FlatStyle.Flat;
+        _btnLuuCauHinh.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnLuuCauHinh.ForeColor = Color.White;
+        _btnLuuCauHinh.Location = new Point(23, 451);
+        _btnLuuCauHinh.Margin = new Padding(3, 4, 3, 4);
+        _btnLuuCauHinh.Name = "_btnLuuCauHinh";
+        _btnLuuCauHinh.Size = new Size(411, 56);
+        _btnLuuCauHinh.TabIndex = 10;
+        _btnLuuCauHinh.Text = "Lưu cấu hình";
+        _btnLuuCauHinh.UseVisualStyleBackColor = false;
+        //
+        // _lblGoiYBin
+        //
+        _lblGoiYBin.AutoSize = true;
+        _lblGoiYBin.BackColor = Color.Transparent;
+        _lblGoiYBin.Font = new Font("Segoe UI", 8.5F);
+        _lblGoiYBin.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblGoiYBin.Location = new Point(23, 525);
+        _lblGoiYBin.MaximumSize = new Size(411, 107);
+        _lblGoiYBin.Name = "_lblGoiYBin";
+        _lblGoiYBin.Size = new Size(375, 60);
+        _lblGoiYBin.TabIndex = 11;
+        _lblGoiYBin.Text = "Gợi ý mã BIN: Vietcombank 970436 · BIDV 970418 · Techcombank 970407 · MB Bank 970422 · ACB 970416 · Sacombank 970403.";
+        //
+        // _pnlQr
+        //
+        _pnlQr.BackColor = Color.FromArgb(248, 250, 252);
+        _pnlQr.Controls.Add(_lblQrTitle);
+        _pnlQr.Controls.Add(_picQr);
+        _pnlQr.Controls.Add(_lblQrTrangThai);
+        _pnlQr.Controls.Add(_btnXemQr);
+        _pnlQr.Location = new Point(480, 128);
+        _pnlQr.Margin = new Padding(3, 4, 3, 4);
+        _pnlQr.Name = "_pnlQr";
+        _pnlQr.Size = new Size(343, 512);
+        _pnlQr.TabIndex = 12;
+        //
+        // _lblQrTitle
+        //
+        _lblQrTitle.AutoSize = true;
+        _lblQrTitle.BackColor = Color.Transparent;
+        _lblQrTitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _lblQrTitle.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblQrTitle.Location = new Point(18, 19);
+        _lblQrTitle.Name = "_lblQrTitle";
+        _lblQrTitle.Size = new Size(143, 21);
+        _lblQrTitle.TabIndex = 0;
+        _lblQrTitle.Text = "Xem trước mã QR";
+        //
+        // _picQr
+        //
+        _picQr.BackColor = Color.White;
+        _picQr.Location = new Point(57, 59);
+        _picQr.Margin = new Padding(3, 4, 3, 4);
+        _picQr.Name = "_picQr";
+        _picQr.Size = new Size(229, 267);
+        _picQr.SizeMode = PictureBoxSizeMode.Zoom;
+        _picQr.TabIndex = 1;
+        _picQr.TabStop = false;
+        //
+        // _lblQrTrangThai
+        //
+        _lblQrTrangThai.BackColor = Color.Transparent;
+        _lblQrTrangThai.Font = new Font("Segoe UI", 8.5F);
+        _lblQrTrangThai.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblQrTrangThai.Location = new Point(18, 339);
+        _lblQrTrangThai.Name = "_lblQrTrangThai";
+        _lblQrTrangThai.Size = new Size(306, 99);
+        _lblQrTrangThai.TabIndex = 1;
+        //
+        // _btnXemQr
+        //
+        _btnXemQr.BackColor = Color.White;
+        _btnXemQr.Cursor = Cursors.Hand;
+        _btnXemQr.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnXemQr.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnXemQr.FlatStyle = FlatStyle.Flat;
+        _btnXemQr.Font = new Font("Segoe UI", 9.5F);
+        _btnXemQr.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnXemQr.Location = new Point(18, 451);
+        _btnXemQr.Margin = new Padding(3, 4, 3, 4);
+        _btnXemQr.Name = "_btnXemQr";
+        _btnXemQr.Size = new Size(306, 45);
+        _btnXemQr.TabIndex = 2;
+        _btnXemQr.Text = "Cập nhật QR";
+        _btnXemQr.UseVisualStyleBackColor = false;
+        //
+        // _tabGhiChu
+        //
+        _tabGhiChu.BackColor = Color.FromArgb(241, 245, 249);
+        _tabGhiChu.Controls.Add(_splitTuyChon);
+        _tabGhiChu.Controls.Add(_pnlTuyChonToolbar);
+        _tabGhiChu.Location = new Point(4, 38);
+        _tabGhiChu.Margin = new Padding(3, 4, 3, 4);
+        _tabGhiChu.Name = "_tabGhiChu";
+        _tabGhiChu.Padding = new Padding(14, 16, 14, 16);
+        _tabGhiChu.Size = new Size(1322, 958);
+        _tabGhiChu.TabIndex = 3;
+        _tabGhiChu.Text = "Tùy chọn ghi chú";
+        //
+        // _splitTuyChon
+        //
         _splitTuyChon.BackColor = Color.FromArgb(241, 245, 249);
         _splitTuyChon.Dock = DockStyle.Fill;
         _splitTuyChon.FixedPanel = FixedPanel.Panel2;
-        _splitTuyChon.Location = new Point(12, 58);
+        _splitTuyChon.Location = new Point(14, 77);
+        _splitTuyChon.Margin = new Padding(3, 4, 3, 4);
         _splitTuyChon.Name = "_splitTuyChon";
-        _splitTuyChon.Orientation = Orientation.Vertical;
+        //
+        // _splitTuyChon.Panel1
+        //
+        _splitTuyChon.Panel1.Controls.Add(_pnlTuyChonGrid);
         _splitTuyChon.Panel1MinSize = 500;
+        //
+        // _splitTuyChon.Panel2
+        //
+        _splitTuyChon.Panel2.Controls.Add(_pnlTuyChonForm);
         _splitTuyChon.Panel2MinSize = 390;
-        _splitTuyChon.Size = new Size(1100, 640);
-        _splitTuyChon.SplitterDistance = 700;
-        _splitTuyChon.SplitterWidth = 10;
+        _splitTuyChon.Size = new Size(1294, 865);
+        _splitTuyChon.SplitterDistance = 830;
+        _splitTuyChon.SplitterWidth = 11;
         _splitTuyChon.TabIndex = 1;
-
+        //
+        // _pnlTuyChonGrid
+        //
         _pnlTuyChonGrid.BackColor = Color.White;
-        _pnlTuyChonGrid.Dock = DockStyle.Fill;
-        _pnlTuyChonGrid.Name = "_pnlTuyChonGrid";
-
-        _dgvTuyChon.Dock = DockStyle.Fill;
-        _dgvTuyChon.Name = "_dgvTuyChon";
         _pnlTuyChonGrid.Controls.Add(_dgvTuyChon);
-
+        _pnlTuyChonGrid.Controls.Add(_pnlTuyChonGridTitle);
+        _pnlTuyChonGrid.Dock = DockStyle.Fill;
+        _pnlTuyChonGrid.Location = new Point(0, 0);
+        _pnlTuyChonGrid.Margin = new Padding(3, 4, 3, 4);
+        _pnlTuyChonGrid.Name = "_pnlTuyChonGrid";
+        _pnlTuyChonGrid.Size = new Size(830, 865);
+        _pnlTuyChonGrid.TabIndex = 0;
+        //
+        // _dgvTuyChon
+        //
+        _dgvTuyChon.ColumnHeadersHeight = 29;
+        _dgvTuyChon.Dock = DockStyle.Fill;
+        _dgvTuyChon.Location = new Point(0, 59);
+        _dgvTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _dgvTuyChon.Name = "_dgvTuyChon";
+        _dgvTuyChon.RowHeadersWidth = 51;
+        _dgvTuyChon.Size = new Size(830, 806);
+        _dgvTuyChon.TabIndex = 0;
+        //
+        // _pnlTuyChonGridTitle
+        //
         _pnlTuyChonGridTitle.BackColor = Color.White;
+        _pnlTuyChonGridTitle.Controls.Add(_lblTuyChonGridTitle);
         _pnlTuyChonGridTitle.Dock = DockStyle.Top;
-        _pnlTuyChonGridTitle.Height = 44;
+        _pnlTuyChonGridTitle.Location = new Point(0, 0);
+        _pnlTuyChonGridTitle.Margin = new Padding(3, 4, 3, 4);
         _pnlTuyChonGridTitle.Name = "_pnlTuyChonGridTitle";
-
+        _pnlTuyChonGridTitle.Size = new Size(830, 59);
+        _pnlTuyChonGridTitle.TabIndex = 1;
+        //
+        // _lblTuyChonGridTitle
+        //
         _lblTuyChonGridTitle.AutoSize = true;
         _lblTuyChonGridTitle.BackColor = Color.Transparent;
         _lblTuyChonGridTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         _lblTuyChonGridTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblTuyChonGridTitle.Location = new Point(14, 12);
+        _lblTuyChonGridTitle.Location = new Point(16, 16);
         _lblTuyChonGridTitle.Name = "_lblTuyChonGridTitle";
+        _lblTuyChonGridTitle.Size = new Size(224, 25);
+        _lblTuyChonGridTitle.TabIndex = 0;
         _lblTuyChonGridTitle.Text = "Tùy chọn ghi chú nhanh";
-        _pnlTuyChonGridTitle.Controls.Add(_lblTuyChonGridTitle);
-
-        _pnlTuyChonGrid.Controls.Add(_pnlTuyChonGridTitle);
-        _splitTuyChon.Panel1.Controls.Add(_pnlTuyChonGrid);
-
+        //
+        // _pnlTuyChonForm
+        //
         _pnlTuyChonForm.BackColor = Color.White;
-        _pnlTuyChonForm.Dock = DockStyle.Fill;
-        _pnlTuyChonForm.Name = "_pnlTuyChonForm";
-        _pnlTuyChonForm.Padding = new Padding(16);
-
-        _lblTuyChonFormTitle.AutoSize = true;
-        _lblTuyChonFormTitle.BackColor = Color.Transparent;
-        _lblTuyChonFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-        _lblTuyChonFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        _lblTuyChonFormTitle.Location = new Point(16, 12);
-        _lblTuyChonFormTitle.Name = "_lblTuyChonFormTitle";
-        _lblTuyChonFormTitle.Text = "Thông tin tùy chọn";
-
-        _lblDangChonTuyChon.AutoSize = true;
-        _lblDangChonTuyChon.BackColor = Color.Transparent;
-        _lblDangChonTuyChon.Font = new Font("Segoe UI", 8.5F);
-        _lblDangChonTuyChon.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblDangChonTuyChon.Location = new Point(16, 38);
-        _lblDangChonTuyChon.Name = "_lblDangChonTuyChon";
-        _lblDangChonTuyChon.Text = "Tùy chọn mới";
-
-        _lblNoiDungTuyChon.AutoSize = true;
-        _lblNoiDungTuyChon.BackColor = Color.Transparent;
-        _lblNoiDungTuyChon.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblNoiDungTuyChon.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblNoiDungTuyChon.Location = new Point(16, 70);
-        _lblNoiDungTuyChon.Name = "_lblNoiDungTuyChon";
-        _lblNoiDungTuyChon.Text = "Nội dung ghi chú";
-
-        _txtTuyChon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _txtTuyChon.BackColor = Color.White;
-        _txtTuyChon.BorderStyle = BorderStyle.FixedSingle;
-        _txtTuyChon.Font = new Font("Segoe UI", 10F);
-        _txtTuyChon.ForeColor = Color.FromArgb(15, 23, 42);
-        _txtTuyChon.Location = new Point(16, 90);
-        _txtTuyChon.Name = "_txtTuyChon";
-        _txtTuyChon.Size = new Size(360, 28);
-
-        _lblThuTu.AutoSize = true;
-        _lblThuTu.BackColor = Color.Transparent;
-        _lblThuTu.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _lblThuTu.ForeColor = Color.FromArgb(51, 65, 85);
-        _lblThuTu.Location = new Point(16, 130);
-        _lblThuTu.Name = "_lblThuTu";
-        _lblThuTu.Text = "Thứ tự hiển thị";
-
-        _numThuTu.Font = new Font("Segoe UI", 9.5F);
-        _numThuTu.Location = new Point(16, 150);
-        _numThuTu.Maximum = new decimal(new int[] { 999, 0, 0, 0 });
-        _numThuTu.Name = "_numThuTu";
-        _numThuTu.Size = new Size(120, 28);
-
-        _chkDangDung.AutoSize = true;
-        _chkDangDung.Font = new Font("Segoe UI", 9.5F);
-        _chkDangDung.Location = new Point(16, 192);
-        _chkDangDung.Name = "_chkDangDung";
-        _chkDangDung.Text = "Đang sử dụng";
-
-        _btnLuuTuyChon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        _btnLuuTuyChon.BackColor = Color.FromArgb(249, 115, 22);
-        _btnLuuTuyChon.Cursor = Cursors.Hand;
-        _btnLuuTuyChon.FlatAppearance.BorderSize = 0;
-        _btnLuuTuyChon.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
-        _btnLuuTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
-        _btnLuuTuyChon.FlatStyle = FlatStyle.Flat;
-        _btnLuuTuyChon.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        _btnLuuTuyChon.ForeColor = Color.White;
-        _btnLuuTuyChon.Location = new Point(16, 228);
-        _btnLuuTuyChon.Name = "_btnLuuTuyChon";
-        _btnLuuTuyChon.Size = new Size(360, 42);
-        _btnLuuTuyChon.Text = "Lưu tùy chọn";
-        _btnLuuTuyChon.UseVisualStyleBackColor = false;
-
-        _lblGhiChuTuyChon.AutoSize = true;
-        _lblGhiChuTuyChon.BackColor = Color.Transparent;
-        _lblGhiChuTuyChon.Font = new Font("Segoe UI", 8.5F);
-        _lblGhiChuTuyChon.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblGhiChuTuyChon.Location = new Point(16, 284);
-        _lblGhiChuTuyChon.MaximumSize = new Size(360, 90);
-        _lblGhiChuTuyChon.Name = "_lblGhiChuTuyChon";
-        _lblGhiChuTuyChon.Text = "Các tùy chọn này hiện trong ô \"Ghi chú nhanh\" khi gọi món. Nhân viên vẫn có thể nhập ghi chú bằng tay cho các trường hợp khác.";
-
         _pnlTuyChonForm.Controls.Add(_lblTuyChonFormTitle);
         _pnlTuyChonForm.Controls.Add(_lblDangChonTuyChon);
         _pnlTuyChonForm.Controls.Add(_lblNoiDungTuyChon);
@@ -1313,92 +1611,249 @@ partial class UCQuanTri
         _pnlTuyChonForm.Controls.Add(_chkDangDung);
         _pnlTuyChonForm.Controls.Add(_btnLuuTuyChon);
         _pnlTuyChonForm.Controls.Add(_lblGhiChuTuyChon);
-        _splitTuyChon.Panel2.Controls.Add(_pnlTuyChonForm);
-
-        _tabGhiChu.BackColor = Color.FromArgb(241, 245, 249);
-        _tabGhiChu.Controls.Add(_splitTuyChon);
-        _tabGhiChu.Controls.Add(_pnlTuyChonToolbar);
-        _tabGhiChu.Location = new Point(4, 28);
-        _tabGhiChu.Name = "_tabGhiChu";
-        _tabGhiChu.Padding = new Padding(12);
-        _tabGhiChu.Size = new Size(1124, 710);
-        _tabGhiChu.TabIndex = 3;
-        _tabGhiChu.Text = "Tùy chọn ghi chú";
-
-        // ===== TAB CONTROL =====
-        _tabs.Controls.Add(_tabKm);
-        _tabs.Controls.Add(_tabCombo);
-        _tabs.Controls.Add(_tabThanhToan);
-        _tabs.Controls.Add(_tabGhiChu);
-        _tabs.Dock = DockStyle.Fill;
-        _tabs.Font = new Font("Segoe UI", 10F);
-        _tabs.Location = new Point(20, 20);
-        _tabs.Name = "_tabs";
-        _tabs.Padding = new Point(16, 6);
-        _tabs.SelectedIndex = 0;
-        _tabs.Size = new Size(1164, 750);
-        _tabs.TabIndex = 0;
-
-        AutoScaleDimensions = new SizeF(7F, 15F);
+        _pnlTuyChonForm.Dock = DockStyle.Fill;
+        _pnlTuyChonForm.Location = new Point(0, 0);
+        _pnlTuyChonForm.Margin = new Padding(3, 4, 3, 4);
+        _pnlTuyChonForm.Name = "_pnlTuyChonForm";
+        _pnlTuyChonForm.Padding = new Padding(18, 21, 18, 21);
+        _pnlTuyChonForm.Size = new Size(453, 865);
+        _pnlTuyChonForm.TabIndex = 0;
+        //
+        // _lblTuyChonFormTitle
+        //
+        _lblTuyChonFormTitle.AutoSize = true;
+        _lblTuyChonFormTitle.BackColor = Color.Transparent;
+        _lblTuyChonFormTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        _lblTuyChonFormTitle.ForeColor = Color.FromArgb(15, 23, 42);
+        _lblTuyChonFormTitle.Location = new Point(18, 16);
+        _lblTuyChonFormTitle.Name = "_lblTuyChonFormTitle";
+        _lblTuyChonFormTitle.Size = new Size(182, 25);
+        _lblTuyChonFormTitle.TabIndex = 0;
+        _lblTuyChonFormTitle.Text = "Thông tin tùy chọn";
+        //
+        // _lblDangChonTuyChon
+        //
+        _lblDangChonTuyChon.AutoSize = true;
+        _lblDangChonTuyChon.BackColor = Color.Transparent;
+        _lblDangChonTuyChon.Font = new Font("Segoe UI", 8.5F);
+        _lblDangChonTuyChon.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblDangChonTuyChon.Location = new Point(18, 51);
+        _lblDangChonTuyChon.Name = "_lblDangChonTuyChon";
+        _lblDangChonTuyChon.Size = new Size(98, 20);
+        _lblDangChonTuyChon.TabIndex = 1;
+        _lblDangChonTuyChon.Text = "Tùy chọn mới";
+        //
+        // _lblNoiDungTuyChon
+        //
+        _lblNoiDungTuyChon.AutoSize = true;
+        _lblNoiDungTuyChon.BackColor = Color.Transparent;
+        _lblNoiDungTuyChon.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblNoiDungTuyChon.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblNoiDungTuyChon.Location = new Point(18, 93);
+        _lblNoiDungTuyChon.Name = "_lblNoiDungTuyChon";
+        _lblNoiDungTuyChon.Size = new Size(129, 20);
+        _lblNoiDungTuyChon.TabIndex = 2;
+        _lblNoiDungTuyChon.Text = "Nội dung ghi chú";
+        //
+        // _txtTuyChon
+        //
+        _txtTuyChon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _txtTuyChon.BackColor = Color.White;
+        _txtTuyChon.BorderStyle = BorderStyle.FixedSingle;
+        _txtTuyChon.Font = new Font("Segoe UI", 10F);
+        _txtTuyChon.ForeColor = Color.FromArgb(15, 23, 42);
+        _txtTuyChon.Location = new Point(18, 120);
+        _txtTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _txtTuyChon.Name = "_txtTuyChon";
+        _txtTuyChon.Size = new Size(411, 30);
+        _txtTuyChon.TabIndex = 3;
+        //
+        // _lblThuTu
+        //
+        _lblThuTu.AutoSize = true;
+        _lblThuTu.BackColor = Color.Transparent;
+        _lblThuTu.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        _lblThuTu.ForeColor = Color.FromArgb(51, 65, 85);
+        _lblThuTu.Location = new Point(18, 173);
+        _lblThuTu.Name = "_lblThuTu";
+        _lblThuTu.Size = new Size(114, 20);
+        _lblThuTu.TabIndex = 4;
+        _lblThuTu.Text = "Thứ tự hiển thị";
+        //
+        // _numThuTu
+        //
+        _numThuTu.Font = new Font("Segoe UI", 9.5F);
+        _numThuTu.Location = new Point(18, 200);
+        _numThuTu.Margin = new Padding(3, 4, 3, 4);
+        _numThuTu.Maximum = new decimal(new int[] { 999, 0, 0, 0 });
+        _numThuTu.Name = "_numThuTu";
+        _numThuTu.Size = new Size(137, 29);
+        _numThuTu.TabIndex = 5;
+        //
+        // _chkDangDung
+        //
+        _chkDangDung.AutoSize = true;
+        _chkDangDung.Font = new Font("Segoe UI", 9.5F);
+        _chkDangDung.Location = new Point(18, 256);
+        _chkDangDung.Margin = new Padding(3, 4, 3, 4);
+        _chkDangDung.Name = "_chkDangDung";
+        _chkDangDung.Size = new Size(129, 25);
+        _chkDangDung.TabIndex = 6;
+        _chkDangDung.Text = "Đang sử dụng";
+        //
+        // _btnLuuTuyChon
+        //
+        _btnLuuTuyChon.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _btnLuuTuyChon.BackColor = Color.FromArgb(249, 115, 22);
+        _btnLuuTuyChon.Cursor = Cursors.Hand;
+        _btnLuuTuyChon.FlatAppearance.BorderSize = 0;
+        _btnLuuTuyChon.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnLuuTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnLuuTuyChon.FlatStyle = FlatStyle.Flat;
+        _btnLuuTuyChon.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnLuuTuyChon.ForeColor = Color.White;
+        _btnLuuTuyChon.Location = new Point(18, 304);
+        _btnLuuTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _btnLuuTuyChon.Name = "_btnLuuTuyChon";
+        _btnLuuTuyChon.Size = new Size(411, 56);
+        _btnLuuTuyChon.TabIndex = 7;
+        _btnLuuTuyChon.Text = "Lưu tùy chọn";
+        _btnLuuTuyChon.UseVisualStyleBackColor = false;
+        //
+        // _lblGhiChuTuyChon
+        //
+        _lblGhiChuTuyChon.AutoSize = true;
+        _lblGhiChuTuyChon.BackColor = Color.Transparent;
+        _lblGhiChuTuyChon.Font = new Font("Segoe UI", 8.5F);
+        _lblGhiChuTuyChon.ForeColor = Color.FromArgb(100, 116, 139);
+        _lblGhiChuTuyChon.Location = new Point(18, 379);
+        _lblGhiChuTuyChon.MaximumSize = new Size(411, 120);
+        _lblGhiChuTuyChon.Name = "_lblGhiChuTuyChon";
+        _lblGhiChuTuyChon.Size = new Size(405, 60);
+        _lblGhiChuTuyChon.TabIndex = 8;
+        _lblGhiChuTuyChon.Text = "Các tùy chọn này hiện trong ô \"Ghi chú nhanh\" khi gọi món. Nhân viên vẫn có thể nhập ghi chú bằng tay cho các trường hợp khác.";
+        //
+        // _pnlTuyChonToolbar
+        //
+        _pnlTuyChonToolbar.Controls.Add(_btnThemTuyChon);
+        _pnlTuyChonToolbar.Controls.Add(_btnXoaTuyChon);
+        _pnlTuyChonToolbar.Controls.Add(_btnNapTuyChon);
+        _pnlTuyChonToolbar.Dock = DockStyle.Top;
+        _pnlTuyChonToolbar.Location = new Point(14, 16);
+        _pnlTuyChonToolbar.Margin = new Padding(3, 4, 3, 4);
+        _pnlTuyChonToolbar.Name = "_pnlTuyChonToolbar";
+        _pnlTuyChonToolbar.Size = new Size(1294, 61);
+        _pnlTuyChonToolbar.TabIndex = 2;
+        //
+        // _btnThemTuyChon
+        //
+        _btnThemTuyChon.BackColor = Color.FromArgb(249, 115, 22);
+        _btnThemTuyChon.Cursor = Cursors.Hand;
+        _btnThemTuyChon.FlatAppearance.BorderSize = 0;
+        _btnThemTuyChon.FlatAppearance.MouseDownBackColor = Color.FromArgb(194, 65, 12);
+        _btnThemTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(234, 88, 12);
+        _btnThemTuyChon.FlatStyle = FlatStyle.Flat;
+        _btnThemTuyChon.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        _btnThemTuyChon.ForeColor = Color.White;
+        _btnThemTuyChon.Location = new Point(0, 0);
+        _btnThemTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _btnThemTuyChon.Name = "_btnThemTuyChon";
+        _btnThemTuyChon.Size = new Size(183, 51);
+        _btnThemTuyChon.TabIndex = 0;
+        _btnThemTuyChon.Text = "+ Thêm tùy chọn";
+        _btnThemTuyChon.UseVisualStyleBackColor = false;
+        //
+        // _btnXoaTuyChon
+        //
+        _btnXoaTuyChon.BackColor = Color.White;
+        _btnXoaTuyChon.Cursor = Cursors.Hand;
+        _btnXoaTuyChon.FlatAppearance.BorderColor = Color.FromArgb(254, 202, 202);
+        _btnXoaTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
+        _btnXoaTuyChon.FlatStyle = FlatStyle.Flat;
+        _btnXoaTuyChon.Font = new Font("Segoe UI", 9.5F);
+        _btnXoaTuyChon.ForeColor = Color.FromArgb(239, 68, 68);
+        _btnXoaTuyChon.Location = new Point(194, 0);
+        _btnXoaTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _btnXoaTuyChon.Name = "_btnXoaTuyChon";
+        _btnXoaTuyChon.Size = new Size(103, 51);
+        _btnXoaTuyChon.TabIndex = 1;
+        _btnXoaTuyChon.Text = "Xóa";
+        _btnXoaTuyChon.UseVisualStyleBackColor = false;
+        //
+        // _btnNapTuyChon
+        //
+        _btnNapTuyChon.BackColor = Color.White;
+        _btnNapTuyChon.Cursor = Cursors.Hand;
+        _btnNapTuyChon.FlatAppearance.BorderColor = Color.FromArgb(226, 232, 240);
+        _btnNapTuyChon.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
+        _btnNapTuyChon.FlatStyle = FlatStyle.Flat;
+        _btnNapTuyChon.Font = new Font("Segoe UI", 9.5F);
+        _btnNapTuyChon.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnNapTuyChon.Location = new Point(309, 0);
+        _btnNapTuyChon.Margin = new Padding(3, 4, 3, 4);
+        _btnNapTuyChon.Name = "_btnNapTuyChon";
+        _btnNapTuyChon.Size = new Size(114, 51);
+        _btnNapTuyChon.TabIndex = 2;
+        _btnNapTuyChon.Text = "Tải lại";
+        _btnNapTuyChon.UseVisualStyleBackColor = false;
+        //
+        // UCQuanTri
+        //
+        AutoScaleDimensions = new SizeF(8F, 20F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(241, 245, 249);
         Controls.Add(_tabs);
-        Dock = DockStyle.Fill;
         Font = new Font("Segoe UI", 9F);
+        Margin = new Padding(3, 4, 3, 4);
         Name = "UCQuanTri";
-        Padding = new Padding(20);
-        Size = new Size(1204, 790);
-
-        _numThuTu.EndInit();
-        _pnlTuyChonForm.ResumeLayout(false);
-        _pnlTuyChonForm.PerformLayout();
-        _pnlTuyChonGridTitle.ResumeLayout(false);
-        _pnlTuyChonGridTitle.PerformLayout();
-        ((System.ComponentModel.ISupportInitialize)_dgvTuyChon).EndInit();
-        _pnlTuyChonGrid.ResumeLayout(false);
-        _splitTuyChon.Panel1.ResumeLayout(false);
-        _splitTuyChon.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_splitTuyChon).EndInit();
-        _splitTuyChon.ResumeLayout(false);
-        _pnlTuyChonToolbar.ResumeLayout(false);
-        _tabGhiChu.ResumeLayout(false);
-
-        ((System.ComponentModel.ISupportInitialize)_picQr).EndInit();
-        _pnlQr.ResumeLayout(false);
-        _pnlQr.PerformLayout();
-        _pnlThanhToan.ResumeLayout(false);
-        _pnlThanhToan.PerformLayout();
-        _tabThanhToan.ResumeLayout(false);
-
-        _numSoNguoiCombo.EndInit();
-        _pnlComboForm.ResumeLayout(false);
-        _pnlComboForm.PerformLayout();
-        _pnlComboGridTitle.ResumeLayout(false);
-        _pnlComboGridTitle.PerformLayout();
-        ((System.ComponentModel.ISupportInitialize)_dgvCombo).EndInit();
-        _pnlComboGrid.ResumeLayout(false);
-        _splitCombo.Panel1.ResumeLayout(false);
-        _splitCombo.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)_splitCombo).EndInit();
-        _splitCombo.ResumeLayout(false);
-        _pnlComboToolbar.ResumeLayout(false);
-        _tabCombo.ResumeLayout(false);
-
-        _numSoNguoiToiThieu.EndInit();
-        _pnlKmForm.ResumeLayout(false);
-        _pnlKmForm.PerformLayout();
-        _pnlKmGridTitle.ResumeLayout(false);
-        _pnlKmGridTitle.PerformLayout();
-        ((System.ComponentModel.ISupportInitialize)_dgvKhuyenMai).EndInit();
-        _pnlKmGrid.ResumeLayout(false);
+        Padding = new Padding(23, 27, 23, 27);
+        Size = new Size(1426, 549);
+        _tabs.ResumeLayout(false);
+        _tabKm.ResumeLayout(false);
         _splitKm.Panel1.ResumeLayout(false);
         _splitKm.Panel2.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)_splitKm).EndInit();
         _splitKm.ResumeLayout(false);
+        _pnlKmGrid.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_dgvKhuyenMai).EndInit();
+        _pnlKmGridTitle.ResumeLayout(false);
+        _pnlKmGridTitle.PerformLayout();
+        _pnlKmForm.ResumeLayout(false);
+        _pnlKmForm.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_numSoNguoiToiThieu).EndInit();
         _pnlKmToolbar.ResumeLayout(false);
-        _tabKm.ResumeLayout(false);
-
-        _tabs.ResumeLayout(false);
+        _tabCombo.ResumeLayout(false);
+        _splitCombo.Panel1.ResumeLayout(false);
+        _splitCombo.Panel2.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_splitCombo).EndInit();
+        _splitCombo.ResumeLayout(false);
+        _pnlComboGrid.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_dgvCombo).EndInit();
+        _pnlComboGridTitle.ResumeLayout(false);
+        _pnlComboGridTitle.PerformLayout();
+        _pnlComboForm.ResumeLayout(false);
+        _pnlComboForm.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_numSoNguoiCombo).EndInit();
+        _pnlComboToolbar.ResumeLayout(false);
+        _tabThanhToan.ResumeLayout(false);
+        _pnlThanhToan.ResumeLayout(false);
+        _pnlThanhToan.PerformLayout();
+        _pnlQr.ResumeLayout(false);
+        _pnlQr.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_picQr).EndInit();
+        _tabGhiChu.ResumeLayout(false);
+        _splitTuyChon.Panel1.ResumeLayout(false);
+        _splitTuyChon.Panel2.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_splitTuyChon).EndInit();
+        _splitTuyChon.ResumeLayout(false);
+        _pnlTuyChonGrid.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)_dgvTuyChon).EndInit();
+        _pnlTuyChonGridTitle.ResumeLayout(false);
+        _pnlTuyChonGridTitle.PerformLayout();
+        _pnlTuyChonForm.ResumeLayout(false);
+        _pnlTuyChonForm.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)_numThuTu).EndInit();
+        _pnlTuyChonToolbar.ResumeLayout(false);
         ResumeLayout(false);
     }
 }

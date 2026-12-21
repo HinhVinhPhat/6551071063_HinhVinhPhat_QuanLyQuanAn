@@ -14,6 +14,9 @@ public partial class UCThongKe : UserControl
     private Label? _lblHoaDon;
     private Label? _lblMon;
     private Label? _lblTrungBinh;
+    private ThongKe? _thongKeHienTai;
+    private DateTime _tuDangXem;
+    private DateTime _denDangXem;
 
     public UCThongKe()
     {
@@ -97,6 +100,10 @@ public partial class UCThongKe : UserControl
         {
             thongKe = TaoThongKeMau(tu, den);
         }
+
+        _thongKeHienTai = thongKe;
+        _tuDangXem = tu;
+        _denDangXem = den;
 
         if (_lblDoanhThu != null) _lblDoanhThu.Text = thongKe.DoanhThu.ToString("N0") + "đ";
         if (_lblHoaDon != null) _lblHoaDon.Text = thongKe.SoHoaDon.ToString("N0");
@@ -190,6 +197,15 @@ public partial class UCThongKe : UserControl
 
     private void btnThangNay_Click(object? sender, EventArgs e)
         => DatKhoang(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1), DateTime.Today);
+
+    private void btnInBaoCao_Click(object? sender, EventArgs e)
+    {
+        if (_thongKeHienTai == null)
+            NapDuLieu();
+
+        if (_thongKeHienTai != null)
+            ThongKePrinter.XemTruoc(_thongKeHienTai, _tuDangXem, _denDangXem);
+    }
 
     private void btnXem_Click(object? sender, EventArgs e) => NapDuLieu();
 }
