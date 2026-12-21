@@ -48,19 +48,21 @@ public static class HoaDonPrinter
 
             taiLieu.PrintPage += (_, e) =>
             {
+                // Không dùng ClearType khi in: một số máy in/driver làm nét chữ tiếng Việt
+                // bị vỡ hoặc lệch dấu. AntiAlias + Arial cho bản in ổn định hơn.
                 e.Graphics!.TextRenderingHint =
-                    System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                    System.Drawing.Text.TextRenderingHint.AntiAlias;
 
                 var trai = e.MarginBounds.Left;
                 var phai = e.MarginBounds.Right;
                 var y = (float)e.MarginBounds.Top;
                 var duoi = e.MarginBounds.Bottom;
 
-                using var fontTieuDe = new Font("Segoe UI", 16f, FontStyle.Bold);
-                using var fontThuong = new Font("Segoe UI", 9.5f);
-                using var fontDam = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                using var fontNho = new Font("Segoe UI", 8.5f);
-                using var fontTong = new Font("Segoe UI", 13f, FontStyle.Bold);
+                using var fontTieuDe = new Font("Arial", 16f, FontStyle.Bold);
+                using var fontThuong = new Font("Arial", 9.5f);
+                using var fontDam = new Font("Arial", 9.5f, FontStyle.Bold);
+                using var fontNho = new Font("Arial", 8.5f);
+                using var fontTong = new Font("Arial", 13f, FontStyle.Bold);
                 using var but = new SolidBrush(Color.Black);
 
                 void VeChu(string text, Font font, float x, float yVe,

@@ -228,7 +228,7 @@ public partial class UCQuanTri : UserControl
         _lblMonApDung.Visible = !laHoaDon;
         _btnChonMon.Visible = !laHoaDon;
         _btnChonMon.Text = laCombo ? "Chọn thành phần combo" : "Chọn món áp dụng";
-        _lblMonDaChon.Visible = !laHoaDon;
+        _txtMonDaChon.Visible = !laHoaDon;
 
         if (laHoaDon) _dsMonChon = new List<(int MonAnId, int SoLuong)>();
 
@@ -240,25 +240,25 @@ public partial class UCQuanTri : UserControl
     {
         if (_cboLoaiApDung.SelectedIndex == 0)
         {
-            _lblMonDaChon.Text = "";
+            _txtMonDaChon.Text = "";
             return;
         }
 
         if (_dsMonChon.Count == 0)
         {
-            _lblMonDaChon.Text = "Chưa chọn món nào.";
+            _txtMonDaChon.Text = "Chưa chọn món nào.";
             return;
         }
 
-        var ten = string.Join(", ", _dsMonChon.Select(m =>
+        var dongMon = _dsMonChon.Select(m =>
         {
             var mon = _dsMonAn.FirstOrDefault(x => x.Id == m.MonAnId);
-            return $"{mon?.Ten ?? "?"} x{m.SoLuong}";
-        }));
+            return $"- {mon?.Ten ?? "?"} x{m.SoLuong}";
+        });
 
-        if (ten.Length > 40) ten = ten.Substring(0, 37) + "...";
-
-        _lblMonDaChon.Text = $"Đã chọn {_dsMonChon.Count} món · tổng {TongGiaMonDaChon():N0}đ\n{ten}";
+        _txtMonDaChon.Text =
+            $"Đã chọn {_dsMonChon.Count} món · tổng {TongGiaMonDaChon():N0}đ" +
+            Environment.NewLine + string.Join(Environment.NewLine, dongMon);
     }
 
     private decimal TongGiaMonDaChon()
@@ -284,12 +284,33 @@ public partial class UCQuanTri : UserControl
             return;
         }
 
-        var giaCombo = decimal.TryParse(
-            _txtGiaTriKm.Text.Replace(",", ".").Trim(),
-            NumberStyles.Number, CultureInfo.InvariantCulture, out var g) ? g : 0m;
+        var giaCombo = ThuGiaTri(_txtGiaTriKm.Text, false, out var g) ? g : 0m;
 
         _lblTietKiem.Text =
             $"Tổng món {tong:N0}đ\nTiết kiệm {Math.Max(0, tong - giaCombo):N0}đ";
+    }
+
+    /// <summary>Đọc số tiền hoặc phần trăm người dùng nhập (chấp nhận dấu phân cách).</summary>
+    private static bool ThuGiaTri(string? text, bool laPhanTram, out decimal giaTri)
+    {
+        var raw = (text ?? "").Replace("%", "").Trim();
+        giaTri = 0m;
+        if (raw.Length == 0) return false;
+
+        raw = laPhanTram
+            ? raw.Replace(",", ".")
+            : raw.Replace(".", "").Replace(",", "").Replace(" ", "").Replace("đ", "");
+
+        return decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture,
+            out giaTri);
+    }
+
+    private static void ThongBaoThieu(string thongBao, Control focus)
+    {
+        MessageBox.Show(thongBao, "Thiếu thông tin",
+            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        focus.Focus();
+        if (focus is TextBoxBase textBox) textBox.SelectAll();
     }
 
     private void BtnChonMon_Click(object? sender, EventArgs e)
@@ -370,11 +391,18 @@ public partial class UCQuanTri : UserControl
     {
         if (!KiemTraKetNoi()) return;
 
-        var giaTri = decimal.TryParse(
-            _txtGiaTriKm.Text.Replace("%", "").Replace(",", ".").Trim(),
-            NumberStyles.Number, CultureInfo.InvariantCulture, out var g)
-            ? g
-            : 0m;
+        var ten = _txtTenKm.Text.Trim();
+        if (ten.Length == 0)
+        {
+            ThongBaoThieu("Vui lòng nhập tên khuyến mãi.", _txtTenKm);
+            return;
+        }
+
+        if (_dtpKetThuc.Value.Date < _dtpBatDau.Value.Date)
+        {
+            ThongBaoThieu("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.", _dtpKetThuc);
+            return;
+        }
 
         var loaiApDung = _cboLoaiApDung.SelectedIndex switch
         {
@@ -382,13 +410,45 @@ public partial class UCQuanTri : UserControl
             2 => "Combo",
             _ => "HoaDon"
         };
+        var laCombo = loaiApDung == "Combo";
+        var laPhanTram = !laCombo && _cboLoaiGiam.SelectedIndex == 0;
+
+        if (!ThuGiaTri(_txtGiaTriKm.Text, laPhanTram, out var giaTri) || giaTri <= 0)
+        {
+            ThongBaoThieu(laCombo
+                ? "Vui lòng nhập giá combo lớn hơn 0."
+                : laPhanTram
+                    ? "Vui lòng nhập giá trị giảm (%) lớn hơn 0."
+                    : "Vui lòng nhập giá trị giảm lớn hơn 0.", _txtGiaTriKm);
+            return;
+        }
+
+        if (laPhanTram && giaTri > 100)
+        {
+            ThongBaoThieu("Giảm theo % không được vượt quá 100%.", _txtGiaTriKm);
+            return;
+        }
+
+        if (loaiApDung == "MonAn" && _dsMonChon.Count == 0)
+        {
+            MessageBox.Show("Vui lòng chọn ít nhất một món áp dụng cho khuyến mãi theo món.",
+                "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        if (laCombo && _dsMonChon.Count == 0)
+        {
+            MessageBox.Show("Vui lòng chọn ít nhất một món thành phần cho combo.",
+                "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         var km = new KhuyenMai
         {
             Id = _dangChonKmId,
-            Ten = _txtTenKm.Text.Trim(),
+            Ten = ten,
             MoTa = _txtMoTaKm.Text.Trim(),
-            LoaiGiam = _cboLoaiGiam.SelectedIndex == 1 ? "SoTien" : "PhanTram",
+            LoaiGiam = laCombo || _cboLoaiGiam.SelectedIndex == 1 ? "SoTien" : "PhanTram",
             GiaTri = giaTri,
             NgayBatDau = _dtpBatDau.Value.Date,
             NgayKetThuc = _dtpKetThuc.Value.Date,
@@ -555,7 +615,7 @@ public partial class UCQuanTri : UserControl
     {
         if (_dsThanhPhanCombo.Count == 0)
         {
-            _lblThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
+            _txtThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
             _lblComboTomTat.Text = "";
             return;
         }
@@ -564,16 +624,17 @@ public partial class UCQuanTri : UserControl
         var tongGoc = _dsThanhPhanCombo.Sum(m =>
             gia.TryGetValue(m.MonAnId, out var g) ? g * m.SoLuong : 0m);
 
-        var ten = string.Join(", ", _dsThanhPhanCombo.Select(m =>
+        var dongMon = _dsThanhPhanCombo.Select(m =>
         {
             var mon = _dsMonAn.FirstOrDefault(x => x.Id == m.MonAnId);
-            return $"{mon?.Ten ?? "?"} x{m.SoLuong}";
-        }));
+            return $"- {mon?.Ten ?? "?"} x{m.SoLuong}";
+        });
 
-        _lblThanhPhanCombo.Text = $"{_dsThanhPhanCombo.Count} món: {ten}";
+        _txtThanhPhanCombo.Text = $"{_dsThanhPhanCombo.Count} món:" +
+                                 Environment.NewLine +
+                                 string.Join(Environment.NewLine, dongMon);
 
-        var giaCombo = decimal.TryParse(_txtGiaCombo.Text.Replace(",", ".").Trim(),
-            NumberStyles.Number, CultureInfo.InvariantCulture, out var g2) ? g2 : 0m;
+        var giaCombo = ThuGiaTri(_txtGiaCombo.Text, false, out var g2) ? g2 : 0m;
 
         _lblComboTomTat.Text = tongGoc > 0 && giaCombo > 0
             ? $"Giá gốc {tongGoc:N0}đ · Combo {giaCombo:N0}đ · Tiết kiệm {Math.Max(0, tongGoc - giaCombo):N0}đ"
@@ -597,9 +658,30 @@ public partial class UCQuanTri : UserControl
     {
         if (!KiemTraKetNoi()) return;
 
-        var gia = decimal.TryParse(
-            _txtGiaCombo.Text.Replace(".", "").Replace(",", ".").Trim(),
-            NumberStyles.Number, CultureInfo.InvariantCulture, out var g) ? g : 0m;
+        if (_txtTenCombo.Text.Trim().Length == 0)
+        {
+            ThongBaoThieu("Vui lòng nhập tên combo.", _txtTenCombo);
+            return;
+        }
+
+        if (_dtpComboDen.Value.Date < _dtpComboTu.Value.Date)
+        {
+            ThongBaoThieu("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.", _dtpComboDen);
+            return;
+        }
+
+        if (!ThuGiaTri(_txtGiaCombo.Text, false, out var gia) || gia <= 0)
+        {
+            ThongBaoThieu("Vui lòng nhập giá combo lớn hơn 0.", _txtGiaCombo);
+            return;
+        }
+
+        if (_dsThanhPhanCombo.Count == 0)
+        {
+            MessageBox.Show("Vui lòng chọn ít nhất một món thành phần cho combo.",
+                "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
 
         var combo = new KhuyenMai
         {

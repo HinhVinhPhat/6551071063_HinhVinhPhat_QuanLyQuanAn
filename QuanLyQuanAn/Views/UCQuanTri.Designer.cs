@@ -44,7 +44,7 @@ partial class UCQuanTri
     private CheckBox _chkHoatDong;
     private Label _lblMonApDung;
     private Button _btnChonMon;
-    private Label _lblMonDaChon;
+    private TextBox _txtMonDaChon;
     private Label _lblTietKiem;
     private Button _btnLuuKm;
     private Label _lblGhiChuKm;
@@ -77,7 +77,7 @@ partial class UCQuanTri
     private CheckBox _chkComboHoatDong;
     private Button _btnThanhPhanCombo;
     private Label _lblThanhPhan;
-    private Label _lblThanhPhanCombo;
+    private TextBox _txtThanhPhanCombo;
     private Label _lblComboTomTat;
     private Button _btnLuuCombo;
     private Label _lblGhiChuCombo;
@@ -165,7 +165,7 @@ partial class UCQuanTri
         _chkHoatDong = new CheckBox();
         _lblMonApDung = new Label();
         _btnChonMon = new Button();
-        _lblMonDaChon = new Label();
+        _txtMonDaChon = new TextBox();
         _btnLuuKm = new Button();
         _lblGhiChuKm = new Label();
         _tabCombo = new TabPage();
@@ -197,7 +197,7 @@ partial class UCQuanTri
         _chkComboHoatDong = new CheckBox();
         _lblThanhPhan = new Label();
         _btnThanhPhanCombo = new Button();
-        _lblThanhPhanCombo = new Label();
+        _txtThanhPhanCombo = new TextBox();
         _lblComboTomTat = new Label();
         _btnLuuCombo = new Button();
         _lblGhiChuCombo = new Label();
@@ -561,15 +561,21 @@ partial class UCQuanTri
         _btnChonMon.Size = new Size(210, 34);
         _btnChonMon.Text = "Chọn món áp dụng";
 
-        _lblMonDaChon.AutoSize = true;
-        _lblMonDaChon.BackColor = Color.Transparent;
-        _lblMonDaChon.Font = new Font("Segoe UI", 8.5F);
-        _lblMonDaChon.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblMonDaChon.Location = new Point(16, 456);
-        _lblMonDaChon.MaximumSize = new Size(360, 36);
-        _lblMonDaChon.Name = "_lblMonDaChon";
+        _txtMonDaChon.BackColor = Color.FromArgb(248, 250, 252);
+        _txtMonDaChon.BorderStyle = BorderStyle.FixedSingle;
+        _txtMonDaChon.Font = new Font("Segoe UI", 9F);
+        _txtMonDaChon.ForeColor = Color.FromArgb(51, 65, 85);
+        _txtMonDaChon.Location = new Point(16, 456);
+        _txtMonDaChon.Multiline = true;
+        _txtMonDaChon.Name = "_txtMonDaChon";
+        _txtMonDaChon.ReadOnly = true;
+        _txtMonDaChon.ScrollBars = ScrollBars.Vertical;
+        _txtMonDaChon.Size = new Size(360, 64);
+        _txtMonDaChon.TabStop = false;
+        _txtMonDaChon.Text = "Chưa chọn món nào.";
+        _txtMonDaChon.WordWrap = true;
 
-        _btnLuuKm.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        _btnLuuKm.Anchor = AnchorStyles.Top | AnchorStyles.Left;
         _btnLuuKm.BackColor = Color.FromArgb(249, 115, 22);
         _btnLuuKm.Cursor = Cursors.Hand;
         _btnLuuKm.FlatAppearance.BorderSize = 0;
@@ -578,7 +584,7 @@ partial class UCQuanTri
         _btnLuuKm.FlatStyle = FlatStyle.Flat;
         _btnLuuKm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         _btnLuuKm.ForeColor = Color.White;
-        _btnLuuKm.Location = new Point(16, 500);
+        _btnLuuKm.Location = new Point(16, 532);
         _btnLuuKm.Name = "_btnLuuKm";
         _btnLuuKm.Size = new Size(360, 42);
         _btnLuuKm.Text = "Lưu khuyến mãi";
@@ -588,7 +594,7 @@ partial class UCQuanTri
         _lblGhiChuKm.BackColor = Color.Transparent;
         _lblGhiChuKm.Font = new Font("Segoe UI", 8.5F);
         _lblGhiChuKm.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblGhiChuKm.Location = new Point(16, 552);
+        _lblGhiChuKm.Location = new Point(16, 584);
         _lblGhiChuKm.MaximumSize = new Size(360, 100);
         _lblGhiChuKm.Name = "_lblGhiChuKm";
         _lblGhiChuKm.Text = "Khuyến mãi toàn hóa đơn hiện trong hộp thoại thanh toán. Khuyến mãi theo món hiện badge trên thẻ món khi gọi món. Combo hiện thành mục riêng ở màn hình gọi món. Khuyến mãi đã dùng trong hóa đơn không thể xóa, chỉ có thể tắt.";
@@ -614,7 +620,7 @@ partial class UCQuanTri
         _pnlKmForm.Controls.Add(_chkHoatDong);
         _pnlKmForm.Controls.Add(_lblMonApDung);
         _pnlKmForm.Controls.Add(_btnChonMon);
-        _pnlKmForm.Controls.Add(_lblMonDaChon);
+        _pnlKmForm.Controls.Add(_txtMonDaChon);
         _pnlKmForm.Controls.Add(_lblTietKiem);
         _pnlKmForm.Controls.Add(_btnLuuKm);
         _pnlKmForm.Controls.Add(_lblGhiChuKm);
@@ -872,13 +878,19 @@ partial class UCQuanTri
         _btnThanhPhanCombo.Size = new Size(360, 34);
         _btnThanhPhanCombo.Text = "Chọn thành phần combo";
 
-        _lblThanhPhanCombo.AutoSize = true;
-        _lblThanhPhanCombo.BackColor = Color.Transparent;
-        _lblThanhPhanCombo.Font = new Font("Segoe UI", 8.5F);
-        _lblThanhPhanCombo.ForeColor = Color.FromArgb(100, 116, 139);
-        _lblThanhPhanCombo.Location = new Point(16, 386);
-        _lblThanhPhanCombo.MaximumSize = new Size(360, 90);
-        _lblThanhPhanCombo.Name = "_lblThanhPhanCombo";
+        _txtThanhPhanCombo.BackColor = Color.FromArgb(248, 250, 252);
+        _txtThanhPhanCombo.BorderStyle = BorderStyle.FixedSingle;
+        _txtThanhPhanCombo.Font = new Font("Segoe UI", 9F);
+        _txtThanhPhanCombo.ForeColor = Color.FromArgb(51, 65, 85);
+        _txtThanhPhanCombo.Location = new Point(16, 386);
+        _txtThanhPhanCombo.Multiline = true;
+        _txtThanhPhanCombo.Name = "_txtThanhPhanCombo";
+        _txtThanhPhanCombo.ReadOnly = true;
+        _txtThanhPhanCombo.ScrollBars = ScrollBars.Vertical;
+        _txtThanhPhanCombo.Size = new Size(360, 88);
+        _txtThanhPhanCombo.TabStop = false;
+        _txtThanhPhanCombo.Text = "Chưa chọn thành phần nào.";
+        _txtThanhPhanCombo.WordWrap = true;
 
         _lblComboTomTat.AutoSize = true;
         _lblComboTomTat.BackColor = Color.Transparent;
@@ -929,7 +941,7 @@ partial class UCQuanTri
         _pnlComboForm.Controls.Add(_chkComboHoatDong);
         _pnlComboForm.Controls.Add(_lblThanhPhan);
         _pnlComboForm.Controls.Add(_btnThanhPhanCombo);
-        _pnlComboForm.Controls.Add(_lblThanhPhanCombo);
+        _pnlComboForm.Controls.Add(_txtThanhPhanCombo);
         _pnlComboForm.Controls.Add(_lblComboTomTat);
         _pnlComboForm.Controls.Add(_btnLuuCombo);
         _pnlComboForm.Controls.Add(_lblGhiChuCombo);

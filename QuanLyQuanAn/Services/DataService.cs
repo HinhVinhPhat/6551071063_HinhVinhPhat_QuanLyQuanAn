@@ -809,7 +809,7 @@ public class DataService
 
         if (loaiApDung == "HoaDon" || loaiApDung == "MonAn")
         {
-            if (km.GiaTri < 0) return (false, "Giá trị giảm không được âm.");
+            if (km.GiaTri <= 0) return (false, "Giá trị giảm phải lớn hơn 0.");
             if (loai == "PhanTram" && km.GiaTri > 100)
                 return (false, "Giảm theo % không được vượt quá 100%.");
         }
