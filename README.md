@@ -7,6 +7,16 @@
 
 ---
 
+## 📦 Tải ứng dụng
+
+**[Tải bản chạy sẵn tại GitHub Releases](https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn/releases/tag/TH_LapTrinhTrucQuang)** (file `6551071063_HinhVinhPhat_QuanLyQuanAn_v1.0-sqlite.zip`)
+
+1. Giải nén toàn bộ file `.zip` ra thư mục có quyền ghi (ví dụ Desktop).
+2. Chạy `QuanLyQuanAn.exe` (Windows 64-bit, không cần cài .NET hay SQL Server).
+3. Đăng nhập `admin` hoặc `nhanvien`, mật khẩu `123456`.
+
+---
+
 ## 1. Thông tin sinh viên
 
 | Thông tin | Nội dung |
@@ -21,6 +31,7 @@
 | Nền tảng | WinForms – .NET 8 (C#) |
 | Cơ sở dữ liệu | SQLite (EF Core, file `QuanLyQuanAn.db`) |
 | Repo | https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn |
+| Video demo | https://youtu.be/sYeqthvRFa8 |
 
 > ✅ Repository đã đặt đúng quy định: `6551071063_HinhVinhPhat_QuanLyQuanAn`.
 > Cơ sở dữ liệu SQLite được tạo tự động trong lần chạy đầu tiên, không cần cài SQL Server.
@@ -37,6 +48,7 @@
 - Chuyển order sang bàn khác hoặc gộp nhiều bàn.
 - Áp dụng giảm giá và VAT, thanh toán và in phiếu tạm tính / hóa đơn.
 - Quản lý thực đơn (thêm, sửa, xóa, ngừng bán) – chỉ Quản lý.
+- Quản lý tài khoản nhân viên (thêm, sửa, duyệt, khóa, xóa) – chỉ Quản lý.
 - Quản lý khuyến mãi theo **toàn hóa đơn**, **theo món** hoặc **theo combo** – chỉ Quản lý.
 - Xem doanh thu, số hóa đơn, số món bán ra và top món bán chạy – chỉ Quản lý.
 
@@ -58,7 +70,7 @@ Dữ liệu được lưu trong **SQLite** (file `QuanLyQuanAn.db` tự tạo c�
 
 | Vai trò | Quyền chính |
 |---|---|
-| **Quản lý** | Toàn quyền: thêm/sửa/xóa bàn, quản lý thực đơn, khuyến mãi, tài khoản nhận chuyển khoản, xem thống kê |
+| **Quản lý** | Toàn quyền: thêm/sửa/xóa bàn, quản lý thực đơn, khuyến mãi, tài khoản nhân viên, tài khoản nhận chuyển khoản, xem thống kê |
 | **Nhân viên** | Gọi món, chuyển/gộp bàn, thanh toán; xem thực đơn (chỉ đọc); **không** xem thống kê |
 
 **Tài khoản mẫu** (mật khẩu `123456`):
@@ -70,6 +82,7 @@ Dữ liệu được lưu trong **SQLite** (file `QuanLyQuanAn.db` tự tạo c�
 
 - Mật khẩu lưu dạng **SHA-256 hex**.
 - Đăng ký mới qua form **Đăng ký** luôn tạo tài khoản **Nhân viên**; tài khoản Quản lý do Quản lý tạo.
+- Tài khoản tự đăng ký phải được Quản lý **xác nhận** mới đăng nhập được.
 
 ---
 
@@ -130,10 +143,10 @@ QuanLyQuanAn/
 └── QuanLyQuanAn/
     ├── QuanLyQuanAn.csproj
     ├── Program.cs              # entry point, culture vi-VN
-    ├── FormDangNhap.cs         # đăng nhập
-    ├── FormDangKy.cs           # đăng ký (modal)
-    ├── MainForm.cs             # khung chính + sidebar + điều hướng
     ├── Forms/
+    │   ├── FormDangNhap.cs     # đăng nhập
+    │   ├── FormDangKy.cs       # đăng ký (modal)
+    │   ├── MainForm.cs         # khung chính + sidebar + điều hướng
     │   ├── FormBan.cs          # thêm / sửa bàn
     │   ├── FormChonBan.cs      # chọn bàn để chuyển / gộp
     │   ├── FormChonMonKhuyenMai.cs # chọn món cho khuyến mãi / thành phần combo
@@ -156,6 +169,8 @@ QuanLyQuanAn/
     │   ├── Session.cs          # tài khoản đang đăng nhập
     │   ├── AuthService.cs      # đăng nhập / đăng ký SHA-256
     │   ├── DataService.cs      # truy vấn & cập nhật dữ liệu
+    │   ├── TaiKhoanService.cs  # quản lý tài khoản
+    │   ├── ChuIn.cs            # hỗ trợ in ấn
     │   ├── HoaDonPrinter.cs    # in phiếu tạm tính / hóa đơn
     │   ├── ThongKePrinter.cs   # in báo cáo thống kê doanh thu
     │   └── VietQrHelper.cs     # tạo mã QR chuyển khoản VietQR
@@ -165,6 +180,7 @@ QuanLyQuanAn/
     │   ├── UCBep.cs            # màn hình bếp: chờ chế biến → sẵn sàng
     │   ├── UCThucDon.cs        # quản lý thực đơn
     │   ├── UCThongKe.cs        # thống kê
+    │   ├── UCTaiKhoang.cs      # quản lý tài khoản nhân viên
     │   └── UCQuanTri.cs        # khuyến mãi + tài khoản nhận chuyển khoản + ghi chú
     └── Controls/
         ├── BanCard.cs          # thẻ bàn
@@ -301,9 +317,10 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 - [x] Ảnh chụp màn hình trong `docs/screenshots/`.
 - [x] Hoàn thiện backend (đăng nhập, lưu hóa đơn, thống kê thật).
 - [x] Đổi tên repository theo quy định `6551071063_HinhVinhPhat_QuanLyQuanAn`.
-- [ ] Quay video demo 3–5 phút, đăng YouTube/Google Drive.
-- [ ] Đóng gói và tải file `.zip` lên GitHub Releases / Google Drive.
-- [ ] Cập nhật link video + link release vào README.
+- [x] Video demo: https://youtu.be/sYeqthvRFa8
+- [x] Đóng gói và tải file `.zip` lên [GitHub Releases](https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn/releases/tag/TH_LapTrinhTrucQuang).
+- [x] Cập nhật link release vào README.
+- [x] Cập nhật link video vào README.
 
 ---
 
