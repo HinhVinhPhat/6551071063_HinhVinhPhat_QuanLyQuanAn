@@ -70,7 +70,7 @@ public partial class UCSoDoBan : UserControl
         return lblGiaTri;
     }
 
-    /// <summary>Tải lại toàn bộ sơ đồ bàn từ SQL Server.</summary>
+    /// <summary>Tải lại toàn bộ sơ đồ bàn từ cơ sở dữ liệu.</summary>
     public void NapDuLieu()
     {
         _tatCa.Clear();
@@ -262,7 +262,7 @@ public partial class UCSoDoBan : UserControl
     {
         if (_ngoaiTuyen)
         {
-            MessageBox.Show("Cần kết nối SQL Server để thêm bàn.",
+            MessageBox.Show("Cần kết nối cơ sở dữ liệu để thêm bàn.",
                 "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }

@@ -993,7 +993,7 @@ public partial class UCQuanTri : UserControl
     {
         if (DataService.CoKetNoi()) return true;
 
-        MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
+        MessageBox.Show("Cần kết nối cơ sở dữ liệu để dùng chức năng này.",
             "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }

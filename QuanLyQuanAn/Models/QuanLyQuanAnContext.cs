@@ -31,10 +31,17 @@ public partial class QuanLyQuanAnContext : DbContext
 
     public virtual DbSet<KhuyenMaiMonAn> KhuyenMaiMonAns { get; set; }
 
+    /// <summary>
+    /// SQLite lưu số thực chính xác bằng kiểu TEXT nên không cộng/nhân được trong câu SQL.
+    /// Chuyển các cột tiền tệ sang double để truy vấn thống kê chạy ngay trên database.
+    /// </summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<decimal>().HaveConversion<double>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.UseCollation("Vietnamese_CI_AS");
-
         modelBuilder.Entity<BanAn>(entity =>
         {
             entity.ToTable("BanAn");
@@ -61,7 +68,6 @@ public partial class QuanLyQuanAnContext : DbContext
 
             entity.HasIndex(e => e.MonAnId, "IX_ChiTietHoaDon_MonAnId");
 
-            entity.Property(e => e.DonGia).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.GhiChu)
                 .IsRequired()
                 .HasMaxLength(255)
@@ -92,30 +98,28 @@ public partial class QuanLyQuanAnContext : DbContext
 
             entity.HasIndex(e => new { e.BanId, e.DaThanhToan }, "IX_HoaDon_BanId_DaThanhToan");
 
-            entity.HasIndex(e => e.ThoiGianThanhToan, "IX_HoaDon_ThoiGianThanhToan").HasFilter("([DaThanhToan]=(1))");
+            entity.HasIndex(e => e.ThoiGianThanhToan, "IX_HoaDon_ThoiGianThanhToan")
+                .HasFilter("\"DaThanhToan\" = 1");
 
             entity.Property(e => e.GhiChu)
                 .IsRequired()
                 .HasMaxLength(255)
                 .HasDefaultValue("");
-            entity.Property(e => e.GiamGiaPhanTram).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.GiamGiaPhanTram);
             entity.Property(e => e.SoNguoi).HasDefaultValue(1);
             entity.Property(e => e.TenBan)
                 .IsRequired()
                 .HasMaxLength(50);
             entity.Property(e => e.ThoiGianMo)
-                .HasPrecision(0)
-                .HasDefaultValueSql("(sysdatetime())");
-            entity.Property(e => e.ThoiGianThanhToan).HasPrecision(0);
+                .HasDefaultValueSql("(datetime('now', 'localtime'))");
+            entity.Property(e => e.ThoiGianThanhToan);
             entity.Property(e => e.TienKhuyenMai)
-                .HasColumnType("decimal(18, 2)")
                 .HasDefaultValue(0m);
             entity.Property(e => e.PhuongThucThanhToan)
                 .IsRequired()
                 .HasMaxLength(20)
                 .HasDefaultValue("Tiền mặt");
             entity.Property(e => e.VatphanTram)
-                .HasColumnType("decimal(5, 2)")
                 .HasColumnName("VATPhanTram");
 
             entity.HasOne(d => d.Ban).WithMany(p => p.HoaDons)
@@ -133,7 +137,7 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.ToTable("MonAn");
 
             entity.Property(e => e.DangBan).HasDefaultValue(true);
-            entity.Property(e => e.DonGia).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.DonGia);
             entity.Property(e => e.DonVi)
                 .IsRequired()
                 .HasMaxLength(20);
@@ -149,7 +153,7 @@ public partial class QuanLyQuanAnContext : DbContext
         {
             entity.ToTable("TaiKhoan");
 
-            entity.Property(e => e.TrangThai).IsRequired().HasMaxLength(20);
+            entity.Property(e => e.TrangThai).IsRequired().HasMaxLength(20).HasDefaultValue("HoatDong");
 
             entity.HasIndex(e => e.TenDangNhap, "UQ_TaiKhoan_TenDangNhap").IsUnique();
 
@@ -162,8 +166,7 @@ public partial class QuanLyQuanAnContext : DbContext
                 .IsUnicode(false)
                 .IsFixedLength();
             entity.Property(e => e.NgayTao)
-                .HasPrecision(0)
-                .HasDefaultValueSql("(sysdatetime())");
+                .HasDefaultValueSql("(datetime('now', 'localtime'))");
             entity.Property(e => e.TenDangNhap)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -186,9 +189,9 @@ public partial class QuanLyQuanAnContext : DbContext
             entity.Property(e => e.LoaiGiam)
                 .IsRequired()
                 .HasMaxLength(20);
-            entity.Property(e => e.GiaTri).HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.NgayBatDau).HasPrecision(0);
-            entity.Property(e => e.NgayKetThuc).HasPrecision(0);
+            entity.Property(e => e.GiaTri);
+            entity.Property(e => e.NgayBatDau);
+            entity.Property(e => e.NgayKetThuc);
             entity.Property(e => e.DangHoatDong).HasDefaultValue(true);
             entity.Property(e => e.SoNguoiToiThieu).HasDefaultValue(0);
             entity.Property(e => e.LoaiApDung)

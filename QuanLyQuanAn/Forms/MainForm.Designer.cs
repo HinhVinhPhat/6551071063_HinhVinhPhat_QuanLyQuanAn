@@ -185,7 +185,7 @@ partial class MainForm
         lblAppSub.Name = "lblAppSub";
         lblAppSub.Size = new Size(118, 17);
         lblAppSub.TabIndex = 2;
-        lblAppSub.Text = "SQL Server · EF Core";
+        lblAppSub.Text = "SQLite · EF Core";
         // 
         // lblBrand
         // 
