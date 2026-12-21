@@ -953,7 +953,7 @@ public partial class UCGoiMon : UserControl
     {
         if (!_ngoaiTuyen) return true;
 
-        MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
+        MessageBox.Show("Cần kết nối cơ sở dữ liệu để dùng chức năng này.",
             "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         return false;
     }

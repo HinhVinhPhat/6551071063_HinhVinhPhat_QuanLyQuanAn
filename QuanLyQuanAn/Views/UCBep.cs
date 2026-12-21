@@ -75,7 +75,7 @@ public partial class UCBep : UserControl
     {
         if (!DataService.CoKetNoi())
         {
-            MessageBox.Show("Cần kết nối SQL Server để dùng chức năng này.",
+            MessageBox.Show("Cần kết nối cơ sở dữ liệu để dùng chức năng này.",
                 "Chưa kết nối", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
@@ -106,7 +106,7 @@ public partial class UCBep : UserControl
         if (!DataService.CoKetNoi())
         {
             _dgv.Rows.Clear();
-            _lblThongKe.Text = "Chưa kết nối SQL Server.";
+            _lblThongKe.Text = "Chưa kết nối cơ sở dữ liệu.";
             _lblThongKe.ForeColor = Theme.Red;
             return;
         }

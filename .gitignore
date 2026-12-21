@@ -28,6 +28,11 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+## SQLite database (tự tạo khi chạy ứng dụng)
+*.db
+*.db-shm
+*.db-wal
+
 ## Local data / backups
 *.tmp
 *.bak

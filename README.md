@@ -1,6 +1,6 @@
 # 🍜 Quản Lý Quán Ăn
 
-Ứng dụng desktop quản lý quán ăn xây dựng bằng **C# WinForms (.NET 8)** cho bài tập cá nhân môn **Lập trình trực quan**, lưu trữ trên **SQL Server** và truy cập dữ liệu bằng **EF Core (Database First)**.
+Ứng dụng desktop quản lý quán ăn xây dựng bằng **C# WinForms (.NET 8)** cho bài tập cá nhân môn **Lập trình trực quan**, lưu trữ trên **SQLite** và truy cập dữ liệu bằng **EF Core**.
 
 > **Đề tài ĐT02 – Quản lý quán ăn**
 > Sơ đồ bàn · Gọi món theo bàn · Chuyển/Gộp bàn · In hóa đơn · Quản lý thực đơn · Thống kê doanh thu
@@ -19,15 +19,11 @@
 | Giảng viên | Trần Quốc Khánh |
 | Đề tài | ĐT02 – Quản lý quán ăn |
 | Nền tảng | WinForms – .NET 8 (C#) |
-| Cơ sở dữ liệu | SQL Server (EF Core Database First) |
-| Repo | https://github.com/HinhVinhPhat/QuanLyQuanAn |
+| Cơ sở dữ liệu | SQLite (EF Core, file `QuanLyQuanAn.db`) |
+| Repo | https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn |
 
-> ⚠️ **Tên repository theo quy định:** `6551071063_HinhVinhPhat_QuanLyQuanAn`
-> Repo hiện tại cần được đổi tên trên GitHub (Settings → Rename repository) và cập nhật remote:
->
-> ```bash
-> git remote set-url origin https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn.git
-> ```
+> ✅ Repository đã đặt đúng quy định: `6551071063_HinhVinhPhat_QuanLyQuanAn`.
+> Cơ sở dữ liệu SQLite được tạo tự động trong lần chạy đầu tiên, không cần cài SQL Server.
 
 ---
 
@@ -44,16 +40,16 @@
 - Quản lý khuyến mãi theo **toàn hóa đơn**, **theo món** hoặc **theo combo** – chỉ Quản lý.
 - Xem doanh thu, số hóa đơn, số món bán ra và top món bán chạy – chỉ Quản lý.
 
-Dữ liệu được lưu trong **SQL Server** với 9 bảng: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`, `KhuyenMai`, `KhuyenMaiMonAn`, `CauHinhThanhToan`, `TuyChonGhiChu`.
+Dữ liệu được lưu trong **SQLite** (file `QuanLyQuanAn.db` tự tạo cạnh file chạy) với 9 bảng: `BanAn`, `MonAn`, `HoaDon`, `ChiTietHoaDon`, `TaiKhoan`, `KhuyenMai`, `KhuyenMaiMonAn`, `CauHinhThanhToan`, `TuyChonGhiChu`.
 
 ---
 
 ## 3. Công nghệ sử dụng
 
 - **C# / .NET 8** – Windows Forms (`net8.0-windows`)
-- **SQL Server** (SQL Server Express `.\SQLEXPRESS`)
-- **Entity Framework Core 8.0.34** – Database First
-- **EF Core Power Tools** – reverse engineering entity từ database có sẵn
+- **SQLite** – cơ sở dữ liệu nhúng, lưu trong một file duy nhất
+- **Entity Framework Core 8.0.34** – `EnsureCreated()` tạo bảng và dữ liệu mẫu tự động
+- **EF Core Power Tools** – sinh entity ban đầu từ database mẫu
 - **GDI+ / System.Drawing** – vẽ thẻ bàn, biểu đồ cột, giao diện tùy biến
 
 ---
@@ -126,13 +122,8 @@ QuanLyQuanAn/
 ├── QuanLyQuanAn.sln
 ├── README.md
 ├── database/
-│   ├── README.md
-│   ├── QuanLyQuanAn.sql        # tạo mới đầy đủ 8 bảng + dữ liệu mẫu
-│   ├── NangCap.sql             # nâng cấp DB cũ: KhuyenMai, CauHinhThanhToan, cột HoaDon
-│   ├── NangCap2.sql            # nâng cấp: SoNguoi, SoNguoiToiThieu, TrangThaiMon, TuyChonGhiChu
-│   ├── NangCap3.sql            # nâng cấp: KhuyenMai.LoaiApDung + bảng KhuyenMaiMonAn
-│   ├── NangCap4.sql            # nâng cấp: ChiTietHoaDon.KhuyenMaiId / ComboChiTiet
-│   └── TaiKhoan.sql            # bảng TaiKhoan + 2 tài khoản mẫu
+│   ├── README.md               # hướng dẫn SQLite, sao lưu và đặt lại dữ liệu
+│   └── sqlserver-cu/           # script SQL Server phiên bản cũ (chỉ lưu trữ, không dùng)
 ├── docs/
 │   ├── mockups/                # wireframe HTML/JPEG
 │   └── screenshots/            # ảnh chụp màn hình
@@ -166,6 +157,7 @@ QuanLyQuanAn/
     │   ├── AuthService.cs      # đăng nhập / đăng ký SHA-256
     │   ├── DataService.cs      # truy vấn & cập nhật dữ liệu
     │   ├── HoaDonPrinter.cs    # in phiếu tạm tính / hóa đơn
+    │   ├── ThongKePrinter.cs   # in báo cáo thống kê doanh thu
     │   └── VietQrHelper.cs     # tạo mã QR chuyển khoản VietQR
     ├── Views/
     │   ├── UCSoDoBan.cs        # sơ đồ bàn
@@ -217,32 +209,24 @@ Chi tiết tạo database và chuỗi kết nối: xem [`database/README.md`](da
 
 - Windows 10/11
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (hoặc Visual Studio 2022)
-- SQL Server (SQL Server Express hoặc LocalDB)
 
-### 1. Tạo database
+### 1. Cơ sở dữ liệu
 
-Làm theo hướng dẫn trong [`database/README.md`](database/README.md):
+Ứng dụng dùng **SQLite**, không cần cài đặt máy chủ cơ sở dữ liệu:
 
-```text
-database\QuanLyQuanAn.sql   → tạo database + 8 bảng + dữ liệu mẫu
-database\TaiKhoan.sql       → tạo bảng TaiKhoan + 2 tài khoản mẫu
-```
+- Lần chạy đầu tiên, app tự tạo file `QuanLyQuanAn.db` cạnh file `.exe`.
+- Khi chạy bằng Visual Studio / `dotnet run`, file nằm trong `bin\Debug\net8.0-windows\`.
+- Bảng và dữ liệu mẫu (bàn ăn, thực đơn, tài khoản, khuyến mãi, hóa đơn 7 ngày gần nhất) được tạo tự động.
+- Muốn đặt lại dữ liệu: đóng app và xóa file `QuanLyQuanAn.db`; lần chạy sau app tạo lại từ đầu.
+- Sao lưu: sao chép file `QuanLyQuanAn.db`.
 
-> Nếu đang có database cũ và muốn giữ dữ liệu, chạy `NangCap.sql` → `NangCap2.sql` → `NangCap3.sql` → `NangCap4.sql` (mỗi script an toàn khi chạy lại). `NangCap3.sql` thêm cột `KhuyenMai.LoaiApDung` và bảng `KhuyenMaiMonAn`; `NangCap4.sql` thêm `ChiTietHoaDon.KhuyenMaiId` và `ChiTietHoaDon.ComboChiTiet`.
+Chi tiết: xem [`database/README.md`](database/README.md).
 
-### 2. Kiểm tra chuỗi kết nối
-
-Mở `QuanLyQuanAn/Models/QuanLyQuanAnContext.Connection.cs` và chỉnh nếu cần:
-
-```csharp
-Server=.\SQLEXPRESS;Database=QuanLyQuanAn;Trusted_Connection=True;TrustServerCertificate=True;
-```
-
-### 3. Chạy ứng dụng
+### 2. Chạy ứng dụng
 
 ```bash
-git clone https://github.com/HinhVinhPhat/QuanLyQuanAn.git
-cd QuanLyQuanAn
+git clone https://github.com/HinhVinhPhat/6551071063_HinhVinhPhat_QuanLyQuanAn.git
+cd 6551071063_HinhVinhPhat_QuanLyQuanAn
 dotnet run --project QuanLyQuanAn/QuanLyQuanAn.csproj
 ```
 
@@ -268,9 +252,9 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 - [x] Khung chính: sidebar tối, header, phím tắt, footer (tên, vai trò, MSSV, đăng xuất).
 - [x] Phân quyền ẩn/hiện theo vai trò Quản lý / Nhân viên.
 - [x] Định dạng tiền tệ theo `vi-VN` (`55.000đ`).
-- [x] Database 8 bảng + dữ liệu mẫu (`database/*.sql`).
-- [x] Entity EF Core (Power Tools) cho cả 8 bảng, chuỗi kết nối hoạt động.
-- [x] `AuthService`: đăng nhập / đăng ký thật bằng SHA-256, có chế độ ngoại tuyến khi mất SQL Server.
+- [x] Database 9 bảng + dữ liệu mẫu (SQLite tự tạo, không cần script).
+- [x] Entity EF Core cho cả 9 bảng, kết nối SQLite hoạt động.
+- [x] `AuthService`: đăng nhập / đăng ký thật bằng SHA-256, có chế độ ngoại tuyến khi không mở được database.
 - [x] Sơ đồ bàn nạp dữ liệu thật: trạng thái bàn, số món, tổng tiền, doanh thu hôm nay.
 - [x] CRUD bàn (thêm / sửa / xóa bằng menu chuột phải) và CRUD thực đơn, ngừng bán món.
 - [x] Lưu order theo bàn, tăng/giảm số lượng, ghi chú món, giảm giá và VAT.
@@ -313,10 +297,10 @@ Hoặc mở `QuanLyQuanAn.sln` trong Visual Studio, chọn project `QuanLyQuanAn
 - [x] Source code trên GitHub, có `.gitignore` chuẩn Visual Studio.
 - [x] README.md mô tả đầy đủ.
 - [x] Giao diện chạy được với các chức năng chính.
-- [x] Database SQL Server + script tạo dữ liệu mẫu.
+- [x] Database SQLite + dữ liệu mẫu tự động.
 - [x] Ảnh chụp màn hình trong `docs/screenshots/`.
 - [x] Hoàn thiện backend (đăng nhập, lưu hóa đơn, thống kê thật).
-- [ ] Đổi tên repository theo quy định `6551071063_HinhVinhPhat_QuanLyQuanAn`.
+- [x] Đổi tên repository theo quy định `6551071063_HinhVinhPhat_QuanLyQuanAn`.
 - [ ] Quay video demo 3–5 phút, đăng YouTube/Google Drive.
 - [ ] Đóng gói và tải file `.zip` lên GitHub Releases / Google Drive.
 - [ ] Cập nhật link video + link release vào README.

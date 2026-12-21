@@ -15,7 +15,7 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        DataService.BaoDamSchemaXoaMem();
+        DataService.KhoiTaoDuLieu();
 
         var vi = new CultureInfo("vi-VN");
         CultureInfo.DefaultThreadCurrentCulture = vi;

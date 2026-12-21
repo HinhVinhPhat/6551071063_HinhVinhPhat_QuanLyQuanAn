@@ -69,50 +69,249 @@ public sealed record ThongKe(
     List<MonBanChay> TopMon);
 
 /// <summary>
-/// Truy vấn và cập nhật dữ liệu quán ăn trên SQL Server.
+/// Truy vấn và cập nhật dữ liệu quán ăn trên SQLite.
 /// Mỗi phương thức mở một DbContext ngắn hạn để tránh giữ kết nối lâu.
 /// </summary>
 public class DataService
 {
-    private static bool _daKiemTraSchemaXoaMem;
+    private static bool _daKhoiTao;
 
     /// <summary>
-    /// Tự bổ sung cột xóa mềm cho database cũ (tương đương database/NangCap5.sql).
-    /// Nếu database chưa sẵn sàng thì bỏ qua để ứng dụng vẫn chạy chế độ ngoại tuyến.
+    /// Tạo file cơ sở dữ liệu SQLite và dữ liệu mẫu trong lần chạy đầu tiên.
+    /// Những lần sau chỉ kiểm tra kết nối, không ghi đè dữ liệu người dùng đã nhập.
     /// </summary>
-    public static void BaoDamSchemaXoaMem()
+    public static void KhoiTaoDuLieu()
     {
-        if (_daKiemTraSchemaXoaMem) return;
+        if (_daKhoiTao) return;
 
         try
         {
             using var db = new QuanLyQuanAnContext();
-            db.Database.ExecuteSqlRaw("""
-                IF COL_LENGTH('dbo.BanAn', 'DaXoa') IS NULL
-                    ALTER TABLE dbo.BanAn ADD DaXoa BIT NOT NULL
-                        CONSTRAINT DF_BanAn_DaXoa DEFAULT (0);
-                IF COL_LENGTH('dbo.KhuyenMai', 'DaXoa') IS NULL
-                    ALTER TABLE dbo.KhuyenMai ADD DaXoa BIT NOT NULL
-                        CONSTRAINT DF_KhuyenMai_DaXoa DEFAULT (0);
-                """);
-            _daKiemTraSchemaXoaMem = true;
+            db.Database.EnsureCreated();
+            TaoDuLieuMau(db);
+            _daKhoiTao = true;
         }
         catch
         {
-            // Chưa kết nối được SQL Server: các màn hình sẽ dùng dữ liệu mẫu/ngoại tuyến.
+            // Không tạo được file database (ví dụ thư mục chỉ đọc):
+            // các màn hình sẽ dùng dữ liệu mẫu/ngoại tuyến.
         }
     }
 
-    /// <summary>Kiểm tra nhanh xem có kết nối được SQL Server hay không.</summary>
+    /// <summary>Chèn dữ liệu mẫu cho từng bảng nếu bảng còn trống.</summary>
+    private static void TaoDuLieuMau(QuanLyQuanAnContext db)
+    {
+        if (!db.TaiKhoans.Any())
+        {
+            const string matKhauMacDinh =
+                "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // 123456
+            db.TaiKhoans.AddRange(
+                new TaiKhoan
+                {
+                    HoTen = "Quản lý quán", TenDangNhap = "admin",
+                    MatKhauHash = matKhauMacDinh, VaiTro = "Quản lý", NgayTao = DateTime.Now
+                },
+                new TaiKhoan
+                {
+                    HoTen = "Nhân viên quán", TenDangNhap = "nhanvien",
+                    MatKhauHash = matKhauMacDinh, VaiTro = "Nhân viên", NgayTao = DateTime.Now
+                });
+            db.SaveChanges();
+        }
+
+        if (!db.BanAns.Any())
+        {
+            db.BanAns.AddRange(
+                new BanAn { Ten = "Bàn 01", KhuVuc = "Tầng trệt", SoCho = 4, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 02", KhuVuc = "Tầng trệt", SoCho = 4, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 03", KhuVuc = "Tầng trệt", SoCho = 4, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 04", KhuVuc = "Tầng trệt", SoCho = 2, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 05", KhuVuc = "Tầng 1", SoCho = 4, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 06", KhuVuc = "Tầng 1", SoCho = 4, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 07", KhuVuc = "Tầng 1", SoCho = 6, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 08", KhuVuc = "Tầng 1", SoCho = 6, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 09", KhuVuc = "Sân vườn", SoCho = 6, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 10", KhuVuc = "Sân vườn", SoCho = 6, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 11", KhuVuc = "Phòng VIP", SoCho = 8, TrangThai = "Trong" },
+                new BanAn { Ten = "Bàn 12", KhuVuc = "Phòng VIP", SoCho = 10, TrangThai = "Trong" });
+            db.SaveChanges();
+        }
+
+        if (!db.MonAns.Any())
+        {
+            db.MonAns.AddRange(
+                new MonAn { Ten = "Chả giò chiên", Loai = "Khai vị", DonGia = 45000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Gỏi cuốn tôm thịt", Loai = "Khai vị", DonGia = 40000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Bánh xèo miền Tây", Loai = "Khai vị", DonGia = 55000, DonVi = "Cái", DangBan = true },
+                new MonAn { Ten = "Cơm tấm sườn bì", Loai = "Món chính", DonGia = 65000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Cơm gà xối mỡ", Loai = "Món chính", DonGia = 55000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Mì xào hải sản", Loai = "Món chính", DonGia = 65000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Lẩu Thái hải sản", Loai = "Món chính", DonGia = 189000, DonVi = "Nồi", DangBan = true },
+                new MonAn { Ten = "Phở bò tái nạm", Loai = "Món nước", DonGia = 55000, DonVi = "Tô", DangBan = true },
+                new MonAn { Ten = "Bún bò Huế", Loai = "Món nước", DonGia = 50000, DonVi = "Tô", DangBan = true },
+                new MonAn { Ten = "Hủ tiếu Nam Vang", Loai = "Món nước", DonGia = 50000, DonVi = "Tô", DangBan = true },
+                new MonAn { Ten = "Bún chả Hà Nội", Loai = "Món nước", DonGia = 50000, DonVi = "Phần", DangBan = true },
+                new MonAn { Ten = "Trà đá", Loai = "Đồ uống", DonGia = 5000, DonVi = "Ly", DangBan = true },
+                new MonAn { Ten = "Trà chanh sả", Loai = "Đồ uống", DonGia = 20000, DonVi = "Ly", DangBan = true },
+                new MonAn { Ten = "Cà phê sữa đá", Loai = "Đồ uống", DonGia = 25000, DonVi = "Ly", DangBan = true },
+                new MonAn { Ten = "Nước ngọt lon", Loai = "Đồ uống", DonGia = 15000, DonVi = "Lon", DangBan = true },
+                new MonAn { Ten = "Bia Sài Gòn", Loai = "Đồ uống", DonGia = 20000, DonVi = "Chai", DangBan = true },
+                new MonAn { Ten = "Chè ba màu", Loai = "Tráng miệng", DonGia = 25000, DonVi = "Ly", DangBan = true },
+                new MonAn { Ten = "Bánh flan caramel", Loai = "Tráng miệng", DonGia = 20000, DonVi = "Cái", DangBan = true });
+            db.SaveChanges();
+        }
+
+        if (!db.KhuyenMais.Any())
+        {
+            var homNay = DateTime.Today;
+            db.KhuyenMais.AddRange(
+                new KhuyenMai
+                {
+                    Ten = "Giảm 10% hóa đơn",
+                    MoTa = "Áp dụng cho mọi hóa đơn trong thời gian khuyến mãi.",
+                    LoaiGiam = "PhanTram", GiaTri = 10,
+                    NgayBatDau = homNay.AddDays(-30), NgayKetThuc = homNay.AddDays(365),
+                    DangHoatDong = true, SoNguoiToiThieu = 0, LoaiApDung = "HoaDon"
+                },
+                new KhuyenMai
+                {
+                    Ten = "Giảm 20.000đ cho bàn đông",
+                    MoTa = "Giảm trực tiếp 20.000đ cho bàn từ 4 người.",
+                    LoaiGiam = "SoTien", GiaTri = 20000,
+                    NgayBatDau = homNay.AddDays(-30), NgayKetThuc = homNay.AddDays(365),
+                    DangHoatDong = true, SoNguoiToiThieu = 4, LoaiApDung = "HoaDon"
+                });
+            db.SaveChanges();
+        }
+
+        if (!db.TuyChonGhiChus.Any())
+        {
+            var ghiChu = new[]
+            {
+                "Không ớt", "Ít ớt", "Không hành", "Không đá", "Ít đá",
+                "Nhiều đá", "Không đường", "Ít đường", "Không bột ngọt", "Mang về"
+            };
+            for (var i = 0; i < ghiChu.Length; i++)
+                db.TuyChonGhiChus.Add(new TuyChonGhiChu
+                {
+                    Ten = ghiChu[i], ThuTu = i + 1, DangDung = true
+                });
+            db.SaveChanges();
+        }
+
+        if (!db.CauHinhThanhToans.Any())
+        {
+            db.CauHinhThanhToans.Add(new CauHinhThanhToan
+            {
+                TenNganHang = "Vietcombank", MaNganHang = "970436",
+                SoTaiKhoan = "", ChuTaiKhoan = ""
+            });
+            db.SaveChanges();
+        }
+
+        if (!db.HoaDons.Any())
+            TaoHoaDonMau(db);
+    }
+
+    /// <summary>14 hóa đơn đã thanh toán trong 7 ngày gần nhất để màn hình thống kê có số liệu.</summary>
+    private static void TaoHoaDonMau(QuanLyQuanAnContext db)
+    {
+        var bans = db.BanAns.OrderBy(b => b.Id).ToList();
+        var monAns = db.MonAns.OrderBy(m => m.Id).ToList();
+        if (bans.Count == 0 || monAns.Count == 0) return;
+
+        var homNay = DateTime.Today;
+
+        // (Bàn, số ngày trước, giờ, phút, giảm giá %, VAT %)
+        var hoaDonMau = new (int BanId, int DaysAgo, int Gio, int Phut, decimal GiamGia, decimal Vat)[]
+        {
+            (2, 0, 12, 15, 0, 8), (5, 0, 13, 30, 0, 8), (9, 0, 14, 45, 10, 8),
+            (1, 1, 15, 0, 0, 8), (7, 1, 16, 15, 5, 8),
+            (11, 2, 17, 30, 15, 10), (3, 2, 18, 45, 0, 8),
+            (6, 3, 11, 0, 0, 8), (10, 3, 12, 15, 5, 8),
+            (8, 4, 13, 30, 0, 8),
+            (4, 5, 14, 45, 0, 8), (5, 5, 15, 0, 0, 8),
+            (12, 6, 16, 15, 10, 10), (1, 6, 17, 30, 0, 8)
+        };
+
+        // (Hóa đơn thứ, mã món, số lượng)
+        var chiTietMau = new (int HoaDon, int MonAnId, int SoLuong)[]
+        {
+            (1, 4, 2), (1, 12, 2),
+            (2, 8, 1), (2, 14, 1),
+            (3, 7, 1), (3, 16, 4), (3, 1, 2),
+            (4, 5, 2), (4, 13, 2),
+            (5, 9, 3), (5, 17, 3),
+            (6, 7, 2), (6, 16, 6), (6, 2, 2),
+            (7, 6, 2), (7, 15, 2),
+            (8, 3, 2), (8, 12, 2),
+            (9, 10, 4), (9, 14, 4),
+            (10, 4, 3), (10, 16, 3), (10, 18, 3),
+            (11, 11, 2), (11, 13, 2),
+            (12, 8, 2), (12, 1, 1),
+            (13, 7, 1), (13, 16, 8), (13, 17, 4),
+            (14, 5, 2), (14, 15, 2)
+        };
+
+        var hoaDons = new List<HoaDon>();
+        foreach (var mau in hoaDonMau)
+        {
+            var ban = bans.FirstOrDefault(b => b.Id == mau.BanId);
+            if (ban == null) continue;
+
+            var thanhToan = homNay.AddDays(-mau.DaysAgo)
+                .AddHours(mau.Gio).AddMinutes(mau.Phut);
+            hoaDons.Add(new HoaDon
+            {
+                BanId = ban.Id,
+                TenBan = ban.Ten,
+                ThoiGianMo = thanhToan.AddMinutes(-45),
+                ThoiGianThanhToan = thanhToan,
+                GiamGiaPhanTram = mau.GiamGia,
+                VatphanTram = mau.Vat,
+                DaThanhToan = true,
+                GhiChu = "",
+                SoNguoi = 2,
+                TienKhuyenMai = 0,
+                PhuongThucThanhToan = "Tiền mặt"
+            });
+        }
+
+        db.HoaDons.AddRange(hoaDons);
+        db.SaveChanges();
+
+        foreach (var ct in chiTietMau)
+        {
+            if (ct.HoaDon < 1 || ct.HoaDon > hoaDons.Count) continue;
+
+            var mon = monAns.FirstOrDefault(m => m.Id == ct.MonAnId);
+            if (mon == null) continue;
+
+            db.ChiTietHoaDons.Add(new ChiTietHoaDon
+            {
+                HoaDonId = hoaDons[ct.HoaDon - 1].Id,
+                MonAnId = mon.Id,
+                TenMon = mon.Ten,
+                DonGia = mon.DonGia,
+                SoLuong = ct.SoLuong,
+                GhiChu = "",
+                TrangThaiMon = "DaPhucVu",
+                ComboChiTiet = ""
+            });
+        }
+
+        db.SaveChanges();
+    }
+
+    /// <summary>Kiểm tra nhanh xem có kết nối được cơ sở dữ liệu hay không.</summary>
     public static bool CoKetNoi()
     {
         try
         {
-            using var db = new QuanLyQuanAnContext();
-            if (!db.Database.CanConnect()) return false;
+            KhoiTaoDuLieu();
 
-            BaoDamSchemaXoaMem();
-            return true;
+            using var db = new QuanLyQuanAnContext();
+            return db.Database.CanConnect();
         }
         catch
         {

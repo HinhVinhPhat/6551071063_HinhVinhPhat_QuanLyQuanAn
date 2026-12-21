@@ -4,8 +4,15 @@ namespace QuanLyQuanAn.Models;
 
 public partial class QuanLyQuanAnContext
 {
-    private const string ConnectionString =
-     @"Server=.\SQLEXPRESS;Database=QuanLyQuanAn;Trusted_Connection=True;TrustServerCertificate=True;";
+    /// <summary>
+    /// File cơ sở dữ liệu SQLite đặt cạnh file chạy (.exe) để dữ liệu luôn đi kèm ứng dụng.
+    /// </summary>
+    public static string DuongDanDatabase { get; } =
+        Path.Combine(AppContext.BaseDirectory, "QuanLyQuanAn.db");
+
+    private static string ConnectionString =>
+        $"Data Source={DuongDanDatabase};Cache=Shared";
+
     public QuanLyQuanAnContext()
     {
     }
@@ -14,7 +21,7 @@ public partial class QuanLyQuanAnContext
     {
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseSqlServer(ConnectionString);
+            optionsBuilder.UseSqlite(ConnectionString);
         }
     }
 }

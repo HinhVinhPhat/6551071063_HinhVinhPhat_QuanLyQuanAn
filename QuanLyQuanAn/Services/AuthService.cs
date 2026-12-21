@@ -7,7 +7,7 @@ namespace QuanLyQuanAn.Services;
 
 /// <summary>
 /// Xác thực đăng nhập / đăng ký dựa trên bảng TaiKhoan.
-/// Nếu chưa kết nối được SQL Server, cho phép đăng nhập bằng tài khoản mẫu
+/// Nếu chưa kết nối được cơ sở dữ liệu, cho phép đăng nhập bằng tài khoản mẫu
 /// để vẫn mở được giao diện chính khi demo.
 /// </summary>
 public static class AuthService
@@ -48,7 +48,7 @@ public static class AuthService
         }
         catch (Exception)
         {
-            // Không kết nối được SQL Server -> dùng tài khoản mẫu để xem giao diện.
+            // Không kết nối được cơ sở dữ liệu -> dùng tài khoản mẫu để xem giao diện.
             return DangNhapNgoaiTuyen(tenDangNhap, matKhau);
         }
     }
@@ -57,7 +57,7 @@ public static class AuthService
     {
         if (matKhau != "123456")
             return new(false,
-                "Không kết nối được SQL Server.\nTài khoản mẫu dùng mật khẩu 123456.");
+                "Không kết nối được cơ sở dữ liệu.\nTài khoản mẫu dùng mật khẩu 123456.");
 
         return tenDangNhap switch
         {
@@ -66,7 +66,7 @@ public static class AuthService
             "nhanvien" => new(true, "Đăng nhập ngoại tuyến (tài khoản mẫu).",
                 "Nhân viên quán", "nhanvien", "Nhân viên", true),
             _ => new(false,
-                "Không kết nối được SQL Server.\nChỉ đăng nhập được admin / nhanvien (mật khẩu 123456).")
+                "Không kết nối được cơ sở dữ liệu.\nChỉ đăng nhập được admin / nhanvien (mật khẩu 123456).")
         };
     }
 
