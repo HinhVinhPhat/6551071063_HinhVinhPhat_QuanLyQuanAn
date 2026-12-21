@@ -597,7 +597,7 @@ partial class UCQuanTri
         _lblGhiChuKm.Location = new Point(16, 584);
         _lblGhiChuKm.MaximumSize = new Size(360, 100);
         _lblGhiChuKm.Name = "_lblGhiChuKm";
-        _lblGhiChuKm.Text = "Khuyến mãi toàn hóa đơn hiện trong hộp thoại thanh toán. Khuyến mãi theo món hiện badge trên thẻ món khi gọi món. Combo hiện thành mục riêng ở màn hình gọi món. Khuyến mãi đã dùng trong hóa đơn không thể xóa, chỉ có thể tắt.";
+        _lblGhiChuKm.Text = "Khuyến mãi toàn hóa đơn hiện trong hộp thoại thanh toán. Khuyến mãi theo món hiện badge trên thẻ món khi gọi món. Combo hiện thành mục riêng ở màn hình gọi món. Khuyến mãi đã dùng trong hóa đơn vẫn có thể xóa; hệ thống chỉ ẩn khỏi danh sách và giữ lại lịch sử hóa đơn.";
 
         _pnlKmForm.Controls.Add(_lblKmFormTitle);
         _pnlKmForm.Controls.Add(_lblDangChonKm);
@@ -922,7 +922,7 @@ partial class UCQuanTri
         _lblGhiChuCombo.Location = new Point(16, 584);
         _lblGhiChuCombo.MaximumSize = new Size(360, 100);
         _lblGhiChuCombo.Name = "_lblGhiChuCombo";
-        _lblGhiChuCombo.Text = "Combo đang bán sẽ hiện thành mục riêng ở màn hình gọi món. Khi khách gọi combo, các món thành phần được thêm vào order để bếp chế biến, giá combo được chia theo từng món. Combo đã dùng trong hóa đơn chỉ có thể tắt.";
+        _lblGhiChuCombo.Text = "Combo đang bán sẽ hiện thành mục riêng ở màn hình gọi món. Khi khách gọi combo, các món thành phần được thêm vào order để bếp chế biến, giá combo được chia theo từng món. Combo đã dùng trong hóa đơn vẫn có thể xóa; hệ thống chỉ ẩn khỏi danh sách và giữ lại lịch sử hóa đơn.";
 
         _pnlComboForm.Controls.Add(_lblComboFormTitle);
         _pnlComboForm.Controls.Add(_lblDangChonCombo);
@@ -1063,14 +1063,14 @@ partial class UCQuanTri
         _lblGoiYBin.Font = new Font("Segoe UI", 8.5F);
         _lblGoiYBin.ForeColor = Color.FromArgb(100, 116, 139);
         _lblGoiYBin.Location = new Point(20, 394);
-        _lblGoiYBin.MaximumSize = new Size(520, 60);
+        _lblGoiYBin.MaximumSize = new Size(360, 80);
         _lblGoiYBin.Name = "_lblGoiYBin";
         _lblGoiYBin.Text = "Gợi ý mã BIN: Vietcombank 970436 · BIDV 970418 · Techcombank 970407 · MB Bank 970422 · ACB 970416 · Sacombank 970403.";
 
         _pnlQr.BackColor = Color.FromArgb(248, 250, 252);
         _pnlQr.Location = new Point(420, 96);
         _pnlQr.Name = "_pnlQr";
-        _pnlQr.Size = new Size(300, 340);
+        _pnlQr.Size = new Size(300, 384);
 
         _lblQrTitle.AutoSize = true;
         _lblQrTitle.BackColor = Color.Transparent;
@@ -1087,13 +1087,14 @@ partial class UCQuanTri
         _picQr.SizeMode = PictureBoxSizeMode.Zoom;
         _picQr.TabStop = false;
 
-        _lblQrTrangThai.AutoSize = true;
+        _lblQrTrangThai.AutoSize = false;
         _lblQrTrangThai.BackColor = Color.Transparent;
         _lblQrTrangThai.Font = new Font("Segoe UI", 8.5F);
         _lblQrTrangThai.ForeColor = Color.FromArgb(100, 116, 139);
         _lblQrTrangThai.Location = new Point(16, 254);
-        _lblQrTrangThai.MaximumSize = new Size(268, 70);
         _lblQrTrangThai.Name = "_lblQrTrangThai";
+        _lblQrTrangThai.Size = new Size(268, 74);
+        _lblQrTrangThai.TabIndex = 1;
 
         _btnXemQr.BackColor = Color.White;
         _btnXemQr.Cursor = Cursors.Hand;
@@ -1102,9 +1103,10 @@ partial class UCQuanTri
         _btnXemQr.FlatStyle = FlatStyle.Flat;
         _btnXemQr.Font = new Font("Segoe UI", 9.5F);
         _btnXemQr.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnXemQr.Location = new Point(16, 292);
+        _btnXemQr.Location = new Point(16, 338);
         _btnXemQr.Name = "_btnXemQr";
-        _btnXemQr.Size = new Size(130, 34);
+        _btnXemQr.Size = new Size(268, 34);
+        _btnXemQr.TabIndex = 2;
         _btnXemQr.Text = "Cập nhật QR";
 
         _pnlQr.Controls.Add(_lblQrTitle);

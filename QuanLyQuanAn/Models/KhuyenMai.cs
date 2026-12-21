@@ -33,6 +33,9 @@ public partial class KhuyenMai
     /// </summary>
     public string LoaiApDung { get; set; } = "HoaDon";
 
+    /// <summary>Đã xóa mềm: ẩn khỏi danh sách nhưng vẫn giữ lịch sử hóa đơn.</summary>
+    public bool DaXoa { get; set; }
+
     public virtual ICollection<HoaDon> HoaDons { get; set; } = new List<HoaDon>();
 
     public virtual ICollection<KhuyenMaiMonAn> KhuyenMaiMonAns { get; set; } = new List<KhuyenMaiMonAn>();

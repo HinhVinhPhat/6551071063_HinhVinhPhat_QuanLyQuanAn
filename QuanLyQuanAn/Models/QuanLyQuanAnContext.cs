@@ -50,6 +50,7 @@ public partial class QuanLyQuanAnContext : DbContext
                 .IsRequired()
                 .HasMaxLength(20)
                 .HasDefaultValue("Trong");
+            entity.Property(e => e.DaXoa).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<ChiTietHoaDon>(entity =>
@@ -192,6 +193,7 @@ public partial class QuanLyQuanAnContext : DbContext
                 .IsRequired()
                 .HasMaxLength(20)
                 .HasDefaultValue("HoaDon");
+            entity.Property(e => e.DaXoa).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<KhuyenMaiMonAn>(entity =>

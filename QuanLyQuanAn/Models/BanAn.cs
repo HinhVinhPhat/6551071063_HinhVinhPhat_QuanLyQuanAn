@@ -17,5 +17,8 @@ public partial class BanAn
 
     public string TrangThai { get; set; }
 
+    /// <summary>Đã xóa mềm: ẩn khỏi sơ đồ bàn nhưng vẫn giữ hóa đơn cũ để tra cứu.</summary>
+    public bool DaXoa { get; set; }
+
     public virtual ICollection<HoaDon> HoaDons { get; set; } = new List<HoaDon>();
 }

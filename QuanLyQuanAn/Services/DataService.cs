@@ -74,13 +74,45 @@ public sealed record ThongKe(
 /// </summary>
 public class DataService
 {
+    private static bool _daKiemTraSchemaXoaMem;
+
+    /// <summary>
+    /// Tự bổ sung cột xóa mềm cho database cũ (tương đương database/NangCap5.sql).
+    /// Nếu database chưa sẵn sàng thì bỏ qua để ứng dụng vẫn chạy chế độ ngoại tuyến.
+    /// </summary>
+    public static void BaoDamSchemaXoaMem()
+    {
+        if (_daKiemTraSchemaXoaMem) return;
+
+        try
+        {
+            using var db = new QuanLyQuanAnContext();
+            db.Database.ExecuteSqlRaw("""
+                IF COL_LENGTH('dbo.BanAn', 'DaXoa') IS NULL
+                    ALTER TABLE dbo.BanAn ADD DaXoa BIT NOT NULL
+                        CONSTRAINT DF_BanAn_DaXoa DEFAULT (0);
+                IF COL_LENGTH('dbo.KhuyenMai', 'DaXoa') IS NULL
+                    ALTER TABLE dbo.KhuyenMai ADD DaXoa BIT NOT NULL
+                        CONSTRAINT DF_KhuyenMai_DaXoa DEFAULT (0);
+                """);
+            _daKiemTraSchemaXoaMem = true;
+        }
+        catch
+        {
+            // Chưa kết nối được SQL Server: các màn hình sẽ dùng dữ liệu mẫu/ngoại tuyến.
+        }
+    }
+
     /// <summary>Kiểm tra nhanh xem có kết nối được SQL Server hay không.</summary>
     public static bool CoKetNoi()
     {
         try
         {
             using var db = new QuanLyQuanAnContext();
-            return db.Database.CanConnect();
+            if (!db.Database.CanConnect()) return false;
+
+            BaoDamSchemaXoaMem();
+            return true;
         }
         catch
         {
@@ -135,6 +167,7 @@ public class DataService
         using var db = new QuanLyQuanAnContext();
 
         var bans = db.BanAns.AsNoTracking()
+            .Where(b => !b.DaXoa)
             .OrderBy(b => b.Id)
             .ToList();
 
@@ -162,6 +195,7 @@ public class DataService
 
         return db.BanAns
             .AsNoTracking()
+            .Where(b => !b.DaXoa)
             .Select(b => b.KhuVuc)
             .Distinct()
             .OrderBy(x => x)
@@ -181,7 +215,7 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            if (db.BanAns.Any(b => b.Ten == ten))
+            if (db.BanAns.Any(b => !b.DaXoa && b.Ten == ten))
                 return (false, "Tên bàn đã tồn tại.");
 
             db.BanAns.Add(new BanAn
@@ -214,10 +248,10 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId);
+            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId && !b.DaXoa);
             if (ban == null) return (false, "Không tìm thấy bàn.");
 
-            if (db.BanAns.Any(b => b.Id != banId && b.Ten == ten))
+            if (db.BanAns.Any(b => b.Id != banId && !b.DaXoa && b.Ten == ten))
                 return (false, "Tên bàn đã tồn tại.");
 
             ban.Ten = ten;
@@ -243,11 +277,23 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId);
+            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId && !b.DaXoa);
             if (ban == null) return (false, "Không tìm thấy bàn.");
 
+            if (db.HoaDons.Any(h => h.BanId == banId && !h.DaThanhToan))
+                return (false,
+                    "Bàn đang có hóa đơn chưa thanh toán nên không thể xóa.\n" +
+                    "Hãy thanh toán hoặc xóa hết món của bàn trước.");
+
             if (db.HoaDons.Any(h => h.BanId == banId))
-                return (false, "Bàn đã có hóa đơn (kể cả hóa đơn cũ) nên không thể xóa.");
+            {
+                // Bàn đã có hóa đơn cũ: xóa mềm để giữ lịch sử hóa đơn.
+                ban.DaXoa = true;
+                ban.TrangThai = "Trong";
+                db.SaveChanges();
+                return (true,
+                    "Đã xóa bàn khỏi sơ đồ. Hóa đơn cũ của bàn vẫn được giữ để tra cứu.");
+            }
 
             db.BanAns.Remove(ban);
             db.SaveChanges();
@@ -409,7 +455,7 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId);
+            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId && !b.DaXoa);
             if (ban == null) return (false, "Không tìm thấy bàn.");
 
             var hoaDon = db.HoaDons
@@ -504,8 +550,8 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var nguon = db.BanAns.FirstOrDefault(b => b.Id == tuBanId);
-            var dich = db.BanAns.FirstOrDefault(b => b.Id == denBanId);
+            var nguon = db.BanAns.FirstOrDefault(b => b.Id == tuBanId && !b.DaXoa);
+            var dich = db.BanAns.FirstOrDefault(b => b.Id == denBanId && !b.DaXoa);
             if (nguon == null || dich == null) return (false, "Không tìm thấy bàn.");
 
             var hoaDon = db.HoaDons
@@ -541,8 +587,8 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var nguon = db.BanAns.FirstOrDefault(b => b.Id == tuBanId);
-            var dich = db.BanAns.FirstOrDefault(b => b.Id == denBanId);
+            var nguon = db.BanAns.FirstOrDefault(b => b.Id == tuBanId && !b.DaXoa);
+            var dich = db.BanAns.FirstOrDefault(b => b.Id == denBanId && !b.DaXoa);
             if (nguon == null || dich == null) return (false, "Không tìm thấy bàn.");
 
             var hoaDonNguon = db.HoaDons
@@ -620,7 +666,7 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId);
+            var ban = db.BanAns.FirstOrDefault(b => b.Id == banId && !b.DaXoa);
             if (ban == null) return (false, "Không tìm thấy bàn.", null);
 
             var hoaDon = db.HoaDons
@@ -633,7 +679,8 @@ public class DataService
             if (phuongThucThanhToan != "Tiền mặt" && phuongThucThanhToan != "Chuyển khoản")
                 phuongThucThanhToan = "Tiền mặt";
 
-            if (khuyenMaiId != null && !db.KhuyenMais.Any(k => k.Id == khuyenMaiId))
+            if (khuyenMaiId != null &&
+                !db.KhuyenMais.Any(k => k.Id == khuyenMaiId && !k.DaXoa))
                 khuyenMaiId = null;
 
             hoaDon.GiamGiaPhanTram = Math.Clamp(giamGia, 0, 100);
@@ -667,6 +714,7 @@ public class DataService
 
         return db.KhuyenMais
             .AsNoTracking()
+            .Where(k => !k.DaXoa)
             .OrderByDescending(k => k.DangHoatDong)
             .ThenByDescending(k => k.NgayBatDau)
             .ThenByDescending(k => k.Id)
@@ -682,7 +730,8 @@ public class DataService
 
         return db.KhuyenMais
             .AsNoTracking()
-            .Where(k => k.DangHoatDong &&
+            .Where(k => !k.DaXoa &&
+                        k.DangHoatDong &&
                         k.LoaiApDung == "HoaDon" &&
                         k.NgayBatDau <= now &&
                         k.NgayKetThuc >= now &&
@@ -709,7 +758,8 @@ public class DataService
         var khuyenMais = db.KhuyenMais
             .AsNoTracking()
             .Include(k => k.KhuyenMaiMonAns)
-            .Where(k => k.DangHoatDong &&
+            .Where(k => !k.DaXoa &&
+                        k.DangHoatDong &&
                         k.LoaiApDung == "MonAn" &&
                         k.NgayBatDau <= now &&
                         k.NgayKetThuc >= now &&
@@ -751,7 +801,8 @@ public class DataService
         var khuyenMais = db.KhuyenMais
             .AsNoTracking()
             .Include(k => k.KhuyenMaiMonAns).ThenInclude(c => c.MonAn)
-            .Where(k => k.DangHoatDong &&
+            .Where(k => !k.DaXoa &&
+                        k.DangHoatDong &&
                         k.LoaiApDung == "Combo" &&
                         k.NgayBatDau <= now &&
                         k.NgayKetThuc >= now &&
@@ -844,7 +895,7 @@ public class DataService
             }
             else
             {
-                muc = db.KhuyenMais.FirstOrDefault(k => k.Id == km.Id);
+                muc = db.KhuyenMais.FirstOrDefault(k => k.Id == km.Id && !k.DaXoa);
                 if (muc == null) return (false, "Không tìm thấy khuyến mãi cần sửa.");
             }
 
@@ -889,14 +940,19 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var km = db.KhuyenMais.FirstOrDefault(k => k.Id == id);
+            var km = db.KhuyenMais.FirstOrDefault(k => k.Id == id && !k.DaXoa);
             if (km == null) return (false, "Không tìm thấy khuyến mãi.");
 
             if (db.HoaDons.Any(h => h.KhuyenMaiId == id) ||
                 db.ChiTietHoaDons.Any(c => c.KhuyenMaiId == id))
-                return (false,
-                    "Khuyến mãi đã được dùng trong hóa đơn nên không thể xóa.\n" +
-                    "Hãy tắt hoạt động thay vì xóa.");
+            {
+                // Khuyến mãi đã dùng trong hóa đơn: xóa mềm để không làm hỏng lịch sử.
+                km.DaXoa = true;
+                km.DangHoatDong = false;
+                db.SaveChanges();
+                return (true,
+                    "Đã xóa khuyến mãi khỏi danh sách. Hóa đơn cũ vẫn được giữ để tra cứu.");
+            }
 
             db.KhuyenMaiMonAns.RemoveRange(db.KhuyenMaiMonAns.Where(c => c.KhuyenMaiId == id));
             db.KhuyenMais.Remove(km);
@@ -915,7 +971,7 @@ public class DataService
         {
             using var db = new QuanLyQuanAnContext();
 
-            var km = db.KhuyenMais.FirstOrDefault(k => k.Id == id);
+            var km = db.KhuyenMais.FirstOrDefault(k => k.Id == id && !k.DaXoa);
             if (km == null) return (false, "Không tìm thấy khuyến mãi.");
 
             km.DangHoatDong = hoatDong;

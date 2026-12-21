@@ -12,9 +12,10 @@ Thư mục này chứa script tạo database cho phiên bản **SQL Server + EF 
 | `NangCap2.sql` | Nâng cấp tiếp: số người của hóa đơn, số người tối thiểu của khuyến mãi, trạng thái món và bảng tùy chọn ghi chú (an toàn khi chạy lại) |
 | `NangCap3.sql` | Khuyến mãi theo món / theo combo: cột `KhuyenMai.LoaiApDung` và bảng `KhuyenMaiMonAn` (an toàn khi chạy lại) |
 | `NangCap4.sql` | Lưu khuyến mãi / combo trên từng dòng hóa đơn: `ChiTietHoaDon.KhuyenMaiId` và `ChiTietHoaDon.ComboChiTiet` (an toàn khi chạy lại) |
+| `NangCap5.sql` | Xóa mềm bàn ăn / khuyến mãi đã có hóa đơn: thêm cột `DaXoa` cho `BanAn` và `KhuyenMai` (an toàn khi chạy lại; ứng dụng cũng tự bổ sung khi khởi động nếu kết nối được SQL Server) |
 | `SuaLoiUnicode.sql` | Sửa dữ liệu mẫu bị lỗi mã hoá tiếng Việt và đặt lại giá trị mặc định `HoaDon.PhuongThucThanhToan` |
 
-> Thứ tự chạy: `QuanLyQuanAn.sql` trước, sau đó `TaiKhoan.sql`. Nếu đang có database cũ và muốn giữ dữ liệu, chạy `NangCap.sql`, `NangCap2.sql`, `NangCap3.sql` rồi `NangCap4.sql` thay vì tạo lại. Nếu thấy chữ tiếng Việt bị lỗi font (dạng `Giáº£m`), chạy thêm `SuaLoiUnicode.sql`.
+> Thứ tự chạy: `QuanLyQuanAn.sql` trước, sau đó `TaiKhoan.sql`. Nếu đang có database cũ và muốn giữ dữ liệu, chạy `NangCap.sql`, `NangCap2.sql`, `NangCap3.sql`, `NangCap4.sql` rồi `NangCap5.sql` thay vì tạo lại. Nếu thấy chữ tiếng Việt bị lỗi font (dạng `Giáº£m`), chạy thêm `SuaLoiUnicode.sql`.
 
 > Các file `.sql` đều lưu **UTF-8 có BOM**. Khi chạy bằng dòng lệnh, thêm `-f 65001` cho `sqlcmd` (hoặc dùng SSMS / Azure Data Studio) để tránh lỗi mã hoá tiếng Việt.
 
