@@ -1,8 +1,7 @@
-using QuanLyQuanAn.Forms;
 using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 
-namespace QuanLyQuanAn;
+namespace QuanLyQuanAn.Forms;
 
 public partial class FormDangNhap : Form
 {

@@ -1,6 +1,6 @@
 using QuanLyQuanAn.UI;
 
-namespace QuanLyQuanAn;
+namespace QuanLyQuanAn.Forms;
 
 partial class FormDangNhap
 {

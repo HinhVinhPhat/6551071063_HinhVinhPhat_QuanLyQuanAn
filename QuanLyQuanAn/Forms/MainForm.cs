@@ -4,7 +4,7 @@ using QuanLyQuanAn.Services;
 using QuanLyQuanAn.UI;
 using QuanLyQuanAn.Views;
 
-namespace QuanLyQuanAn;
+namespace QuanLyQuanAn.Forms;
 
 public partial class MainForm : Form
 {

@@ -20,6 +20,15 @@
     <Compile Update="Forms\FormBan.Designer.cs">
       <DependentUpon>FormBan.cs</DependentUpon>
     </Compile>
+    <Compile Update="Forms\FormDangKy.Designer.cs">
+      <DependentUpon>FormDangKy.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\FormDangNhap.Designer.cs">
+      <DependentUpon>FormDangNhap.cs</DependentUpon>
+    </Compile>
+    <Compile Update="Forms\MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\FormChonBan.Designer.cs">
       <DependentUpon>FormChonBan.cs</DependentUpon>
     </Compile>
